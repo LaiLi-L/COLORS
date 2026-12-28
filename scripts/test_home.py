@@ -289,6 +289,9 @@ def check_props(page):
                 == "stl"
             )
         check_kit(page, suite)
+        assert page.get_attribute("#props-sheet", "href") == page.get_attribute(
+            "#studio-task", "href"
+        ).replace("#task=", "#setup=")
         page.locator("#props-check summary").click()
         for fmt in ("stl", "step"):
             page.locator(f'#props-format [data-format="{fmt}"]').click()
@@ -322,6 +325,12 @@ def check_props(page):
     for suite in suites:
         page.select_option("#props-suite", suite["id"])
         check_kit(page, suite, chinese=True)
+        sheet = page.get_attribute("#props-sheet", "href")
+        assert sheet.startswith(WEB_PATH + "#setup=")
+        if suite != suites[-1]:
+            assert page.locator("#props-sheet").evaluate(
+                "a => JSON.parse(decodeURIComponent(a.hash.slice(7)))"
+            ) == suite["reference"]
         assert page.inner_text("#props-link") == "下载 STEP"
         assert (
             page.get_attribute("#props-link", "href")

@@ -199,7 +199,13 @@ def test_workbench_extensions_and_props_are_required(tmp_path, monkeypatch, caps
     monkeypatch.setattr(doctor, "ROOT", root)
     info = doctor.inspect()
     assert info["core_ok"] and info["core"]["prop_models"] == 25
-    for name in ("workbench_props.js", "workbench_tasks.js", "workbench_scene.js"):
+    for name in (
+        "workbench_props.js",
+        "workbench_tasks.js",
+        "workbench_scene.js",
+        "workbench_sheet.js",
+        "workbench_editor.js",
+    ):
         (root / name).write_text("", encoding="utf8")
     with (root / "workbench.py").open("a", encoding="utf8") as f:
         f.write('\nasset="workbench_future.js"\n')
@@ -215,6 +221,8 @@ def test_workbench_extensions_and_props_are_required(tmp_path, monkeypatch, caps
         "workbench_props.js",
         "workbench_tasks.js",
         "workbench_scene.js",
+        "workbench_sheet.js",
+        "workbench_editor.js",
         "workbench_future.js",
         "props.json",
         "cube-32.step",

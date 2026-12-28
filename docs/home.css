@@ -385,6 +385,8 @@ dialog p { color: var(--muted); margin: 18px 0 0; }
 #props-format button { min-width: 72px; min-height: 36px; padding: 7px 12px; }
 .prop-download { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .prop-download strong { display: block; font-size: 18px; font-weight: 560; letter-spacing: -.02em; }
+#props-sheet { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 520; margin: 0 0 10px; }
+#props-sheet:hover > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
 #props-size { display: block; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 #props-link { font-size: 15px; min-height: 44px; padding: 11px 19px; gap: 9px; }
 #props-list { max-height: clamp(132px, 32dvh, 270px); margin-top: 14px; }

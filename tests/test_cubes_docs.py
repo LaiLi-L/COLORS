@@ -160,7 +160,12 @@ def test_home_uses_registered_tasks_and_the_offline_release():
     assert catalog["studio"] == dict(bytes=len(web), sha256=sha256(web).hexdigest())
     assert b"colors_matched" in web and b"studioBeta" in web
     page = (DOCS / "index.html").read_text(encoding="utf8")
-    assert page.count(f'href="{STUDIO_WEB}"') == 3
+    assert page.count(f'href="{STUDIO_WEB}"') == 4
+    for entry in ("studio-task", "studio-open", "studio-download", "props-sheet"):
+        assert any(
+            f'id="{entry}"' in line and f'href="{STUDIO_WEB}"' in line
+            for line in page.splitlines()
+        )
     assert page.count(f'href="{STUDIO_RELEASE}"') == 1
 
 

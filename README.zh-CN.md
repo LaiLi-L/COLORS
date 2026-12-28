@@ -95,7 +95,7 @@
 
 **Studio Beta**　打开[网页版](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html)或[下载离线版](https://laili-l.github.io/COLORS/#studio)。在「任务库」选择套件，点「编辑副本」即可移动物体、调整颜色和形状、修改动作。也可以从[同一场景的八条指令](https://laili-l.github.io/COLORS/recordings.html#study=control)点「用 Studio 打开全部八题」，选择[「任务清单 → 转为可编辑副本」](docs/studio.md#中文说明)。导出 JSON 后可在本机运行整套任务。
 
-**复现实物场景**　在 [Studio 网页版](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html)点「下载道具」，可以按当前场景、我的任务集或整套套件备料。[Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [尺寸与摆放](docs/studio.md#实物道具)
+**复现实物场景**　在 [Studio 网页版](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html)点「下载道具」，按当前场景、我的任务集或整套套件备料。选「当前场景 → 1:1 定位纸」，用 A4 或 Letter 纸按 100% 打印，先核对第一页的 100 毫米标尺。[Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [尺寸与摆放](docs/studio.md#实物道具)
 
 **批量出题**　从新会话进入「任务库 → Cubes-Colors → 编辑全部 20 题」，点击「任务清单 → 全选 → 所有目标 × 四种动作 → 应用」，再选「导出整套」。生成的 240 题共用 20 个初态，每个初态对应 3 个目标、4 种动作。注册任务的编号保持不变。[任务集使用说明](docs/studio.md#中文说明)
 

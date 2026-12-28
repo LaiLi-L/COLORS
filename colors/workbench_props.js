@@ -117,6 +117,12 @@ function propFiles(models, kit, format) {
       path(p.model), propHex(p.rgb)])
   ]));
   if (layout) {
+    if (kit.sheet) {
+      files.set("layout.html", kit.sheet);
+      notes.push("Open layout.html offline. Print single-sided on A4 or US Letter at 100%.",
+        "Check the 100 mm ruler first. Trim each frame and join row A above row B.",
+        "用浏览器打开 layout.html，按 100% 单面打印定位纸，先核对 100 mm 标尺再拼接。");
+    }
     files.set("layout.csv", propCSV([
       [...(set ? ["task_id","suite"] : []),"object_id","part_id","color","model","rgb_hex","x_mm","y_mm","position_type","jitter_mm","seed"],
       ...layout
@@ -221,6 +227,7 @@ function installPropPanel() {
   let data, suite, title, scene, set, source, kit, format;
   function fail() {
     save.disabled = true;
+    show("downloadSheet", false);
     $("propSummary").classList.add("warn");
     text("propSummary", L("Model data unavailable.", "模型数据不可用。"));
   }
@@ -233,11 +240,17 @@ function installPropPanel() {
     pressed($("propSTL"), format === "stl");
     pressed($("propSTEP"), format === "step");
     $("propSummary").classList.remove("warn");
+    show("downloadSheet", false);
     list.replaceChildren();
     try {
       kit = set ? propTaskSet(data) : {title, markers: suite.markers,
         ...(scene ? propSceneParts(data, suite, objects(), editing && !isScene(draft) ? draft : null)
           : {parts: suite.parts, layout: null, source})};
+      if (scene) {
+        kit.episode = config().episode_id;
+        kit.sheet = setupSheet(kit, chinese);
+        show("downloadSheet", true);
+      }
       const ids = new Set();
       let count = 0;
       for (const p of kit.parts) {
@@ -267,7 +280,8 @@ function installPropPanel() {
         ? L("Choose Current scene for your edits.", "自定义道具请选「当前场景」。")
         : L("Quantities cover one task at a time.", "清单按每次搭建一个任务所需的最大数量备料。");
       text("propNote", note + (set ? L("Includes tasks.json and positions for every task.",
-        "含 tasks.json 和每道题的物体坐标。") : scene ? position : inventory));
+        "含 tasks.json 和每道题的物体坐标。") : scene ? position + L(
+        " Print layout.html at 100% on A4 or US Letter.", " 用 A4 或 Letter 纸按 100% 打印 layout.html。") : inventory));
       text("propSummary", L(count + " parts · " + ids.size + (ids.size === 1 ? " model" : " models"),
         count + " 件道具 · " + ids.size + " 个模型"));
       if (!count || [...ids].some(id => !data.models[id]?.[format])) fail();
@@ -296,6 +310,11 @@ function installPropPanel() {
   $("propSuite").onclick = () => { scene = false; set = false; render(); };
   $("propSTL").onclick = () => { format = "stl"; render(); };
   $("propSTEP").onclick = () => { format = "step"; render(); };
+  $("downloadSheet").onclick = () => {
+    if (!scene || !kit?.sheet) return;
+    const slug = title.replace(/[^a-zA-Z0-9_-]+/g, "-");
+    downloadBlob(new Blob([kit.sheet], {type: "text/html;charset=utf-8"}), slug + "-layout.html");
+  };
   save.onclick = () => {
     try {
       const bundle = propZip(propFiles(data.models, kit, format));

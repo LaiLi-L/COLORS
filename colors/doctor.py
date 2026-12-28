@@ -39,6 +39,8 @@ STUDIO = (
     "workbench_series.css",
     "workbench_tasks.js",
     "workbench_props.js",
+    "workbench_sheet.js",
+    "workbench_editor.js",
     "mark.svg",
     "fonts/geist-latin.woff2",
     "fonts/OFL.txt",

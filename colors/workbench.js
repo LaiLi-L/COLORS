@@ -22,6 +22,7 @@ const translations={
   "尺寸 · mm":"Size · mm",
   "数量":"Qty",
   "下载 ZIP":"Download ZIP",
+  "1:1 定位纸 ↓":"1:1 sheet ↓",
   "我的任务集":"Task set",
   "导出整套任务":"Export all tasks as one JSON file",
   "导出整套":"Export set",
@@ -1477,19 +1478,23 @@ __PROP_JS__
 extension.install?.();
 buildMenu();
 choose(spec,split,index);
-function taskLink(){return /^#tasks?=/.test(location.hash);}
+function taskLink(){return /^#(?:tasks?|setup)=/.test(location.hash);}
 function followLink(){
   if(!taskLink())return;
   try{
     ensure(location.hash.length<=4096,L("Link is too long.","链接过长。"));
     const group=location.hash.startsWith("#tasks=");
-    const data=JSON.parse(decodeURIComponent(location.hash.slice(group?7:6)));
+    const setup=location.hash.startsWith("#setup=");
+    const data=JSON.parse(decodeURIComponent(location.hash.slice(location.hash.indexOf("=")+1)));
     const allowed=ref=>["registered","demonstration"].includes(ref?.kind)||extension.acceptsLink?.(ref);
     ensure(group?data?.kind==="task_set"&&Array.isArray(data.tasks)&&data.tasks.every(allowed):allowed(data),
       L("Choose a registered task or training demo.","链接须指定正式任务或训练示教。"));
     if(group){
       if(importSet(data))msg(L("Task list → Make editable to edit this set.","打开任务清单，选择「转为可编辑副本」即可编辑整组任务。"));
-    }else importConfig(data);
+    }else{
+      importConfig(data);
+      if(setup)$("props").click();
+    }
   }catch(e){msg(L("Invalid task link. Check the version and episode ID.","任务链接无效，请核对版本和回合 ID。"),true);}
 }
 if(taskLink())followLink();

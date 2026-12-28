@@ -191,6 +191,14 @@
 
   // Use the same reference for the instruction, image, code and Studio link.
   const tabs = ["shell", "python", "train"];
+  function studioLink(action, ref) {
+    return $("studio-open").getAttribute("href") + "#" + action + "=" + encodeURIComponent(JSON.stringify(ref));
+  }
+  function featuredReference(suite) {
+    if (suite.id !== suites[active].id) return suite.reference;
+    const entry = active ? suite : rows[task];
+    return tab === "train" && suite.demonstrations ? entry.demonstration : entry.reference;
+  }
   function snippet() {
     const suite = suites[active];
     const id = active ? 0 : task;
@@ -198,12 +206,12 @@
     $("train-tab").hidden = !suite.demonstrations;
     if (!suite.demonstrations && tab === "train") tab = "shell";
     const training = tab === "train";
-    const ref = training ? entry.demonstration : entry.reference;
+    const ref = featuredReference(suite);
     const lang = training ? entry.demo_language : entry.language;
     const open = $("studio-task");
     $("recording-link").hidden = !suite.demonstrations;
     $("recording-link").href = "recordings.html#suite=" + suite.id + "&task=" + id;
-    open.href = $("studio-open").getAttribute("href") + "#task=" + encodeURIComponent(JSON.stringify(ref));
+    open.href = studioLink("task", ref);
     open.textContent = training ? tr("Open demo 0 in Studio Web ↗", "在 Studio Web 中查看示教 0 ↗")
       : tr("Open task in Studio Web ↗", "在 Studio Web 中打开任务 ↗");
     const demo = " --suite " + suite.id + " --task-id " + id;
@@ -412,7 +420,11 @@
     text("props-sha", file.sha256);
   }
   function showProps() {
-    const {parts} = propSelection().props;
+    const selected = propSelection();
+    const {parts} = selected.props;
+    // Keep the exact task or demo visible on the benchmark page. Switching
+    // suites inside this dialog uses the new suite's example start.
+    $("props-sheet").href = studioLink("setup", featuredReference(selected));
     const count = parts.reduce((n, part) => n + part.qty, 0);
     text("props-total", count + tr(count === 1 ? " part" : " parts", " 件道具"));
     const body = $("props-parts");

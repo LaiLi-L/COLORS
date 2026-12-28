@@ -71,6 +71,15 @@ Place the origin at the table center, with X to the right, Y away from you and Z
 
 The simulator uses 55 g per movable object. Measure the printed dimensions and mass, check grip and sliding friction, and calibrate the RGB finishes with your camera and lighting. Model geometry alone does not determine these properties.
 
+### Print a placement sheet
+
+In **Download props → Current scene**, choose **1:1 sheet**. Open the downloaded HTML file offline. The same sheet is included as `layout.html` in the scene's STL and STEP kits. On the [project page](https://laili-l.github.io/COLORS/#benchmark), **3D props → Open a 1:1 sheet in Studio** starts with the displayed task or demonstration.
+
+1. Check the assembled view. The origin sits at the table center. X points right and Y points away from you.
+2. Print on A4 or US Letter at **100%** with no margins, headers or footers. The sheet chooses four landscape or six portrait pages to fit the scene. Use one side of the paper.
+3. Check that the first page's ruler measures **100 mm** before printing the rest. Trim along the frames. Join pages left to right, with row A above row B. Tape the back.
+4. Align each part with its outline and center cross. The numbers below each cross are X and Y in millimeters. For a cube draft with jitter, the marks show anchors before randomization. Open a registered task or demonstration for its sampled initial positions.
+
 ## A 240-task example
 
 Start with a fresh editor and select **Task library → Cubes-Colors → Edit all 20 tasks**. Open **Task list**, check **All**, choose **All targets × 4 actions** and click **Apply**. Each of the 20 scenes now has 12 tasks. Repeating the expansion adds only missing combinations.
@@ -141,5 +150,11 @@ colors-bench demo --config tasks.json --task-id 2 --no-video
 - 「整套套件」按分次运行计算各颜色、明度和形状的最大用量。Cubes-Colors 只需将 40 mm 方块按 `parts.csv` 打印六种颜色各一件，另配托盘与平台各一件。单个场景使用其中三个方块。
 
 以桌面中心为原点，X 向右、Y 向远处、Z 向上。单场景和任务集的 `layout.csv` 用 `anchor` 表示随机扰动前的编辑锚点，`initial` 表示任务或示教的初态。整套坐标在 `layouts.csv` 中，按分区、题号、变体和示教编号筛选。
+
+### 打印定位纸
+
+从「下载道具 → 当前场景 → 1:1 定位纸」下载 HTML，用浏览器离线打开。当前场景的 STL、STEP 压缩包也包含同一份 `layout.html`。在[官网套件目录](https://laili-l.github.io/COLORS/#benchmark)打开道具包窗口，可从「用 Studio 打开 1:1 定位纸」进入对应任务或示教的初态。
+
+核对拼合预览后，用 A4 或 Letter 纸单面打印。按提示选横向四页或纵向六页，比例 100%，关闭边距、页眉和页脚。先量第一页的标尺，确认长度为 100 毫米再打印其余页。沿细框裁切，从左到右按编号排列，A 排在上，B 排在下，从背面固定。将物体对齐轮廓和中心十字。带扰动的方块编辑稿标注锚点。若要还原某次具体的初态，直接使用对应的注册题或示教。
 
 仿真中每件可动物体重 55 g。打印后请实测尺寸和质量，检查夹持、滑动摩擦，并在实验相机与光照下校准颜色。

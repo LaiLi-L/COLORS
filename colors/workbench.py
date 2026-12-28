@@ -291,7 +291,10 @@ def document(
         .replace("__JS__", asset("js").replace("__SERIES__", extension))
         .replace("__TASKS__", (where / "workbench_tasks.js").read_text(encoding="utf8"))
         .replace(
-            "__PROP_JS__", (where / "workbench_props.js").read_text(encoding="utf8")
+            "__PROP_JS__",
+            (where / "workbench_sheet.js").read_text(encoding="utf8")
+            + "\n"
+            + (where / "workbench_props.js").read_text(encoding="utf8"),
         )
         .replace("__PROPS__", embedded(classic_only=classic_only))
         .replace("__SCENE_RULES__", canonical(browser_rules()).replace("<", r"\u003c"))

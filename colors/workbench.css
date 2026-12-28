@@ -653,6 +653,13 @@ dialog button { font-size: 19px; padding: 5px; width: 34px; min-height: 34px; bo
 .propName .swatch { height: 14px; width: 14px; border: 1px solid #80808040; border-radius: 4px; }
 #propSummary { font-size: 13px; font-weight: 520; }
 #propSummary.warn { color: var(--danger); }
+.propFoot { flex-wrap: wrap; gap: 8px; }
+.propFoot #propSummary { margin-right: auto; }
+#downloadSheet { width: auto; padding: 7px 12px; border-radius: 5px; font-size: 13px; white-space: nowrap; }
+@media (max-width: 465px) {
+  .propFoot:has(#downloadSheet:not([hidden])) #propSummary { flex-basis: 100%; }
+  .propFoot:has(#downloadSheet:not([hidden])) button { flex: 1; }
+}
 #downloadProps { flex: none; width: auto; padding: 7px 14px; border: 0; border-radius: 5px; font-size: 13px; font-weight: 600; color: var(--primaryText); background: var(--primary); }
 #downloadProps:not(:disabled):hover { opacity: .86; }
 @media (max-width: 490px), (max-height: 500px) {
