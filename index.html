@@ -164,7 +164,7 @@
           </div>
           <p class="hint" id="availability"></p>
           <div class="resources">
-            <a id="studio-task" href="downloads/COLORS-Studio-0.3.0.html">Open task in Studio ↗</a>
+            <a id="studio-task" href="downloads/COLORS-Studio-Web.html">Open task in Studio Web ↗</a>
             <a href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/docs/benchmark-roadmap.md" data-guide="docs/benchmark-roadmap.md" data-zh="分区设计 ↗">Splits ↗</a>
             <a href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/docs/dataset.md" data-guide="docs/dataset.md" data-zh="数据指南 ↗">Dataset guide ↗</a>
           </div>
@@ -198,16 +198,16 @@
     <div class="wrap section">
       <div class="studio-layout">
         <div class="studio-copy">
-          <h2 id="studio-title">COLORS Studio</h2>
-          <p class="deck" data-zh="在浏览器里查看任务，拖动最多五个方块，修改颜色、大小和目标。把场景导出为 JSON，就能在本机仿真运行。">Explore tasks in your browser. Arrange up to five cubes, set their colors and sizes, then export a scene as JSON to run in the simulator.</p>
+          <h2 id="studio-title">COLORS Studio Web</h2>
+          <p class="deck" data-zh="打开「对照」，在同一场景中切换抓取目标或放置位置。也可以拖动最多五个方块，调整大小和颜色，再导出 JSON 在本机仿真。">Open Compare to change the target or destination in a fixed scene. Arrange up to five cubes, adjust sizes and colors, then export your scene as JSON for simulation.</p>
           <div class="actions">
-            <a class="pill primary" id="studio-open" href="downloads/COLORS-Studio-0.3.0.html"><span data-zh="打开 Studio">Open Studio</span><svg class="icon"><use href="#external"/></svg></a>
-            <a class="download" id="studio-download" href="downloads/COLORS-Studio-0.3.0.html" download><svg class="icon"><use href="#save"/></svg><span data-zh="下载离线版">Download HTML</span></a>
+            <a class="pill primary" id="studio-open" href="downloads/COLORS-Studio-Web.html"><span data-zh="打开 Studio Web">Open Studio Web</span><svg class="icon"><use href="#external"/></svg></a>
+            <a class="download" id="studio-download" href="downloads/COLORS-Studio-Web.html" download><svg class="icon"><use href="#save"/></svg><span data-zh="下载离线版">Download HTML</span></a>
           </div>
           <p class="annotation" id="studio-meta"></p>
         </div>
-        <button class="screenshot" aria-haspopup="dialog" aria-label="Enlarge Studio preview" data-label-zh="放大 Studio 预览">
-          <img class="studio-preview" width="1430" height="940" src="studio-preview.png" alt="COLORS Studio task browser and cube layout editor" data-alt-zh="COLORS Studio 任务库和方块编辑界面" loading="lazy">
+        <button class="screenshot" aria-haspopup="dialog" aria-label="Enlarge Studio Web preview" data-label-zh="放大 Studio Web 预览">
+          <img class="studio-preview" width="1440" height="900" src="studio-preview.png" alt="Cubes-Colors in Studio Web with a red, green and blue cube, a tray and a platform" data-alt-zh="Studio Web 中的 Cubes-Colors 场景，包含红、绿、蓝三个方块、托盘和台面" loading="lazy">
           <span><svg class="icon"><use href="#external"/></svg></span>
         </button>
       </div>
@@ -226,11 +226,12 @@
       </details>
       <details class="expand release">
         <summary data-zh="版本与校验">Release and verification</summary>
-        <p data-zh="离线版是一个独立的 HTML 文件，包含全部八套任务和方块编辑器。打开后无需联网。">The standalone HTML file includes all eight suites and the cube editor. Once downloaded, it works offline.</p>
+        <p data-zh="Studio Web 将五套基准、三套诊断、对照视图和方块编辑器收在一个 HTML 文件里。下载后用浏览器打开即可离线使用。">Studio Web includes five benchmark suites, three diagnostic sets, side-by-side comparisons and a cube editor. Open the downloaded HTML file in your browser to work offline.</p>
         <code id="studio-sha"></code>
         <div class="resources">
+          <a id="studio-archive" href="downloads/COLORS-Studio-0.3.0.html" download>Studio v0.3.0 ↓</a>
           <a href="https://github.com/LaiLi-L/COLORS/releases/tag/v0.3.0">Release v0.3.0 ↗</a>
-          <a href="https://github.com/LaiLi-L/COLORS/releases/download/v0.3.0/SHA256SUMS.txt" data-zh="校验清单 ↓">Checksums ↓</a>
+          <a href="https://github.com/LaiLi-L/COLORS/releases/download/v0.3.0/SHA256SUMS.txt" data-zh="v0.3.0 校验清单 ↓">v0.3.0 checksums ↓</a>
         </div>
       </details>
     </div>

@@ -201,8 +201,8 @@
     const lang = training ? entry.demo_language : entry.language;
     const open = $("studio-task");
     open.href = $("studio-open").getAttribute("href") + "#task=" + encodeURIComponent(JSON.stringify(ref));
-    open.textContent = training ? tr("Open demo 0 in Studio ↗", "在 Studio 中查看示教 0 ↗")
-      : tr("Open task in Studio ↗", "在 Studio 中打开任务 ↗");
+    open.textContent = training ? tr("Open demo 0 in Studio Web ↗", "在 Studio Web 中查看示教 0 ↗")
+      : tr("Open task in Studio Web ↗", "在 Studio Web 中打开任务 ↗");
     const demo = " --suite " + suite.id + " --task-id " + id;
     const commands = {
       shell: "colors-bench demo" + demo + " --split " + suite.split,
@@ -560,7 +560,7 @@
     zoom.hidden = false;
     zoom.src = preview.src;
     zoom.alt = preview.alt;
-    text("media-title", "COLORS Studio");
+    text("media-title", "COLORS Studio Web");
     text("media-caption", preview.alt);
     media.showModal();
   };
@@ -574,7 +574,7 @@
   bindCopy("copy-snippet", "snippet", "复制");
   bindCopy("copy-studio", "studio-command", "复制");
   bindCopy("copy-install", "install-code", "复制");
-  text("studio-sha", "SHA-256  " + studio.sha256);
+  text("studio-sha", "COLORS-Studio-Web.html · SHA-256  " + studio.sha256);
   if (location.protocol !== "file:") {
     const docs = release + "/blob/v" + version + "/";
     for (const a of all("[data-guide]")) a.href = docs + a.dataset.guide;
@@ -592,7 +592,7 @@
     toggle.textContent = tr("中文", "English");
     $("readme").href = release + tr("#readme", "/blob/main/README.zh-CN.md");
     preview.alt = tr(previewAlt, preview.dataset.altZh);
-    text("studio-meta", "v" + version + " · " + (studio.bytes / 1048576).toFixed(1) +
+    text("studio-meta", tr("Data ", "数据 ") + tag + " · " + (studio.bytes / 1048576).toFixed(1) +
       tr(" MiB · Works offline", " MiB · 支持离线使用"));
     const selected = $("hue").value;
     $("hue").replaceChildren(new Option(tr("All colors", "全部颜色"), ""));
