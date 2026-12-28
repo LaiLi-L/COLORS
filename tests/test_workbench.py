@@ -1,7 +1,8 @@
 """Studio shares registered tasks with Python and never trusts an imported goal."""
 
-import json
 import base64
+import hashlib
+import json
 from contextlib import contextmanager
 from pathlib import Path
 import pytest
@@ -400,12 +401,23 @@ def test_registered_reference_never_accepts_a_replaced_goal():
             colors.load_task(dict(config, **change))
 
 
-def test_portable_release_stays_identical_to_runtime(tmp_path):
+def test_studio_1_0_archive_matches_the_release():
+    archive = DOCS / "downloads/COLORS-Studio-1.0.0.html"
+    # Published in SHA256SUMS.txt with the v1.0.0 release.
+    assert hashlib.sha256(archive.read_bytes()).hexdigest() == (
+        "a3ff5fbdb1cf061f5fb6c6ce07f952e118f6bbf06d7f5de01a106d24a0e70f7d"
+    )
+
+
+def test_portable_export_stays_identical_to_current_web_runtime(tmp_path):
     p = tmp_path / "standalone.html"
     workbench.export(p)
     html = p.read_bytes()
-    release = DOCS / f"downloads/COLORS-Studio-{colors.__version__}.html"
-    assert html == release.read_bytes()
+    web = (DOCS / "downloads/COLORS-Studio-Web.html").read_bytes()
+    assert web.count(b"<title>COLORS Studio Web</title>") == 1
+    assert html == web.replace(
+        b"<title>COLORS Studio Web</title>", b"<title>COLORS Studio</title>"
+    )
     assert b"__MARK__" not in html and workbench.mark_uri().encode() in html
     assert (DOCS / "mark.svg").read_bytes() == Path(workbench.__file__).with_name(
         "mark.svg"

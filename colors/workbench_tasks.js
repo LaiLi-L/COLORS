@@ -28,14 +28,19 @@ function roomFor(n){
   if(!ok)msg(L("A set can contain up to 256 tasks.","一个任务集最多可包含 256 题。"),true);
   return ok;
 }
+function targetLabel(color,shape,goal){
+  return colorLabel(color)+L(" ","")+shapes[shape]+" → "+goalName(goal);
+}
 function entryLabel(entry,i){
   const prefix=pad(i+1)+" · ", r=entry.ref;
   if(!r){
     const d=entry.draft;
     if(isScene(d)){
       const [slot,g]=d.steps[0];
-      return prefix+sceneTitle(d.suite)+" · "+colorLabel(d.colors[slot])+" → "+goalName(g)+
-        (d.steps.length>1?" +"+(d.steps.length-1):"");
+      const cue=targetLabel(d.colors[slot],d.shapes[slot],g);
+      const tone=sceneShade(d,slot);
+      const shade=tone==="lighter"?L("Lighter ","浅"):tone==="darker"?L("Darker ","深"):"";
+      return prefix+shade+cue+(d.steps.length>1?" +"+(d.steps.length-1):"")+" · "+sceneTitle(d.suite);
     }
     const goal={hold:L("Hold","保持"),inside:L("Tray","托盘"),on:L("Platform","平台"),place:L("Table","桌面")};
     return prefix+colorLabel(d.target)+" → "+goal[d.operation||"hold"];
@@ -127,8 +132,26 @@ function identity(d){
   if(isScene(d))return JSON.stringify([d.suite,d.colors,d.shapes,d.tones,d.positions_mm,d.steps,d.wording]);
   return JSON.stringify([d.colors,d.positions_mm,d.sizes_mm,d.seed,d.jitter_mm,d.target,d.operation||"hold"]);
 }
+// Only positions and, for cubes, the two randomization settings can change.
+// Revalidate each destination against the proposed layout before enabling it.
+function alignedDraft(entry){
+  if(!editing||entry===editorEntry||!entry.draft)return null;
+  const d=entry.draft;
+  if(editableName(d)!==editableName(draft))return null;
+  for(const k of ["colors","shapes","tones","sizes_mm"])
+    if(JSON.stringify(d[k])!==JSON.stringify(draft[k]))return null;
+  const next=copy(d);
+  next.positions_mm=copy(draft.positions_mm);
+  if(!isScene(d)){next.seed=draft.seed;next.jitter_mm=draft.jitter_mm;}
+  if(identity(next)===identity(d))return null;
+  try{validate(next);}catch(e){if(e instanceof TypeError)throw e;return null;}
+  return next;
+}
 function canBatch(entry,mode){
   if(mode==="remove")return true;
+  if(mode==="editable")return !!entry.ref;
+  if(mode==="restore")return !!entry.link;
+  if(mode==="align")return !!alignedDraft(entry);
   return !!entry.draft&&(!isScene(entry.draft)||mode==="targets");
 }
 // Preserve explicit duplicates and order. Only new combinations are deduplicated.
@@ -137,6 +160,11 @@ function batchPlan(entries,mode){
   const insert=new Map(), replace=new Map();
   let count=0;
   for(const entry of entries){
+    if(mode==="align"){
+      const row=alignedDraft(entry);
+      if(row)replace.set(entry,row);
+      continue;
+    }
     const d=entry.draft;
     if(!canBatch(entry,mode))continue;
     if(isScene(d)){
@@ -207,6 +235,18 @@ function describeBatch(){
   all.indeterminate=checked.length>0&&checked.length<count;
   all.disabled=!count;
   text("selectionCount",checked.length+" / "+count);
+  if(mode==="editable"||mode==="restore"||mode==="align"){
+    const n=checked.length;
+    $("applyBatch").disabled=!n;
+    $("batchSummary").classList.remove("warn");
+    let note;
+    if(mode==="editable")note=L("Edit "+n+" in place · keep links for this session","原位编辑 "+n+" 题 · 本次会话可恢复引用");
+    if(mode==="restore")note=L("Restore "+n+" original links","恢复 "+n+" 道题的原始引用");
+    if(mode==="align")note=count?L("Apply layout to "+n+" · keep each prompt","将当前布局同步至 "+n+" 题 · 保留各题指令"):
+      L("Choose a scene with the same objects in a different layout.","请选择物体一致、位置不同的可编辑场景。");
+    text("batchSummary",note);
+    return;
+  }
   if(remove){
     $("applyBatch").disabled=!checked.length;
     $("batchSummary").classList.toggle("warn",!!checked.length);
@@ -234,8 +274,7 @@ function renderManager(){
     line.classList.toggle("current",entry===activeEntry);
     const select=document.createElement("input");
     select.type="checkbox";select.value=String(i);
-    select.disabled=!entry.draft;
-    select.checked=!!entry.draft&&entry===activeEntry;
+    select.checked=entry===activeEntry||($("batchOperation").value==="editable"&&!!entry.ref);
     select.setAttribute("aria-label",name);
     const go=button(name,()=>{$("taskManager").close();activateTask(entry);},null,"minimal openTask");
     go.dataset.index=i;
@@ -257,7 +296,12 @@ function renderManager(){
   describeBatch();
 }
 $("manageSet").onclick=()=>{
-  if(editing&&isScene(draft))$("batchOperation").value="targets";
+  const mode=$("batchOperation");
+  const linked=taskSet.some(e=>e.ref);
+  mode.querySelector('[value="editable"]').disabled=!linked;
+  mode.querySelector('[value="restore"]').disabled=!taskSet.some(e=>e.link);
+  mode.querySelector('[value="align"]').disabled=!editing||!taskSet.some(e=>alignedDraft(e));
+  mode.value=linked&&(!editing||activeEntry?.ref)?"editable":editing&&isScene(draft)?"targets":"actions";
   renderManager();
   $("taskManager").showModal();
   const row=$("taskRows").querySelector(".current");
@@ -269,7 +313,35 @@ $("selectAll").onchange=e=>{
   for(const box of $("taskRows").querySelectorAll("input:enabled"))box.checked=e.target.checked;
   describeBatch();
 };
+function convertSelection(restore){
+  const selected=checkedEntries();
+  if(!selected.length)return;
+  if(restore&&selected.some(e=>identity(e.draft)!==identity(e.original))&&
+    !window.confirm(L("Restore the original links and discard changes to the selected copies?","恢复原始引用并放弃所选副本的编辑？")))return;
+  // Construct every new entry before updating the set to keep the operation atomic.
+  const next=new Map();
+  try{
+    for(const entry of selected){
+      const ref=restore?entry.link:entry.ref;
+      const row=taskEntry(restore?ref:fromReference(ref));
+      if(!restore){row.link=copy(ref);row.source=ref.episode_id;}
+      next.set(entry,row);
+    }
+  }catch(e){
+    $("batchSummary").classList.add("warn");
+    text("batchSummary",L("Check the selection. ","请核对所选任务。")+e.message);
+    return;
+  }
+  const current=next.get(activeEntry)||next.get(selected[0]);
+  taskSet=taskSet.map(e=>next.get(e)||e);
+  if(next.has(editorEntry))editorEntry=taskSet.find(e=>e.draft)||null;
+  $("taskManager").close();
+  activateTask(current);
+  msg(restore?L("Original links restored.","已恢复原始引用。"):L("Editable copies ready. Export the set to save your edits.","已转为可编辑副本。导出整套即可保存更改。"));
+}
 $("applyBatch").onclick=()=>{
+  const mode=$("batchOperation").value;
+  if(mode==="editable"||mode==="restore"){convertSelection(mode==="restore");return;}
   if($("batchOperation").value==="remove"){
     const removed=new Set(checkedEntries());
     if(!removed.size||!window.confirm(L("Remove "+removed.size+" tasks from the list?","从清单移除 "+removed.size+" 题？")))return;

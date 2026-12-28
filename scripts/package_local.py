@@ -54,7 +54,7 @@ NOTE = """COLORS Benchmark 1.0.0
 
 Open README.md for setup, examples, data downloads and evaluation.
 中文说明见 README.zh-CN.md。用浏览器打开 docs/index.html 查看项目和离线示例。
-双击 docs/downloads/COLORS-Studio-1.0.0.html 可浏览配对实验、训练场景和跨套件编辑器。
+双击 docs/downloads/COLORS-Studio-Web.html 可浏览配对实验、训练场景和跨套件编辑器。
 docs/matched.md 介绍 Primitives-Contrasts 的对照协议、采样和相机时间轴。
 docs/benchmark-roadmap.md 介绍各套任务的划分和计分方法。
 包内有源码、示例、协议、测试、安装脚本、依赖锁、文档及 wheel。

@@ -8,7 +8,9 @@ from tempfile import TemporaryDirectory
 import argparse
 
 from playwright.sync_api import sync_playwright
-from colors import load_task, load_task_set
+from colors import describe, list_suites, load_task, load_task_set
+from colors.scene_editor import draft
+from colors.task_config import task_reference
 
 
 def download(page, button):
@@ -42,6 +44,68 @@ def check_width(page, width):
         return bad;
     }""")
     assert not clipped, (width, clipped)
+
+
+def check_linked_set(page, address, classic):
+    """Test a full set, repetitions, mixed selections and reference restoration."""
+    refs = []
+    for name in list_suites(series="all"):
+        if classic and name == "colors_matched":
+            continue
+        spec = describe(name)
+        split = "test" if spec.demonstrations else "diagnostic"
+        refs.append(task_reference(name, 0, split=split))
+        if spec.demonstrations:
+            refs.append(task_reference(name, 0, demo_id=spec.demos_per_task - 1))
+    refs.append(task_reference("CUBES-COLORS", 0, split="test", variant="swap"))
+    rows = (refs * 32)[:256]
+    source = dict(version="colors-task-set-1", kind="task_set", tasks=rows)
+    originals = load_task_set(source)
+    page.goto(address + "#library")
+    page.reload()
+    page.locator("#upload").set_input_files(
+        dict(
+            name="sources.json",
+            mimeType="application/json",
+            buffer=json.dumps(source).encode(),
+        )
+    )
+    page.wait_for_function("document.querySelector('#setCount').textContent==='256'")
+    page.locator("#manageSet").click()
+    assert page.input_value("#batchOperation") == "editable"
+    assert page.locator("#taskRows input:checked").count() == 256
+    page.locator("#taskRows input").last.uncheck()
+    page.locator("#applyBatch").click()
+    partial = json.loads(download(page, "#saveSet"))
+    assert partial["tasks"][-1] == rows[-1]
+    assert all("episode_id" not in t for t in partial["tasks"][:-1])
+    page.select_option("#taskSelect", "255")
+    page.locator("#manageSet").click()
+    assert page.locator("#taskRows input:checked").count() == 1
+    page.locator("#applyBatch").click()
+    copies = json.loads(download(page, "#saveSet"))
+    assert copies["tasks"][:-1] == partial["tasks"][:-1]
+    resolved = load_task_set(copies)
+    for ref, task, row, item in zip(
+        rows, originals, copies["tasks"], resolved, strict=True
+    ):
+        name = ref.get("suite", "colors_matched")
+        if name == "CUBES-COLORS":
+            assert row["kind"] == "cubes" and task.colors == item.colors
+            assert task.target_color == item.target_color and task.seed == item.seed
+        else:
+            assert row == draft(name, task)
+        assert task.language == item.language
+    page.locator("#manageSet").click()
+    page.select_option("#batchOperation", "restore")
+    page.locator("#selectAll").check()
+    assert page.locator("#taskRows input:checked").count() == 256
+    page.locator("#applyBatch").click()
+    assert json.loads(download(page, "#saveSet")) == source
+    print(
+        "Checked 256 linked tasks, mixed selections, editing and restoration",
+        flush=True,
+    )
 
 
 def run_page(page, address, classic):
@@ -198,6 +262,7 @@ def run_page(page, address, classic):
             "document.querySelector('#message').innerText.includes('Import failed')"
         )
         assert download(page, "#saveSet") == raw
+    check_linked_set(page, address, classic)
     assert not errors, errors
     print(
         "Checked mixed set, invalid import, both comparison sides and responsive layouts",

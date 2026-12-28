@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [中文指南](getting-started.md) · [Datasets](dataset.md) · [Paired experiments](matched.md)
 
-To explore tasks or edit a scene, download [COLORS Studio Beta](downloads/COLORS-Studio-1.0.0.html) and open the file in a browser. It works offline. Choose a Python installation for scripts, recordings or physics.
+To explore tasks or edit a scene, download [COLORS Studio Beta](downloads/COLORS-Studio-Web.html) and open the file in a browser. It works offline. Choose a Python installation for scripts, recordings or physics.
 
 | What you need | Python package | Check |
 |---|---|---|

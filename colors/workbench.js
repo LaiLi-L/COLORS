@@ -47,6 +47,10 @@ const translations={
   "任务清单":"Task list",
   "批量编辑":"Batch edit",
   "全选":"All",
+  "转为可编辑副本":"Make editable",
+  "恢复原始引用":"Restore links",
+  "同步当前布局":"Use current layout",
+  "在「任务清单」中勾选原题，选择「转为可编辑副本」。改动一题后，可用「同步当前布局」将位置应用到物体配置相同的副本。导出整套会保存编辑结果。仅本次会话可用「恢复原始引用」找回原题。": "In Task list, select linked tasks and choose Make editable. After moving an object, choose Use current layout to match positions across compatible copies. Export set saves your edits. Restore links brings back the originals during this session.",
   "补齐四种动作":"All four actions",
   "轮换抓取目标":"All target colors",
   "所有目标 × 四种动作":"All targets × 4 actions",
@@ -1463,16 +1467,22 @@ __PROP_JS__
 extension.install?.();
 buildMenu();
 choose(spec,split,index);
+function taskLink(){return /^#tasks?=/.test(location.hash);}
 function followLink(){
-  if(!location.hash.startsWith("#task="))return;
+  if(!taskLink())return;
   try{
     ensure(location.hash.length<=4096,L("Link is too long.","链接过长。"));
-    const ref=JSON.parse(decodeURIComponent(location.hash.slice(6)));
-    ensure(["registered","demonstration"].includes(ref?.kind)||extension.acceptsLink?.(ref),L("Choose a registered task or training demo.","链接须指定正式任务或训练示教。"));
-    importConfig(ref);
+    const group=location.hash.startsWith("#tasks=");
+    const data=JSON.parse(decodeURIComponent(location.hash.slice(group?7:6)));
+    const allowed=ref=>["registered","demonstration"].includes(ref?.kind)||extension.acceptsLink?.(ref);
+    ensure(group?data?.kind==="task_set"&&Array.isArray(data.tasks)&&data.tasks.every(allowed):allowed(data),
+      L("Choose a registered task or training demo.","链接须指定正式任务或训练示教。"));
+    if(group){
+      if(importSet(data))msg(L("Task list → Make editable to edit this set.","打开任务清单，选择「转为可编辑副本」即可编辑整组任务。"));
+    }else importConfig(data);
   }catch(e){msg(L("Invalid task link. Check the version and episode ID.","任务链接无效，请核对版本和回合 ID。"),true);}
 }
-if(location.hash.startsWith("#task="))followLink();
+if(taskLink())followLink();
 else if(location.hash==="#compare")$("compare").click();
 else if(location.hash!=="#library"){$("edit").click();starter=editorEntry;}
 window.addEventListener("hashchange",followLink);

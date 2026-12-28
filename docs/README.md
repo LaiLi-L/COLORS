@@ -4,7 +4,7 @@
 
 | 使用场景 | 入口 |
 | --- | --- |
-| 浏览任务，跨套件编辑场景，生成多任务对照 | 用浏览器打开 [COLORS Studio Beta](downloads/COLORS-Studio-1.0.0.html) · [任务集使用说明](studio.md#中文说明) |
+| 浏览任务，跨套件编辑场景，生成多任务对照 | 用浏览器打开 [COLORS Studio Beta](downloads/COLORS-Studio-Web.html) · [任务集使用说明](studio.md#中文说明) |
 | 安装 Python 包，运行第一次抓取 | [安装与快速开始](getting-started.md) · [Python 示例](../examples/quickstart.py) |
 | 选择套件，确定训练和评测分区 | [六套基准与三套诊断](benchmark-roadmap.md) |
 | 查询 Cubes-Colors 的颜色、位置和默认目标 | [20 个任务](tasks.md) · [同步回放](cubes/index.html) |

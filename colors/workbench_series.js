@@ -81,9 +81,14 @@ extension.install=()=>{
   }
   extension.initial=studies.get("crossed");
   extension.referenceLabel=ref=>{
+    if(ref.kind==="demonstration"&&ref.suite===catalog.name){
+      const cell=trainingData().prompts[ref.task_id].cell;
+      return targetLabel(...cell)+" · #"+ref.task_id+L(" demo "," 示教 ")+ref.demo_id;
+    }
     const loc=matchedLocations.get(ref.episode_id);
     if(!loc)return "";
-    return loc.study.label()+" · "+pad(loc.position+1)+" / "+pad(loc.a+1);
+    const {cell}=loc.study.scenes[loc.position].rows[loc.a];
+    return targetLabel(...cell)+" · "+loc.study.label()+" · "+pad(loc.position+1)+" / "+pad(loc.a+1);
   };
   extension.localize=()=>{
     text("matchedCount",catalog.scenes.length);
@@ -105,11 +110,12 @@ extension.install=()=>{
   };
   extension.reset=()=>{resumeTraining=false;};
   extension.acceptsLink=ref=>ref?.kind==="matched";
-  extension.propItems=ref=>{
-    if(ref.kind==="demonstration")return trainingData().select(ref.task_id,ref.demo_id).objects;
+  extension.lookup=ref=>{
+    if(ref.kind==="demonstration")return trainingData().select(ref.task_id,ref.demo_id);
     const loc=matchedLocations.get(ref.episode_id);
-    return loc.study.scenes[loc.position].rows[loc.a].objects;
+    return loc.study.scenes[loc.position].rows[loc.a];
   };
+  extension.propItems=ref=>extension.lookup(ref).objects;
   extension.propLayouts=function*(){
     for(const [id,row] of catalog.validation.entries())
       yield ["val",id,"base","",row.objects];
@@ -211,10 +217,7 @@ extension.install=()=>{
   function renderTraining(){
     const {ref,scene,index:answer,language}=preview;
     const {prompts,repeats}=trainingData();
-    const label=task=>{
-      const [color,shape,goal]=prompts[task].cell;
-      return colorLabel(color)+L(" ","")+shapes[shape]+" → "+goalName(goal);
-    };
+    const label=task=>targetLabel(...prompts[task].cell);
     document.querySelectorAll("[data-study]").forEach(node=>pressed(node,false));
     text("title",catalog.title);
     text("infoTitle",L("Training data","训练数据"));

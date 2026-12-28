@@ -8,6 +8,7 @@ import json
 from math import dist
 from pathlib import Path
 from time import monotonic
+from urllib.parse import unquote, urldefrag
 from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
@@ -121,6 +122,130 @@ def studio(context, base, raw):
     page.close()
 
 
+def task_cues(page):
+    """All eight choices must be recognizable without relying on their IDs."""
+    labels = page.locator("#taskSelect option").all_text_contents()
+    cues = {label.split(" · ")[1] for label in labels}
+    assert len(labels) == len(cues) == 8 and all(" → " in cue for cue in cues)
+    return cues
+
+
+def protect_edits(page, source, edited):
+    def follow(payload):
+        page.evaluate(
+            """data => new Promise(resolve => {
+              addEventListener("hashchange", () => resolve(true), {once:true});
+              location.hash = "tasks=" + encodeURIComponent(JSON.stringify(data));
+            })""",
+            payload,
+        )
+
+    first, last = source["tasks"][:2]
+    pair = dict(source, tasks=[first, last])
+    for bad in (
+        dict(last, episode_id="unknown"),
+        edited["tasks"][0],
+        dict(last, kind="other"),
+        dict(last, episode_id="x" * 4096),
+    ):
+        follow(dict(source, tasks=[first, bad]))
+        expect(page.locator("#message.warn")).to_be_visible()
+        assert json.loads(download(page, "#saveSet")) == edited
+    dialogs = []
+
+    def cancel(dialog):
+        dialogs.append(dialog.message)
+        dialog.dismiss()
+
+    page.once("dialog", cancel)
+    follow(pair)
+    assert len(dialogs) == 1
+    assert json.loads(download(page, "#saveSet")) == edited
+
+
+def open_in_studio(player, selector, raw):
+    from colors.scene_editor import draft
+
+    link = player.locator(selector)
+    expect(link).to_be_visible()
+    address = link.evaluate("a => a.href")
+    file, fragment = urldefrag(address)
+    assert file.endswith("/downloads/COLORS-Studio-Web.html")
+    assert fragment.startswith("tasks=") and len(fragment) < 4096
+    source = json.loads(raw)
+    assert json.loads(unquote(fragment[6:])) == source
+    originals = colors.load_task_set(source)
+    page = player.context.new_page()
+    page.set_default_timeout(15000)
+    page.goto(address)
+    n = len(originals)
+    expect(page.locator("#setCount")).to_have_text(str(n))
+    assert json.loads(download(page, "#saveSet")) == source
+    if n == 8:
+        initial = task_cues(page)
+        width = page.viewport_size
+        page.set_viewport_size(dict(width=390, height=844))
+        page.select_option("#locale", "zh")
+        localized = task_cues(page)
+        assert "红色方块 → 平台" in localized and localized.isdisjoint(initial)
+        page.locator("#manageSet").click()
+        assert page.evaluate(
+            """[...document.querySelectorAll('#taskManager,#taskRows,.taskLine')].
+                every(el => el.scrollWidth <= el.clientWidth + 1)"""
+        )
+        page.keyboard.press("Escape")
+        page.set_viewport_size(width)
+        page.select_option("#locale", "en")
+    page.locator("#manageSet").click()
+    assert page.input_value("#batchOperation") == "editable"
+    expect(page.locator("#taskRows input:checked")).to_have_count(n)
+    page.locator("#applyBatch").click()
+    expect(page.locator("#edit")).to_have_attribute("aria-pressed", "true")
+    copies = json.loads(download(page, "#saveSet"))
+    assert copies["tasks"] == [
+        draft(ref["suite"], task)
+        for ref, task in zip(source["tasks"], originals, strict=True)
+    ]
+    assert [t.language for t in colors.load_task_set(copies)] == [
+        t.language for t in originals
+    ]
+    if n == 8:
+        assert task_cues(page) == initial
+        page.locator("#x").press("ArrowUp")
+        page.locator("#x").press("Tab")
+        one = json.loads(download(page, "#saveSet"))
+        assert one["tasks"][1:] == copies["tasks"][1:]
+        target = one["tasks"][0]["positions_mm"]
+        assert target != copies["tasks"][0]["positions_mm"]
+        page.locator("#manageSet").click()
+        page.select_option("#batchOperation", "align")
+        page.locator("#selectAll").check()
+        expect(page.locator("#taskRows input:checked")).to_have_count(n - 1)
+        page.locator("#applyBatch").click()
+        after = json.loads(download(page, "#saveSet"))
+        assert after["tasks"] == [dict(x, positions_mm=target) for x in copies["tasks"]]
+        assert len(colors.load_task_set(after)) == 8
+        page.select_option("#taskSelect", "7")
+        page.locator("#undo").click()
+        undo = json.loads(download(page, "#saveSet"))
+        assert undo["tasks"][-1] == copies["tasks"][-1]
+        assert undo["tasks"][:-1] == after["tasks"][:-1]
+        page.locator("#redo").click()
+        assert json.loads(download(page, "#saveSet")) == after
+        protect_edits(page, source, after)
+    page.locator("#manageSet").click()
+    page.select_option("#batchOperation", "restore")
+    page.locator("#selectAll").check()
+    if n == 8:
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        page.locator("#applyBatch").click()
+        assert json.loads(download(page, "#downloadSet")) == after
+        page.once("dialog", lambda dialog: dialog.accept())
+    page.locator("#applyBatch").click()
+    assert json.loads(download(page, "#saveSet")) == source
+    page.close()
+
+
 def scene(page, ctx, base):
     page.locator("#study").click()
     expect(page.locator("#axes")).to_be_visible()
@@ -137,6 +262,7 @@ def scene(page, ctx, base):
         r["language"] for r in items
     ]
     studio(ctx, base, archive)
+    open_in_studio(page, "#edit-scene", archive)
     path = page.locator("#scene-pack").evaluate("a => a.href")
     assert path == page.locator("#sample").evaluate("a => a.href")
     assert path.endswith("downloads/samples/colors_matched-control-8.zip")
@@ -249,6 +375,7 @@ def exercise(browser, base):
         wait_for_cameras(page)
         raw = verify_pair(page, suite, [x, y])
         studio(ctx, base, raw)
+        open_in_studio(page, "#edit", raw)
         page.locator("#pair-swap").click()
         assert page.input_value("#scrub") == "55"
         assert page.input_value("#against") == str(x)

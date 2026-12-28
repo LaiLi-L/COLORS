@@ -2,7 +2,7 @@
 
 [English](installation.md) · [首页](../README.zh-CN.md) · [任务表](tasks.md) · [示教](dataset.md) · [配对实验](matched.md) · [评测](evaluation.md)
 
-只想看任务或编辑场景，下载 [COLORS Studio Beta](downloads/COLORS-Studio-1.0.0.html) 后用浏览器打开即可。浏览完整项目可打开 [index.html](index.html)，保留相邻目录。两个入口均可离线使用。代码托管平台直接显示 HTML 源码时，请下载文件后再打开。
+只想看任务或编辑场景，下载 [COLORS Studio Beta](downloads/COLORS-Studio-Web.html) 后用浏览器打开即可。浏览完整项目可打开 [index.html](index.html)，保留相邻目录。两个入口均可离线使用。代码托管平台直接显示 HTML 源码时，请下载文件后再打开。
 
 ## 选择安装范围
 

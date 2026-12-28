@@ -37,30 +37,33 @@ function fromRow(name,row,key=row.variant,recording=null){
   const v=recording||row.variants[key];
   return fromObjects(name,v.objects||row.objects,v.plan,v.language);
 }
-function fromSelection(){
-  if(preview){
-    const target=preview.objects[preview.overlay.focus];
-    return fromObjects(preview.ref.suite,preview.objects,[[target.id,preview.cell[2],""]],preview.language);
+// Resolve an already validated reference without changing the displayed task.
+function fromReference(ref){
+  const suite=suites.find(s=>s.name===ref.suite);
+  if(suite){
+    const demo=ref.kind==="demonstration";
+    const row=suite.sections[demo?"train":ref.split][ref.task_id];
+    return fromRow(suite.name,row,ref.variant,demo?row.demos[ref.demo_id]:null);
   }
-  if(comparison){
-    const {ref,objects,plan,language}=selectedCase();
-    if(ref.suite==="CUBES-COLORS")
-      return fromRow(ref.suite,suites[0].sections[ref.split][ref.task_id],ref.variant);
-    return fromObjects(ref.suite||catalog.name,objects,plan,language);
-  }
-  return fromRow(spec.name,current(),variant,isDemo()?detail():null);
+  const {objects,plan,cell,language}=extension.lookup(ref);
+  if(plan)return fromObjects(catalog.name,objects,plan,language);
+  const [color,shape,goal]=cell;
+  const target=objects.find(o=>o.color===color&&o.shape===shape);
+  return fromObjects(catalog.name,objects,[[target.id,goal,""]],language);
+}
+function fromSelection(){return fromReference(config());}
+function sceneShade(d,i){
+  const matches=d.colors.flatMap((c,k)=>c===d.colors[i]&&d.shapes[k]===d.shapes[i]?[k]:[]);
+  if(matches.length===1)return "";
+  const other=matches.find(k=>k!==i);
+  ensure(matches.length===2&&d.tones[i]!==d.tones[other],
+    L("Give the target a distinct color, shape or shade.","目标不唯一，请调整颜色、形状或色调。"));
+  const sum=k=>rgbFor(d,k).reduce((a,b)=>a+b,0);
+  return sum(i)<sum(other)?"darker":"lighter";
 }
 function sceneSelector(d,i){
-  const matches=d.colors.flatMap((c,k)=>c===d.colors[i]&&d.shapes[k]===d.shapes[i]?[k]:[]);
-  let shade="";
-  if(matches.length>1){
-    const other=matches.find(k=>k!==i);
-    ensure(matches.length===2&&d.tones[i]!==d.tones[other],
-      L("Give the target a distinct color, shape or shade.","目标不唯一，请调整颜色、形状或色调。"));
-    const sum=k=>rgbFor(d,k).reduce((a,b)=>a+b,0);
-    shade=sum(i)<sum(other)?"darker ":"lighter ";
-  }
-  return "the "+shade+d.colors[i]+" "+sceneRules.nouns[d.shapes[i]];
+  const shade=sceneShade(d,i);
+  return "the "+(shade?shade+" ":"")+d.colors[i]+" "+sceneRules.nouns[d.shapes[i]];
 }
 function sceneLanguage(d){
   const order=d.suite==="colors_order_language";

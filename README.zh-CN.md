@@ -93,7 +93,7 @@
 
 [下载完整场景 · 7.2 MB](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-control-8.zip) · [用 NumPy 和 h5py 读取八条示教](docs/scene-sample.md#中文说明)
 
-**Studio Beta**　打开[网页版](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html)或[下载离线版](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Studio-1.0.0.html)。在「任务库」选择套件，点「编辑副本」即可移动物体、调整颜色和形状、修改动作。配对系列可在「对照」中选中 A 或 B 再编辑。导出 JSON 后可在本机运行整套任务。
+**Studio Beta**　打开[网页版](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html)或[下载离线版](https://laili-l.github.io/COLORS/#studio)。在「任务库」选择套件，点「编辑副本」即可移动物体、调整颜色和形状、修改动作。也可以从[同一场景的八条指令](https://laili-l.github.io/COLORS/recordings.html#study=control)点「用 Studio 打开全部八题」，选择[「任务清单 → 转为可编辑副本」](docs/studio.md#中文说明)。导出 JSON 后可在本机运行整套任务。
 
 **复现实物场景**　在 [Studio 网页版](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html)点「下载道具」，可以按当前场景、我的任务集或整套套件备料。[Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [尺寸与摆放](docs/studio.md#实物道具)
 

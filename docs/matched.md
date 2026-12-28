@@ -21,7 +21,9 @@ The eight prompts use a fully crossed training layout. All eight combinations oc
 | Blue cube | Task 44, demo 26 | Task 43, demo 27 |
 | Blue rectangular block | Task 54, demo 26 | Task 53, demo 27 |
 
-**Paired CSV** contains both tool positions, jaw openings and gripper commands for each shared control step. Distances are in millimeters and use the displayed coordinates rounded to 0.1 mm. The last observation of a completed episode has an empty command. **All 8 tasks** downloads the exact demonstration references, including the demo number. Import the JSON in Studio or read the references in Python.
+**Paired CSV** contains both tool positions, jaw openings and gripper commands for each shared control step. Distances are in millimeters and use the displayed coordinates rounded to 0.1 mm. The last observation of a completed episode has an empty command.
+
+Select **Open both in Studio** or **Open all 8 in Studio** to [edit the set together](studio.md#edit-a-pair-or-a-whole-scene). **All 8 tasks** downloads the exact demonstration references, including the demo number, for offline Studio or Python.
 
 ```python
 import colors
@@ -131,7 +133,7 @@ Every shard has a `data` group with `demo_0` through `demo_49`. Each demo stores
 
 ## 中文说明
 
-[打开八条训练指令的对照回放](https://laili-l.github.io/COLORS/recordings.html#study=control)。首次闭爪时，A 抓红色方块，B 抓蓝色方块。点「形状」可单独改抓长方体，点「放置目标」可单独更换落点。按 ← 和 → 逐帧查看，下载「双轨迹 CSV」比较两个末端在同一控制步的位置。点击「八题 JSON」可把原始训练引用一起导入 Studio。这八条均来自训练集，正式评测另用独立布局。
+[打开八条训练指令的对照回放](https://laili-l.github.io/COLORS/recordings.html#study=control)。首次闭爪时，A 抓红色方块，B 抓蓝色方块。点「形状」可单独改抓长方体，点「放置目标」可单独更换落点。按 ← 和 → 逐帧查看，下载「双轨迹 CSV」比较两个末端在同一控制步的位置。点「用 Studio 打开全部八题」可[批量编辑](studio.md#同步编辑一组对照题)，点「八题 JSON」可下载原始示教引用。这八条均来自训练集，正式评测另用独立布局。
 
 本系列把 6 种颜色、4 种几何形状和 10 个目的地组成的 240 种指令均分为训练可见和评测留出两半。训练包含 120 条语义指令，每条 50 次示教。验证集含 30 个独立布局，每个布局 4 条指令，共 120 个回合。主评测包含 360 个八问场景，每条指令执行 12 次。用 `colors.compare` 改一个词或在指令不变时轮换物体位置。
 

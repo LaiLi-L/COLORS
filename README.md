@@ -96,7 +96,7 @@ Train on one or two actions and evaluate on sequences of three or four. This dem
 
 [Download the scene · 7.2 MB](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-control-8.zip) · [Read the eight demonstrations with NumPy and h5py](docs/scene-sample.md)
 
-**Try Studio Beta.** Open [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html) or [download the offline editor](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Studio-1.0.0.html). In **Task library**, select a suite and choose **Edit a copy**. Move objects, edit colors and shapes, and change the requested actions. In **Compare**, choose either side of a pair to edit. Export a JSON task set to run locally.
+**Try Studio Beta.** Open [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html) or select [Download HTML](https://laili-l.github.io/COLORS/#studio) for the same editor offline. In **Task library**, select a suite and choose **Edit a copy**. Move objects, edit colors and shapes, and change the requested actions. To edit several tasks together, [open all eight prompts](https://laili-l.github.io/COLORS/recordings.html#study=control) in Studio and choose [**Task list → Make editable**](docs/studio.md#edit-a-pair-or-a-whole-scene). Export a JSON task set to run locally.
 
 **Print a scene.** In [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html), choose **Download props** and select a scene, a task set or a full suite. [Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [Setup and dimensions](docs/studio.md#printable-props)
 

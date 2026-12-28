@@ -1,6 +1,6 @@
 # COLORS Studio Beta
 
-[Open Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html) · [Offline editor](downloads/COLORS-Studio-1.0.0.html) · [中文说明](#中文说明)
+[Open Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html) · [Offline editor](downloads/COLORS-Studio-Web.html) · [中文说明](#中文说明)
 
 ## Edit tasks across suites
 
@@ -11,6 +11,15 @@ The [web editor](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.ht
 - Build a set from several suites. **Add to set** keeps a registered reference. **Edit a copy** creates an independent scene. Use **Export set** to save both kinds in one file.
 
 [Browse recordings](https://laili-l.github.io/COLORS/recordings.html) to inspect real training frames and gripper traces before downloading a full shard.
+
+## Edit a pair or a whole scene
+
+1. Open [one scene with eight instructions](https://laili-l.github.io/COLORS/recordings.html#study=control). Select **Open both in Studio** for the displayed comparison or **Open all 8 in Studio** for the full set.
+2. Choose **Task list → Make editable**. Check the rows you want, then click **Apply**. Copies take the same places in the list. Unchecked rows keep their original episode IDs.
+3. Move an object in one copy. Choose **Task list → Use current layout**, select the other copies and click **Apply**. Each keeps its own instruction and undo history. Studio checks object order, colors, shapes, shades, sizes and placement constraints before enabling each row. Cube scenes also share the seed and jitter.
+4. Choose **Export set** to save the edited tasks. **Restore links** recovers the original references during this session. To reopen the originals later, save a separate copy of the set before editing.
+
+Get these controls in [Studio Web or Download HTML](https://laili-l.github.io/COLORS/#studio), or run `python -m colors studio --open` from the current source checkout. The [1.0.0 release](https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0) includes the editor from that release.
 
 ## One start, four actions
 
@@ -100,6 +109,14 @@ colors-bench demo --config tasks.json --task-id 2 --no-video
 3. 批量出题时，从新会话打开「任务库 → Cubes-Colors → 编辑全部 20 题」。在「任务清单」中全选，点击「所有目标 × 四种动作 → 应用」，得到 20 个场景、240 道自定义任务。重复生成只会补齐缺少的组合。
 4. 「加入任务集」保留注册编号和初态，可从任务库或对照视图加入。各套件都支持「编辑副本」，在「对照」中可指定 A 或 B，训练示教也可复制。不同来源的任务可加入同一清单。自定义任务的评测结果与注册套件分开统计。
 5. 关闭或刷新页面前，点「导出整套」保存 `tasks.json`。一个文件可保存 1 到 256 题，最大 1 MiB。导入时会先校验整套任务。上面的 Python 和命令行示例按文件顺序读取，`--task-id 2` 对应清单中的第 3 题。
+
+### 同步编辑一组对照题
+
+在[同一初态的八条指令](https://laili-l.github.io/COLORS/recordings.html#study=control)中，选「用 Studio 打开两题」或「用 Studio 打开全部八题」。在「任务清单」勾选原题，选「转为可编辑副本 → 应用」。所选行会原位转换，其他行仍保留原始编号。
+
+在一题中移动物体后，打开「任务清单 → 同步当前布局」，勾选其余副本并应用。Studio 会检查物体顺序、颜色、形状、明暗、大小和位置约束。方块场景还会同步随机种子与扰动范围。每一题可独立撤销和重做。需要长期保留原题时，先单独导出一份原始任务集。「恢复原始引用」只在当前会话可用。
+
+这些功能可在[官网的网页版和「下载离线版」](https://laili-l.github.io/COLORS/#studio)使用，也可在最新源码目录运行 `python -m colors studio --open`。v1.0.0 安装包和入门包保留发布时的编辑器。
 
 ## 示教回放
 

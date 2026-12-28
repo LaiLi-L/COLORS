@@ -345,6 +345,9 @@
     <label><input type="checkbox" id="selectAll">全选</label>
     <output id="selectionCount"></output>
     <select id="batchOperation" aria-label="批量编辑">
+      <option value="editable">转为可编辑副本</option>
+      <option value="restore">恢复原始引用</option>
+      <option value="align">同步当前布局</option>
       <option value="actions">补齐四种动作</option>
       <option value="targets">轮换抓取目标</option>
       <option value="grid">所有目标 × 四种动作</option>
@@ -384,6 +387,7 @@
   <p id="classicGuide">经典套件可复制取数命令，在启动 Studio 的目录中执行。本机版读取校验过的 HDF5，可切换桌面和腕部相机，按每秒 4 帧预览。原始动作和图像保留每秒 20 步。</p>
   <p>选择方块和动作，或直接点选桌面、托盘和平台。再次点击落点可恢复抓起保持。桌面落点在两件道具中间，允许方块中心偏离 20 mm。</p>
   <p>在任务库或对照视图中选择「编辑副本」。用「新建」按套件和编号范围复制任务。选中步骤可改变物体、落点和顺序。编辑副本与原题独立，导出整套可保存最多 256 题。</p>
+  <p>在「任务清单」中勾选原题，选择「转为可编辑副本」。改动一题后，可用「同步当前布局」将位置应用到物体配置相同的副本。导出整套会保存编辑结果。仅本次会话可用「恢复原始引用」找回原题。</p>
   <pre>import colors
 task = colors.load_task("task.json")
 with colors.make(task) as env:
