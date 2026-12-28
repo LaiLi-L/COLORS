@@ -253,14 +253,14 @@
     set("identity",identity);
     $("pair-tools").hidden=!other;
     set("asset-heading",other?L("Recording A","实录 A"):L("Use this recording","使用这条实录"));
-    set("edit-label",other?L("Open A in Studio","用 Studio 打开 A"):L("Open in Studio","用 Studio 打开"));
+    set("edit-label",other?L("Open both in Studio","用 Studio 打开两题"):L("Open in Studio","用 Studio 打开"));
     set("clock-note",other?
-      L("The CSV aligns both tool paths until the shorter recording ends. Import the JSON into Studio to edit either task.",
-        "双轨迹 CSV 按控制步对齐，截止到较短回合的末态。将 JSON 导入 Studio 可编辑两题的副本。"):
+      L("The CSV aligns both tool paths until the shorter recording ends. Open both tasks in Studio and choose Task list → Make editable.",
+        "双轨迹 CSV 按控制步对齐，截止到较短回合的末态。在 Studio 中打开两题后，选择「任务清单 → 转为可编辑副本」。"):
       candidates.length?L("Choose another instruction to keep the same time and starting layout.","切换指令可保留同一初态与当前播放时刻。"):
       L("The curve shows jaw opening before each command. Select a command change to inspect that frame.",
         "曲线为每次发出指令前的夹爪开口。点击指令切换时刻可查看对应画面。"));
-    $("edit").href="downloads/COLORS-Studio-Web.html#task="+encodeURIComponent(JSON.stringify(current.ref));
+    $("edit").href=studioLink(other?[current,other]:[current]);
     $("video").href=current.video;
     set("video","MP4 · "+(current.bytes/1e6).toFixed(2)+" MB ↓");
     if(jsonURL)URL.revokeObjectURL(jsonURL);
@@ -277,8 +277,9 @@
     const base=document.querySelector('meta[name="samples-base"]')?.content||"https://laili-l.github.io/COLORS/";
     $("sample").href=base+"downloads/samples/"+card.file;
     set("sample",(control?L("Scene ZIP","场景 ZIP"):L("Sample ZIP","示例 ZIP"))+" · "+(card.bytes/1e6).toFixed(1)+" MB ↓");
-    $("scene-pack").hidden=!control;
+    $("scene-links").hidden=$("scene-pack").hidden=!control;
     if(control){
+      $("edit-scene").href=studioLink(list());
       $("scene-pack").href=$("sample").href;
       set("scene-pack",L("Download this scene","下载完整场景")+" · "+(card.bytes/1e6).toFixed(1)+" MB ↓");
     }
@@ -353,9 +354,16 @@
   ]);
   const pairName=()=>control?key+"-"+pad(current.task)+"-d"+current.ref.demo_id+"-"+pad(other.task)+"-d"+other.ref.demo_id:
     key+"-"+pad(current.task)+"-"+pad(other.task)+"-demo-0";
+  function taskSet(rows){
+    return {version:"colors-task-set-1",kind:"task_set",tasks:rows.map(row=>row.ref)};
+  }
+  function studioLink(rows){
+    const fragment=rows.length===1?"#task=":"#tasks=";
+    const value=rows.length===1?rows[0].ref:taskSet(rows);
+    return "downloads/COLORS-Studio-Web.html"+fragment+encodeURIComponent(JSON.stringify(value));
+  }
   function saveTasks(stem,rows){
-    const set={version:"colors-task-set-1",kind:"task_set",tasks:rows.map(row=>row.ref)};
-    download(stem+".json",JSON.stringify(set,null,2)+"\n","application/json");
+    download(stem+".json",JSON.stringify(taskSet(rows),null,2)+"\n","application/json");
   }
   $("pair-tasks").onclick=()=>{if(other)saveTasks(pairName(),[current,other]);};
   $("all-tasks").onclick=()=>{if(control)saveTasks("colors_matched-control-8",list());};
