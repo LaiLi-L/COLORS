@@ -85,7 +85,9 @@ def test_reports_incompatible_version_and_nonzero_exit(monkeypatch, capsys):
     assert not data["ok"] and any("numpy 2.0.1" in v for v in data["errors"])
 
 
-@pytest.mark.parametrize("failure", ["timeout", "exit", "invalid", "dimensions"])
+@pytest.mark.parametrize(
+    "failure", ["timeout", "exit", "invalid", "dimensions", "arena", "peak"]
+)
 def test_rendering_failure_cannot_mark_physics_as_ready(monkeypatch, failure):
     monkeypatch.setattr(doctor, "simulator_issues", lambda v: [])
 
@@ -96,10 +98,12 @@ def test_rendering_failure_cannot_mark_physics_as_ready(monkeypatch, failure):
         bad = {
             "strict": True,
             "verified_reset": True,
-            "rgb": [224, 224, 4],
+            "rgb": [224, 224, 4 if failure == "dimensions" else 3],
             "proprio": 18,
             "actions": 200,
             "states": 201,
+            "arena_bytes": 32 * 1024**2 if failure != "arena" else "32M",
+            "peak_arena_bytes": 4096 if failure != "peak" else 64 * 1024**2,
             "motion": "a" * 64,
         }
         return subprocess.CompletedProcess(

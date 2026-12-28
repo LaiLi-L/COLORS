@@ -88,7 +88,7 @@ Train on one or two actions and evaluate on sequences of three or four. This dem
 
 ## Quickstart
 
-[**Download the quickstart kit**](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip) for an offline copy of Studio Beta, four ready-to-import task sets and one complete training demonstration with a Python reader. Open the HTML file to explore the tasks in a browser.
+[**Download the v1.0.0 quickstart kit**](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip) for the release edition of Studio Beta, four task sets and a complete training demonstration with a Python reader. For the latest editor on your computer, [download the current HTML](https://laili-l.github.io/COLORS/#studio) or [install from source](docs/installation.md#install-from-the-source-tree-with-uv) to run physics.
 
 **Watch a run.** Open the [recording library](https://laili-l.github.io/COLORS/recordings.html) to explore 188 demonstrations. Switch between desk and wrist cameras, step through the 20 Hz control trace and download a complete [HDF5 example with a Python reader](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-sample.zip).
 

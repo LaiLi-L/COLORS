@@ -3,7 +3,6 @@
 from xml.etree import ElementTree as ET
 import mujoco as mj
 import numpy as np
-from robosuite.environments.manipulation.lift import Lift
 from .world import Arena, World, world, numbers
 from .station import (
     MARKER,
@@ -136,10 +135,7 @@ class StationArena(Arena):
     add_fixtures = staticmethod(add_station)
 
     def _load_model(self):
-        Lift._load_model(self)
-        self.model.mujoco_objects = []
-        root = self.model.worldbody
-        root.remove(root.find("body[@name='cube_main']"))
+        root = self._load_table()
         ET.SubElement(
             root,
             "camera",
@@ -176,14 +172,11 @@ class StationWorld(World):
 
     def reset(self):
         self.m.opt.enableflags |= int(mj.mjtEnableBit.mjENBL_MULTICCD)
-        super().reset()
-        self.env.sim.forward()
-        return self.proprio()
+        return super().reset()
 
-    def step(self, action):
-        super().step(action)
+    def _finish_control(self):
         self.env.sim.forward()
-        return self.proprio()
+        return super()._finish_control()
 
     def state(self):
         s = super().state()

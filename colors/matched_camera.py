@@ -11,12 +11,7 @@ from .openpi import WRIST
 
 
 class MatchedArena(StationArena):
-    def _load_model(self):
-        super()._load_model()
-        size = self.model.root.find("size")
-        for key in ("nconmax", "njmax"):
-            size.attrib.pop(key, None)
-        size.set("memory", "32M")
+    """Paired scenes use the same contact workspace as the other suites."""
 
 
 class MatchedWorld(StationWorld):

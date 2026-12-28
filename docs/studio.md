@@ -4,6 +4,8 @@
 
 ## Edit tasks across suites
 
+For the current editor, [open the task library](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library) or choose **Download HTML** on the [project page](https://laili-l.github.io/COLORS/#studio). For live simulation, [install from source](installation.md#install-from-the-source-tree-with-uv) and launch `Start COLORS Studio.cmd` on Windows or `sh studio.sh` on Linux or macOS. The v1.0.0 wheel and quickstart kit keep the release edition.
+
 The [web editor](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html) and local Studio use the same task format. Start in **Task library**, choose any of the six benchmark suites or three diagnostics, select a split and task, then click **Edit a copy**. In **Compare**, activate A or B first.
 
 For **Primitives-Contrasts**, choose **Train**, **Validation**, **Seen** or **Held out**. Task IDs start at zero in each split, matching Python. In **Train**, select **Task definition** for the registered prompt or one of its 50 demonstrations for a specific start. Click **Compare** next to the instruction to see the other prompts at that start. For **Seen** and **Held out**, the same button opens the selected task as A.
@@ -112,6 +114,8 @@ colors-bench demo --config tasks.json --task-id 2 --no-video
 ```
 
 ## 中文说明
+
+用[网页版任务库](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library)或[官网下载的离线版](https://laili-l.github.io/COLORS/#studio)体验当前编辑器。需要仿真时请[从源码安装](getting-started.md#从源码安装)，在 Windows 双击 `Start COLORS Studio.cmd`，在 Linux 或 macOS 运行 `sh studio.sh`。v1.0.0 的 wheel 和入门包保留发布时的编辑器。
 
 网页版、离线 HTML 和本机 Studio 共用同一编辑器。从「任务库」选套件、分区和题号，点「编辑副本」即可修改场景。混合形状任务可调整物体位置、形状、颜色与每一步的操作对象和目标位置。方向键每次移动 1 毫米，按住 Shift 每次移动 10 毫米。
 

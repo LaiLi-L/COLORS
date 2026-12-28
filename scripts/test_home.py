@@ -328,9 +328,12 @@ def check_props(page):
         sheet = page.get_attribute("#props-sheet", "href")
         assert sheet.startswith(WEB_PATH + "#setup=")
         if suite != suites[-1]:
-            assert page.locator("#props-sheet").evaluate(
-                "a => JSON.parse(decodeURIComponent(a.hash.slice(7)))"
-            ) == suite["reference"]
+            assert (
+                page.locator("#props-sheet").evaluate(
+                    "a => JSON.parse(decodeURIComponent(a.hash.slice(7)))"
+                )
+                == suite["reference"]
+            )
         assert page.inner_text("#props-link") == "下载 STEP"
         assert (
             page.get_attribute("#props-link", "href")
@@ -396,7 +399,10 @@ def check_suites(page):
                 if suite["id"] == "colors_matched":
                     assert "04 + 44 · Demo 26" in page.inner_text("#media-title")
                     assert "red or blue" in page.inner_text("#media-caption")
-                    assert page.get_attribute("#film-study", "href") == "recordings.html#study=control"
+                    assert (
+                        page.get_attribute("#film-study", "href")
+                        == "recordings.html#study=control"
+                    )
                     assert page.locator("#film-study").is_visible()
                 else:
                     assert page.locator("#film-study").is_hidden()
@@ -515,6 +521,25 @@ def check(browser, width, height):
     assert page.get_attribute("#studio-open", "href") == WEB_PATH
     assert page.get_attribute("#studio-download", "href") == WEB_PATH
     assert page.get_attribute("#studio-archive", "href") == ARCHIVE_PATH
+    assert "v1.0.0" in page.inner_text("#quickstart")
+    guides = (
+        ""
+        if page.url.startswith("file:")
+        else "https://github.com/LaiLi-L/COLORS/blob/main/docs/"
+    )
+    assert page.get_attribute("#studio-guide", "href") == guides + "studio.md"
+    assert (
+        page.get_attribute("#studio-install", "href")
+        == guides + "installation.md#install-from-the-source-tree-with-uv"
+    )
+    page.locator("#locale").click()
+    assert page.get_attribute("#studio-guide", "href") == guides + "studio.md#中文说明"
+    assert (
+        page.get_attribute("#studio-install", "href")
+        == guides + "getting-started.md#从源码安装"
+    )
+    fits(page)
+    page.locator("#locale").click()
     for summary in page.locator(".release summary").all():
         summary.click()
         fits(page)

@@ -2,7 +2,7 @@
 
 [English](installation.md) · [首页](../README.zh-CN.md) · [任务表](tasks.md) · [示教](dataset.md) · [配对实验](matched.md) · [评测](evaluation.md)
 
-只想看任务或编辑场景，下载 [COLORS Studio Beta](downloads/COLORS-Studio-Web.html) 后用浏览器打开即可。浏览完整项目可打开 [index.html](index.html)，保留相邻目录。两个入口均可离线使用。代码托管平台直接显示 HTML 源码时，请下载文件后再打开。
+在 [Studio Web 的任务库](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library)可以直接编辑九套任务的副本。离线使用时，在[官网](https://laili-l.github.io/COLORS/#studio)点「下载离线版」。要在相同的编辑器中运行仿真，请[从源码安装](#从源码安装)。v1.0.0 的 wheel 和入门包保留发布时的编辑器。浏览本地项目页可打开 [index.html](index.html)，保留相邻目录。
 
 ## 选择安装范围
 
@@ -52,6 +52,13 @@ python -m pip install "colors_bench-1.0.0-py3-none-any.whl[sim]"
 在源码目录也可以选用 `python -m pip install .`、`python -m pip install ".[data]"` 或 `python -m pip install ".[sim]"`。通过 pip 在 Windows 上安装仿真依赖后，先运行 `python -m colors doctor --prepare-windows`。这条命令会按 MuJoCo 3.2.3 安装记录核验 DLL，补齐 robosuite 1.5.1 需要的文件，保留已有文件。
 
 ## 从源码安装
+
+在新目录获取当前源码。已有源码时直接进入项目根目录。
+
+```sh
+git clone --depth 1 https://github.com/LaiLi-L/COLORS.git
+cd COLORS
+```
 
 先安装 [uv](https://docs.astral.sh/uv/)，再从项目根目录选用一行命令。安装脚本按 `uv.lock` 同步，保留已经安装的额外依赖。首次安装需要软件源或已有缓存。
 
@@ -120,6 +127,8 @@ colors-bench studio --offline studio.html
 
 基础自检覆盖六套基准、三套诊断、协议、工作台资源和 25 种 STL、STEP 模型。`--data` 在内存中写入并读回压缩 HDF5、动作和 PNG。`--sim` 在独立进程中重置 Panda、渲染 224 × 224 图像，执行 200 步控制并核验 201 个状态。加 `--json` 可获得机器可读的报告。离线 Studio 请导出到新文件。
 
+源码版自检还会显示该场景的 [MuJoCo 工作区](https://mujoco.readthedocs.io/en/3.2.3/modeling.html#memory-allocation)使用峰值和容量。每个仿真环境为接触、约束和临时计算预留 32 MiB。报告中的 `physical.peak_arena_bytes` 和 `physical.arena_bytes` 只统计这部分，电脑还需为 Python、模型、渲染和数据留出空间。
+
 仿真演示完成后打开终端输出的 `index.html`。使用 `--no-video` 可直接查看关键帧。需要编码视频时，请安装 FFmpeg 并将其加入 PATH。经典示教目录用 `COLORS_DATA` 指定，配对系列另存时用 `COLORS_MATCHED_DATA` 指向包含 `matched-index.json` 的目录。
 
 ## 选一条指令
@@ -167,7 +176,7 @@ with colors.make(green) as env:
 
 在[本地首页](index.html)选择套件和任务，再按“在 Studio 中打开本题”。切到示教命令时，链接改为对应训练任务的示教 0。任务 ID 和示教 ID 都从 0 开始，与命令行和 Python 相同。链接包含版本和回合 ID，打开时会用本机任务表校验。
 
-网页版、离线版和本机版均支持六套基准、三套诊断。配对系列从「对照」或「训练数据」进入。各套件均可编辑副本。正式配置保存协议引用、分区、任务号、变体和回合 ID。编辑 CUBES-COLORS 时界面会新建自定义副本，可拖动方块，修改边长、坐标、目标颜色、初始扰动与种子。自定义 JSON 使用整数毫米。开启扰动时编辑器设置的是锚点，物理初态还会应用种子。要精确固定位置，将扰动设为 0。
+当前[任务库](studio.md#中文说明)收录六套基准、三套诊断。选择任一套件、分区和题号，点「编辑副本」即可修改场景。Primitives-Contrasts 的训练题可以选择 50 个示教初态之一，点「对照」可查看共享该初态的其他指令。注册配置保存协议引用、分区、题号、变体和回合 ID。CUBES-COLORS 副本支持拖拽、边长、坐标、目标颜色、初始扰动与种子。自定义 JSON 使用整数毫米。开启扰动时，编辑器设置的是锚点，仿真会按种子生成初态。将扰动设为 0 可固定位置。
 
 本机版在浏览器连接本机 Python 进程。它可以渲染和播放新仿真，经典套件仿真预览每秒 4 帧，配对系列仿真预览每秒 20 帧。控制和判分每秒 20 步。默认地址只对本机开放。退出时在启动终端按 Ctrl+C。同一服务的 `/generator` 路径提供任务生成器。
 

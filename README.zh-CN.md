@@ -85,7 +85,7 @@
 
 ## 快速开始
 
-[**下载入门包**](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip)，解压后直接用浏览器打开 Studio Beta。包内另有四份可导入的任务集、一条完整训练示教和对应的 Python 读取脚本。
+[**下载 v1.0.0 入门包**](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip)，内含发布时的 Studio Beta、四份可导入的任务集、一条完整训练示教和 Python 读取脚本。想在电脑上使用最新编辑器，可从[官网下载离线版](https://laili-l.github.io/COLORS/#studio)。需要仿真时请[从源码安装](docs/getting-started.md#从源码安装)。
 
 **查看实录**　[实录库](https://laili-l.github.io/COLORS/recordings.html)收录 188 条双机位示教。可同步查看桌面与腕部画面、逐步检查 20 Hz 控制轨迹，或下载一条带 Python 读取脚本的 [HDF5 完整示例](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-sample.zip)。
 

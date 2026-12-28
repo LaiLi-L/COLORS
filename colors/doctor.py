@@ -303,6 +303,8 @@ def check_renderer():
             verified_reset=True,
             strict=score["strict"],
             motion=receipt["physics"],
+            arena_bytes=int(env.m.narena),
+            peak_arena_bytes=int(env.d.maxuse_arena),
         )
 
 
@@ -365,6 +367,9 @@ def _probe(kind, issues):
                 and report.get("proprio") == 18
                 and report.get("actions") == 200
                 and report.get("states") == 201
+                and type(report.get("arena_bytes")) is int
+                and type(report.get("peak_arena_bytes")) is int
+                and 0 < report["peak_arena_bytes"] <= report["arena_bytes"]
                 and isinstance(report.get("motion"), str)
                 and re.fullmatch("[0-9a-f]{64}", report["motion"]),
                 "Simulator returned an invalid physical receipt",
@@ -492,6 +497,11 @@ def run(*, sim=False, data=False, as_json=False):
         if report["physical"]:
             print(
                 "Panda OK   224 x 224 RGB, 18 proprioception values, 200 actions, 201 checked states"
+            )
+            trial = report["physical"]
+            print(
+                f"Arena      {trial['peak_arena_bytes'] / 1024:.1f} KiB peak "
+                f"of {trial['arena_bytes'] / 1024**2:g} MiB for this scene"
             )
         elif not sim:
             print(

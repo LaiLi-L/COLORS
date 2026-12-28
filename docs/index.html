@@ -206,9 +206,9 @@
             <a class="pill primary" id="studio-open" href="downloads/COLORS-Studio-Web.html"><span data-zh="打开 Studio Web">Open Studio Web</span><svg class="icon"><use href="#external"/></svg></a>
             <a class="download" id="studio-download" href="downloads/COLORS-Studio-Web.html" download><svg class="icon"><use href="#save"/></svg><span data-zh="下载离线版">Download HTML</span></a>
           </div>
-          <p class="annotation" id="studio-meta"></p>
+          <p class="annotation"><span id="studio-meta"></span> · <a id="studio-guide" href="https://github.com/LaiLi-L/COLORS/blob/main/docs/studio.md" data-zh="编辑指南 ↗">Editor guide ↗</a></p>
           <a id="quickstart" href="https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip">
-            <span class="kit-copy"><strong data-zh="快速上手包">Quickstart kit</strong>
+            <span class="kit-copy"><strong data-zh="快速上手包 · v1.0.0">Quickstart kit · v1.0.0</strong>
               <span data-zh="离线 Studio、四组任务和一条附 Python 读取示例的完整示教">Offline Studio, four task sets and a complete demonstration with a Python reader.</span>
             </span>
             <span class="kit-size">9 MB <svg class="icon" aria-hidden="true"><use href="#save"/></svg></span>
@@ -221,9 +221,9 @@
       </div>
       <details class="expand release">
         <summary data-zh="在本机运行仿真">Run the simulator locally</summary>
-        <p data-zh="安装仿真组件后，用本机 Studio 打开从网页导出的任务集，运行自定义场景、查看两个相机视角并检查每一步的结果。下载示教后也可以在这里回放。">Install the simulator and open an exported task set in local Studio. Run an edited scene, inspect both camera views and check each step. Downloaded demonstrations play in the same workspace.</p>
+        <p data-zh="从当前源码安装仿真组件，即可在本机使用与网页相同的编辑器。导入任务集、运行修改后的场景，对照双机位画面逐步检查结果。下载的示教也能在这里回放。">Install the simulator from the current source for the same editor as Studio Web. Open a task set, run a scene and check each step from both cameras. You can also play downloaded demonstrations.</p>
         <div class="code"><code id="studio-command">colors-bench studio --open</code><button id="copy-studio" data-zh="复制">Copy</button></div>
-        <a href="installation.md" data-guide="docs/installation.md" data-zh="安装指南 ↗">Installation guide ↗</a>
+        <a id="studio-install" href="https://github.com/LaiLi-L/COLORS/blob/main/docs/installation.md#install-from-the-source-tree-with-uv" data-zh="从源码安装 ↗">Install from source ↗</a>
       </details>
       <details class="expand release">
         <summary data-zh="场景与配置示例">Example configurations</summary>

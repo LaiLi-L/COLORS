@@ -11,6 +11,9 @@ def test_repeated_reset():
         q = w.d.qpos.copy()
         for action in w.actions():
             w.step(action)
+        assert 0 < w.d.maxuse_arena < w.m.narena // 2
+        assert w.m.narena == 32 * 1024**2
+        assert not any(w.d.warning.number)
         assert np.linalg.norm(w.d.qpos - q) > 0.1
         w.reset()
         np.testing.assert_allclose(w.d.qpos, q, atol=1e-9, rtol=0)

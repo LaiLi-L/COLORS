@@ -22,11 +22,24 @@ class Arena(Lift):
         self.task_spec = task
         super().__init__(**kwargs)
 
-    def _load_model(self):
+    def _load_table(self):
+        """Start from the same Panda table and reserve one 32 MiB MuJoCo arena."""
         super()._load_model()
+        size = self.model.root.find("size")
+        if size is None:
+            size = ET.SubElement(self.model.root, "size")
+        # robosuite's legacy limits can reserve over 1 GiB per mjData.
+        # MuJoCo sizes its contact and solver workspace from memory instead.
+        for key in ("nconmax", "njmax", "nstack"):
+            size.attrib.pop(key, None)
+        size.set("memory", "32M")
         self.model.mujoco_objects = []
         root = self.model.worldbody
         root.remove(root.find("body[@name='cube_main']"))
+        return root
+
+    def _load_model(self):
+        root = self._load_table()
         ET.SubElement(
             root,
             "camera",
@@ -121,6 +134,16 @@ class World:
         self.env.reset()
         for _ in range(8):
             self.env.step([0.0] * 6 + [-1.0])
+        return self._finish_control()
+
+    def _finish_control(self):
+        # A dropped contact or constraint invalidates the trajectory.
+        counts = self.d.warning.number
+        if (
+            counts[mj.mjtWarning.mjWARN_CONTACTFULL]
+            or counts[mj.mjtWarning.mjWARN_CNSTRFULL]
+        ):
+            raise RuntimeError("MuJoCo contact or constraint workspace exhausted")
         return self.proprio()
 
     def proprio(self):
@@ -134,7 +157,7 @@ class World:
         ):
             raise ValueError("Expected finite normalized OSC_POSE + grip")
         self.env.step(action)
-        return self.proprio()
+        return self._finish_control()
 
     def render(self, camera="desk"):
         if self.renderer is None:

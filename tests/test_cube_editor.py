@@ -374,6 +374,9 @@ def test_real_mujoco_action_is_specific_to_the_command(op, side, target_mm):
         for action in world.actions():
             world.step(action)
             frames.append(world.state())
+        assert 0 < world.d.maxuse_arena < world.m.narena // 2
+        assert world.m.narena == 32 * 1024**2
+        assert not any(world.d.warning.number)
     assert len(frames) == 201
     assert score(task, frames)["strict"]
     for alternate in {"hold", "place", "inside", "on"} - {op}:

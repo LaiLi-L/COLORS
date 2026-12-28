@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [中文指南](getting-started.md) · [Datasets](dataset.md) · [Paired experiments](matched.md)
 
-To explore tasks or edit a scene, download [COLORS Studio Beta](downloads/COLORS-Studio-Web.html) and open the file in a browser. It works offline. Choose a Python installation for scripts, recordings or physics.
+Open [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library) to edit any of the nine suites. For offline use, choose [Download HTML](https://laili-l.github.io/COLORS/#studio). To run the same editor with the simulator, [install from source](#install-from-the-source-tree-with-uv). The v1.0.0 wheel and quickstart kit include Studio as it shipped with the release.
 
 | What you need | Python package | Check |
 |---|---|---|
@@ -26,6 +26,13 @@ colors-bench studio --open
 Change `[data]` to `[sim]` for physics. For the source workflow, extract the [source package](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Source-1.0.0.zip).
 
 ## Install from the source tree with uv
+
+Get the current source in a new directory. If you already have the project, open its root instead.
+
+```sh
+git clone --depth 1 https://github.com/LaiLi-L/COLORS.git
+cd COLORS
+```
 
 Install [uv](https://docs.astral.sh/uv/) and run one row from the project root. The scripts use `uv.lock` and print the selected environment. They keep installed extras when switching to a smaller installation. The first sync needs access to the selected package source or a populated cache.
 
@@ -129,6 +136,7 @@ python -m colors compare --split id --task-id 0 --axis color
 - `doctor` checks six benchmarks, three diagnostics, task manifests, Studio modules and the embedded STL and STEP resources.
 - `doctor --data` writes and reads compressed HDF5 frames, actions and PNG bytes in memory.
 - `doctor --sim` starts a separate process, resets a Panda scene, renders a 224 × 224 frame, executes 200 actions and checks all 201 states.
+- The source build also reports the peak and capacity of the [MuJoCo arena](https://mujoco.readthedocs.io/en/3.2.3/modeling.html#memory-allocation) for that scene. Each world reserves 32 MiB for contacts, constraints and temporary calculations. The JSON fields `physical.peak_arena_bytes` and `physical.arena_bytes` measure that workspace alone. Allow additional memory for Python, models, rendering and data.
 - Add `--json` for automation. Exit status zero means the requested checks passed. Optional package warnings are reported separately.
 
 If the shell cannot find `colors-bench`, use `python -m colors` with your chosen interpreter. If a resource is missing, run the check outside the checkout to verify the installed wheel. For recorded demonstrations, point `COLORS_DATA` to your data directory. Use `COLORS_MATCHED_DATA` for a separate Primitives-Contrasts collection. FFmpeg is optional when using `--no-video`.
