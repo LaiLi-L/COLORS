@@ -17,16 +17,40 @@
   const goals={front:"前",behind:"后",left:"左",right:"右",front_left:"左前",front_right:"右前",
     back_left:"左后",back_right:"右后",inside:"框内",on:"平台",hold:"保持"};
   let key, current, other=null, camera="desk", step=0, token=0, playing=false, handle=0, jsonURL;
-  const list=()=>suites[key].rows;
+  let control=false;
+  const axes=["color","shape","goal"];
+  const list=()=>control?CONTROL_SCENE.rows:suites[key].rows;
   const end=row=>row.trace.length-1;
   const seconds=t=>(t/hz).toFixed(2);
   const sameStart=()=>list().filter(r=>r!==current&&r.start===current.start);
   const stopAt=()=>other?Math.min(end(current),end(other)):end(current);
+  const separation=i=>{
+    const a=current.trace[i],b=other.trace[i];
+    return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]).toFixed(1);
+  };
   const nameOf=row=>L(row.color[0].toUpperCase()+row.color.slice(1)+" "+shapes[row.shape][0],colors[row.color]+shapes[row.shape][1]);
-  const route=row=>row.steps.map(([,rel,anchor])=>anchor.startsWith("pad")?anchor.slice(3):L(rel.replaceAll("_"," "),goals[rel])).join(" → ");
-  const short=row=>key==="CUBES-COLORS"?nameOf(row):route(row)+(row.steps[0][2].startsWith("pad")?"":" · "+nameOf(row));
+  const destinations={on:"Platform",inside:"Tray",hold:"Hold"};
+  const route=row=>row.steps.map(([,rel,anchor])=>anchor.startsWith("pad")?anchor.slice(3):
+    L(destinations[rel]||rel.replaceAll("_"," "),goals[rel])).join(" → ");
+  const short=row=>key==="CUBES-COLORS"?nameOf(row):row.steps[0][2].startsWith("pad")?
+    route(row):nameOf(row)+" → "+route(row);
   const brief=row=>L("Task ","任务 ")+pad(row.task)+" · "+short(row);
-  const idOf=row=>L("Train ","训练 ")+pad(row.task)+" · "+L("Demo 0","示教 0");
+  const idOf=row=>L("Train ","训练 ")+pad(row.task)+" · "+L("Demo ","示教 ")+row.ref.demo_id;
+  const diff=row=>axes.filter(k=>row[k]!==current[k]);
+  const vary=axis=>sameStart().find(row=>diff(row).length===1&&row[axis]!==current[axis]);
+  function appendPrompt(node,row){
+    if(!control||!other||diff(other).length!==1){
+      node.append(document.createTextNode(row.language));return;
+    }
+    const a=current.language.split(" "),b=other.language.split(" "),words=row.language.split(" ");
+    let first=0,tail=0;
+    while(first<Math.min(a.length,b.length)&&a[first]===b[first])first++;
+    while(first+tail<Math.min(a.length,b.length)&&a[a.length-1-tail]===b[b.length-1-tail])tail++;
+    const mark=document.createElement("mark");
+    if(current.color!==other.color)mark.dataset.hue=row.color;
+    mark.textContent=words.slice(first,words.length-tail).join(" ");
+    node.append(first?words.slice(0,first).join(" ")+" ":"",mark,tail?" "+words.slice(-tail).join(" "):"");
+  }
   const command=v=>v==null?L("Terminal","末态"):v===0?L("Idle","空闲"):v>0?L("Close","闭合"):L("Open","张开");
   function visibleSelection(){
     const selected=rail.querySelector('[aria-pressed="true"]');
@@ -81,9 +105,19 @@
     }
     $("scrub").max=max;
     $("changes").replaceChildren();
-    for(const i of current.changes.filter(i=>i<=max)){
+    const changes=new Map();
+    for(const [row,side] of [[current,"A"],[other,"B"]]){
+      if(!row)continue;
+      for(const i of row.changes){
+        if(i>max)continue;
+        const label=command(row.trace[i][4]),id=i+"-"+label;
+        if(changes.has(id))changes.get(id).side="A+B";
+        else changes.set(id,{i,side,label});
+      }
+    }
+    for(const {i,side,label} of [...changes.values()].sort((a,b)=>a.i-b.i)){
       const button=document.createElement("button");
-      button.textContent=(other?"A · ":"")+command(current.trace[i][4])+" "+seconds(i)+" s";
+      button.textContent=(other&&side!=="A+B"?side+" · ":"")+label+" "+seconds(i)+" s";
       button.dataset.step=i;
       button.onclick=()=>seek(i);
       $("changes").append(button);
@@ -101,6 +135,12 @@
     if(other){
       const b=document.createElement("b");
       b.textContent="　B "+value(other);$("opening").append(b);
+      set("separation",separation(step)+" mm");
+    }
+    for(const mark of $("changes").children){
+      const at=Number(mark.dataset.step)===step;
+      if(at)mark.setAttribute("aria-current","true");
+      else if(mark.hasAttribute("aria-current"))mark.removeAttribute("aria-current");
     }
     set("command",other?"A "+command(current.trace[step][4])+" · B "+command(other.trace[step][4]):
       L("Command · ","指令 · ")+command(current.trace[step][4]));
@@ -175,6 +215,17 @@
   }
   function present(){
     library();
+    const all=Object.values(suites),n=all.reduce((sum,s)=>sum+s.rows.length,0);
+    set("totals",control?L("One training scene · 8 prompts · 2 cameras","一个训练场景 · 八条指令 · 双相机"):
+      n+L(" recordings · "," 条实录 · ")+all.length+L(" suites · 2 cameras"," 套基准 · 双相机"));
+    set("study",control?L("All recordings →","全部示教实录 →"):L("One scene, eight prompts →","一个场景，八条指令 →"));
+    $("study").href=control?"#suite="+key+"&task="+current.task:"#study=control";
+    $("reconstruction").hidden=!control;
+    $("axes").hidden=!control;
+    for(const button of $("axes").querySelectorAll("[data-axis]")){
+      const active=control&&!!other&&vary(button.dataset.axis)===other;
+      button.setAttribute("aria-pressed",String(active));
+    }
     const candidates=sameStart();
     $("compare").hidden=!candidates.length;
     pressed("compare",!!other);
@@ -190,12 +241,22 @@
       if(other){
         const mark=document.createElement("b");mark.textContent=row===current?"A":"B";sentence.append(mark);
       }
-      sentence.append(document.createTextNode(row.language));$("prompts").append(sentence);
+      appendPrompt(sentence,row);$("prompts").append(sentence);
     }
-    set("identity",other?L("Same start · A and B","相同初态 · A 与 B"):idOf(current));
+    let identity=idOf(current);
+    if(other){
+      identity=L("Same start · A and B","相同初态 · A 与 B");
+      if(control)identity=current.ref.demo_id===other.ref.demo_id?
+        L("Same start · Demo ","相同初态 · 示教 ")+current.ref.demo_id:
+        L("A · Demo ","A · 示教 ")+current.ref.demo_id+L("　B · Demo ","　B · 示教 ")+other.ref.demo_id;
+    }
+    set("identity",identity);
+    $("pair-tools").hidden=!other;
+    set("asset-heading",other?L("Recording A","实录 A"):L("Use this recording","使用这条实录"));
+    set("edit-label",other?L("Open A in Studio","用 Studio 打开 A"):L("Open in Studio","用 Studio 打开"));
     set("clock-note",other?
-      L("Both clips start with the same objects and positions. Playback ends at the shorter episode. Downloads below use A.",
-        "两条实录的物体和位置完全相同。同步播放至较短回合结束。下方下载对应 A。"):
+      L("The CSV aligns both tool paths until the shorter recording ends. Import the JSON into Studio to edit either task.",
+        "双轨迹 CSV 按控制步对齐，截止到较短回合的末态。将 JSON 导入 Studio 可编辑两题的副本。"):
       candidates.length?L("Choose another instruction to keep the same time and starting layout.","切换指令可保留同一初态与当前播放时刻。"):
       L("The curve shows jaw opening before each command. Select a command change to inspect that frame.",
         "曲线为每次发出指令前的夹爪开口。点击指令切换时刻可查看对应画面。"));
@@ -204,7 +265,7 @@
     set("video","MP4 · "+(current.bytes/1e6).toFixed(2)+" MB ↓");
     if(jsonURL)URL.revokeObjectURL(jsonURL);
     jsonURL=URL.createObjectURL(new Blob([JSON.stringify(current.ref,null,2)+"\n"],{type:"application/json"}));
-    $("json").href=jsonURL;$("json").download=key+"-"+pad(current.task)+".json";
+    $("json").href=jsonURL;$("json").download=key+"-"+pad(current.task)+(control?"-d"+current.ref.demo_id:"")+".json";
     const card=SAMPLES[key];
     set("sample-info",suites[key].title+" · "+L("Train 00 · Demo 0. Includes the original desk and wrist images, actions, final observation and a Python reader.",
       "训练第 0 题的第 0 条示教。包含原始双相机画面、动作、末态及 Python 读取示例。"));
@@ -215,16 +276,17 @@
     set("fetch-code","colors-bench fetch --suite "+key+" --task-id "+current.task);
     set("example-code",[
       "import colors",'suite = colors.load("'+key+'", split="train")',
-      "with suite.open_demo("+current.task+", 0) as episode:",
-      "    batch = episode.read(0, 8, wrist=True)",
+      "with suite.open_demo("+current.task+", "+current.ref.demo_id+") as episode:",
+      control?"    batch = episode.decisions(wrist=True)":"    batch = episode.read(0, 8, wrist=True)",
       '    print(batch["actions"].shape)'
     ].join("\n"));
     showCamera();drawTrace();frame(step);playLabel();
   }
-  function show(name,row,t=0,pair=null){
+  function show(name,row,t=0,pair=null,useStudy=control){
     pause();
     $("video-error").hidden=$("feedback").hidden=true;
-    if(key!==name)$("filter").value="";
+    if(key!==name||control!==useStudy)$("filter").value="";
+    control=useStudy;
     key=name;current=row;other=sameStart().includes(pair)?pair:null;
     $("collection").value=key;
     step=t;present();
@@ -238,21 +300,27 @@
     for(const [node,en,zh] of accessible)node.setAttribute("aria-label",L(en,zh));
     set("locale",L("中文","English"));$("locale").lang=L("zh-CN","en");
     $("filter").placeholder=L("Search tasks","搜索任务");
-    const all=Object.values(suites),n=all.reduce((sum,s)=>sum+s.rows.length,0);
-    set("totals",n+L(" recordings · "," 条实录 · ")+all.length+L(" suites · 2 cameras"," 套基准 · 双相机"));
+    $("back").title=L("Previous frame (←)","上一帧 (←)");
+    $("next").title=L("Next frame (→)","下一帧 (→)");
     if(current)present();
   }
   function hash(){
     const params=new URLSearchParams({suite:key,task:current.task,step});
+    if(control)params.set("study","control");
     if(other){params.set("with",other.task);params.set("view",camera);}
     return "#"+params;
   }
   function restore(){
     const p=new URLSearchParams(location.hash.slice(1));
-    const name=Object.hasOwn(suites,p.get("suite"))?p.get("suite"):Object.keys(suites)[0];
-    const rows=suites[name].rows,find=k=>p.has(k)?rows.find(r=>r.task===Number(p.get(k))):null;
+    const study=p.get("study")==="control";
+    const name=study?CONTROL_SCENE.suite:Object.hasOwn(suites,p.get("suite"))?p.get("suite"):Object.keys(suites)[0];
+    const rows=study?CONTROL_SCENE.rows:suites[name].rows;
+    const find=k=>p.has(k)?rows.find(r=>r.task===Number(p.get(k))):null;
+    const featured=study&&!p.has("task");
     camera=p.get("view")==="wrist"?"wrist":"desk";
-    show(name,find("task")||rows[0],Number(p.get("step")),find("with"));
+    const first=featured?rows.find(r=>r.task===4):find("task");
+    const second=featured?rows.find(r=>r.task===44):find("with");
+    show(name,first||rows[0],featured&&!p.has("step")?55:Number(p.get("step")),second,study);
   }
   $("copyLink").onclick=async()=>{
     const url=(location.protocol==="file:"?"https://laili-l.github.io/COLORS/recordings.html":
@@ -262,22 +330,50 @@
     catch{message=url;}
     set("feedback",message);$("feedback").hidden=false;
   };
-  $("csv").onclick=()=>{
-    const rows=["step,time_s,ee_x_mm,ee_y_mm,ee_z_mm,jaw_opening_mm,gripper_command",
-      ...current.trace.map((values,t)=>[t,seconds(t),...values].join(","))];
+  function download(name,body,type){
     const anchor=document.createElement("a");
-    const url=URL.createObjectURL(new Blob([rows.join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}));
-    anchor.href=url;anchor.download=key+"-"+pad(current.task)+"-demo-0.csv";anchor.click();
+    const url=URL.createObjectURL(new Blob([body],{type}));
+    anchor.href=url;anchor.download=name;anchor.click();
     setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }
+  const fields=["ee_x_mm","ee_y_mm","ee_z_mm","jaw_opening_mm","gripper_command"];
+  const csv=(name,rows)=>download(name+".csv",rows.map(r=>r.join(",")).join("\r\n")+"\r\n","text/csv;charset=utf-8");
+  $("csv").onclick=()=>csv(key+"-"+pad(current.task)+"-demo-"+current.ref.demo_id,[
+    ["step","time_s",...fields],...current.trace.map((values,t)=>[t,seconds(t),...values])
+  ]);
+  const pairName=()=>control?key+"-"+pad(current.task)+"-d"+current.ref.demo_id+"-"+pad(other.task)+"-d"+other.ref.demo_id:
+    key+"-"+pad(current.task)+"-"+pad(other.task)+"-demo-0";
+  function saveTasks(stem,rows){
+    const set={version:"colors-task-set-1",kind:"task_set",tasks:rows.map(row=>row.ref)};
+    download(stem+".json",JSON.stringify(set,null,2)+"\n","application/json");
+  }
+  $("pair-tasks").onclick=()=>{if(other)saveTasks(pairName(),[current,other]);};
+  $("all-tasks").onclick=()=>{if(control)saveTasks("colors_matched-control-8",list());};
+  $("pair-csv").onclick=()=>{
+    if(!other)return;
+    const rows=[["step","time_s","a_task_id","b_task_id",
+      ...fields.map(f=>"a_"+f),...fields.map(f=>"b_"+f),"ee_distance_mm"]];
+    for(let t=0;t<=stopAt();t++)
+      rows.push([t,seconds(t),current.task,other.task,...current.trace[t],...other.trace[t],separation(t)]);
+    csv(pairName(),rows);
   };
+  $("pair-swap").onclick=()=>{if(other)show(key,other,step,current);};
   $("locale").onclick=()=>{
     chinese=!chinese;localize();
     try{localStorage.setItem(preference,document.documentElement.lang);}catch{/* optional */}
   };
   $("filter").oninput=library;
   $("collection").replaceChildren(...Object.entries(suites).map(([k,s])=>new Option(s.title,k)));
-  $("collection").onchange=e=>show(e.target.value,suites[e.target.value].rows[0]);
-  $("compare").onclick=()=>show(key,current,step,other?null:sameStart()[0]);
+  $("collection").onchange=e=>show(e.target.value,suites[e.target.value].rows[0],0,null,false);
+  $("study").onclick=e=>{
+    if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&$("study").hash===location.hash){
+      e.preventDefault();restore();
+    }
+  };
+  for(const button of $("axes").querySelectorAll("[data-axis]")){
+    button.onclick=()=>{if(control)show(key,current,step,vary(button.dataset.axis));};
+  }
+  $("compare").onclick=()=>show(key,current,step,other?null:(control?vary("color"):sameStart()[0]));
   $("against").onchange=e=>show(key,current,step,sameStart().find(row=>row.task===Number(e.target.value)));
   for(const angle of ["desk","wrist"])$(angle).onclick=()=>{camera=angle;showCamera();};
   $("rate").onchange=()=>primary.playbackRate=secondary.playbackRate=Number($("rate").value);
@@ -288,7 +384,11 @@
   $("back").onclick=()=>seek(step-1);
   $("next").onclick=()=>seek(step+1);
   document.addEventListener("keydown",e=>{
-    if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing||e.target.closest("select,input,summary,button,a,[contenteditable]"))return;
+    if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.isComposing||
+       e.target.closest("select,input,textarea,summary,a,[contenteditable]"))return;
+    // Keep native Space / Enter activation on buttons after a mouse or keyboard selection.
+    const button=e.target.closest("button");
+    if(button&&(e.key===" "||!button.closest("#player,#takes")))return;
     if(e.key==="ArrowRight")seek(step+1);
     else if(e.key==="ArrowLeft")seek(step-1);
     else if(e.key==="Home")seek(0);

@@ -387,7 +387,10 @@ def check_suites(page):
                 if suite["id"] == "colors_matched":
                     assert "04 + 44 · Demo 26" in page.inner_text("#media-title")
                     assert "red or blue" in page.inner_text("#media-caption")
+                    assert page.get_attribute("#film-study", "href") == "recordings.html#study=control"
+                    assert page.locator("#film-study").is_visible()
                 else:
+                    assert page.locator("#film-study").is_hidden()
                     assert page.inner_text("#media-caption") == suite["demo_language"]
                 fits(page)
                 page.locator("#media-dialog [data-dismiss]").click()
@@ -604,7 +607,7 @@ def main():
     mode.add_argument(
         "--props-only",
         action="store_true",
-        help="Check the 16 prop archives and bilingual selectors",
+        help="Check the 18 prop archives and bilingual selectors",
     )
     mode.add_argument(
         "--capture-studio",
@@ -628,7 +631,7 @@ def main():
                     check_props(page)
                     assert not errors, errors
                     page.context.close()
-                    print("PASS", width, "8 prop kits, STL and STEP, EN/ZH", flush=True)
+                    print("PASS", width, "9 prop kits, STL and STEP, EN/ZH", flush=True)
                 return
             for width, height in ((1360, 940), (390, 844)):
                 check(browser, width, height)

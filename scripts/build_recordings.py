@@ -33,11 +33,11 @@ def pack(path):
     }
 
 
-def clip(root, dest, name, task_id):
+def clip(root, dest, name, task_id, demo_id=0):
     import numpy as np
 
     suite = colors.load(name, split="train")
-    task = suite.get_demo_task(task_id, 0)
+    task = suite.get_demo_task(task_id, demo_id)
     first = next(o for o in task.objects if o.name == task.steps[0][0])
     rows = []
 
@@ -69,7 +69,7 @@ def clip(root, dest, name, task_id):
             )
 
     # Four first episodes already have dual-camera previews in the suite catalog.
-    if task_id == 0 and name not in (SUITE, MATCHED):
+    if task_id == 0 and demo_id == 0 and name not in (SUITE, MATCHED):
         with suite.open_demo(0, 0, root=root) as episode:
             for chunk in episode.windows(50, wrist=True):
                 observe(chunk)
@@ -78,8 +78,10 @@ def clip(root, dest, name, task_id):
         if not video.is_file():
             raise ValueError("Build suite previews before the recordings gallery")
     else:
-        stem = f"{name}-{task_id:03d}"
-        n = render(name, root, dest, task_id=task_id, stem=stem, observe=observe)
+        stem = f"{name}-{task_id:03d}" + (f"-d{demo_id}" if demo_id else "")
+        n = render(
+            name, root, dest, task_id=task_id, demo_id=demo_id, stem=stem, observe=observe
+        )
         video = dest / (stem + ".mp4")
     if n != len(rows) or n != 200 * len(task.steps) + 1 or rows[-1][-1] is not None:
         raise ValueError("Camera and action clocks disagree")
@@ -92,7 +94,7 @@ def clip(root, dest, name, task_id):
             last = cmd
     return dict(
         task=task_id,
-        ref=colors.task_reference(name, task_id, demo_id=0),
+        ref=colors.task_reference(name, task_id, demo_id=demo_id),
         language=task.language,
         color=first.color,
         shape=first.shape,

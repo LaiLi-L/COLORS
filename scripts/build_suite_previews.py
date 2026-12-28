@@ -25,14 +25,14 @@ def export_inputs(name, root, dest):
     print(name, "training inputs exported", flush=True)
 
 
-def render(name, root, dest, *, task_id=0, stem=None, observe=None):
+def render(name, root, dest, *, task_id=0, demo_id=0, stem=None, observe=None):
     import numpy as np
     from PIL import Image
 
     suite = colors.load(name, split="train")
-    task = suite.get_demo_task(task_id, 0)
+    task = suite.get_demo_task(task_id, demo_id)
     stem = stem or name
-    with suite.open_demo(task_id, 0, root=root) as episode:
+    with suite.open_demo(task_id, demo_id, root=root) as episode:
         if episode.language != task.language:
             raise ValueError("Recording and task disagree")
         with tempfile.TemporaryDirectory(dir=dest) as temp:

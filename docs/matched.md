@@ -6,6 +6,30 @@ What does the robot do when only *red* becomes *blue*? Both demonstrations below
 
 [![Two synchronized demonstrations with the red and blue cubes](demos/colors_matched.jpg)](demos/colors_matched.mp4)
 
+**[Try all eight training prompts](https://laili-l.github.io/COLORS/recordings.html#study=control)**. The player opens at the first close command. Click **Shape** to substitute a rectangular block for the cube, or **Destination** to change where it goes. The other two factors and the control step stay fixed. Use ← and → to inspect the adjacent frames.
+
+### Reproduce the scene
+
+The eight prompts use a fully crossed training layout. All eight combinations occur in training. The ID and held-out evaluation scenes use the split defined in the [protocol](../protocols/matched-1.0.md). The player renders the intervening 20 Hz frames from simulator states between the recorded 1 Hz camera pairs.
+
+| Object | Raised platform | Front right of the marker |
+| --- | --- | --- |
+| Red cube | Task 4, demo 26 | Task 3, demo 27 |
+| Red rectangular block | Task 14, demo 26 | Task 13, demo 27 |
+| Blue cube | Task 44, demo 26 | Task 43, demo 27 |
+| Blue rectangular block | Task 54, demo 26 | Task 53, demo 27 |
+
+**Paired CSV** contains both tool positions, jaw openings and gripper commands for each shared control step. Distances are in millimeters and use the displayed coordinates rounded to 0.1 mm. The last observation of a completed episode has an empty command. **All 8 tasks** downloads the exact demonstration references, including the demo number. Import the JSON in Studio or read the references in Python.
+
+```python
+import colors
+
+tasks = colors.load_task_set("colors_matched-control-8.json")
+assert len(tasks) == 8 and all(t.objects == tasks[0].objects for t in tasks)
+for task in tasks:
+    print(task.language)
+```
+
 ## Inspect a controlled pair
 
 Install with `python -m pip install .` from the source package. This example needs no simulator or recordings.
@@ -104,6 +128,8 @@ A scene spans several task files. `decision_batch` checks the shared initial ima
 Every shard has a `data` group with `demo_0` through `demo_49`. Each demo stores `actions`, `time`, `dones`, `rewards`, `robot_states`, `states`, `obs`, `terminal` and `cameras`. `cameras/step` gives the exact integer control indices for `agentview_rgb` and `eye_in_hand_rgb`. Only demo 0 also has the dense image datasets under `obs` and `terminal`. `states` contains simulator time, 37 positions and 33 velocities. Keep it, group metadata and episode IDs outside the policy. Only images, language and the selected robot observations belong in policy inputs.
 
 ## 中文说明
+
+[打开八条训练指令的对照回放](https://laili-l.github.io/COLORS/recordings.html#study=control)。首次闭爪时，A 抓红色方块，B 抓蓝色方块。点「形状」可单独改抓长方体，点「放置目标」可单独更换落点。按 ← 和 → 逐帧查看，下载「双轨迹 CSV」比较两个末端在同一控制步的位置。点击「八题 JSON」可把原始训练引用一起导入 Studio。这八条均来自训练集，正式评测另用独立布局。
 
 本系列把 6 种颜色、4 种几何形状和 10 个目的地组成的 240 种指令均分为训练可见和评测留出两半。训练包含 120 条语义指令，每条 50 次示教。验证集含 30 个独立布局，每个布局 4 条指令，共 120 个回合。主评测包含 360 个八问场景，每条指令执行 12 次。用 `colors.compare` 改一个词或在指令不变时轮换物体位置。
 

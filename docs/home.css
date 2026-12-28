@@ -468,8 +468,9 @@ dialog p { color: var(--muted); margin: 18px 0 0; }
 #media-dialog [data-dismiss]:hover { background: #48494f; }
 #demo-film, #studio-zoom { width: 100%; max-height: 69dvh; object-fit: contain; margin-top: 18px; border-radius: 10px; }
 #media-caption { color: #c4c6cc; font-size: 15px; }
-#film-file { display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 520; }
-#film-file:hover { text-decoration: underline; text-underline-offset: 4px; }
+#film-file, #film-study { display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 520; }
+#film-study { color: #a8ceff; margin-right: 22px; }
+#film-file:hover, #film-study:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 :lang(zh-CN) :is(.hero-copy p, .annotation, .deck, .expand p, .expand summary, .pill, #main-nav a, .watch, .download, #note, .hint, #aim, .resources a, .code-head button, .modes button, #count, .eyebrow) { letter-spacing: 0; }
 html[lang="zh-CN"] h1 { font-size: clamp(62px, 6.24vw, 100px); letter-spacing: -.056em; line-height: 1.13; font-weight: 650; }

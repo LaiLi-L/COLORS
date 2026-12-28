@@ -625,6 +625,7 @@
     film.poster = suite.preview.video.replace(".mp4", ".jpg");
     film.src = suite.preview.video;
     $("film-file").href = suite.preview.video;
+    $("film-study").hidden = !paired;
     $("film-file").hidden = false;
     media.showModal();
     film.play().catch(() => { /* Native play controls remain available. */ });
@@ -632,6 +633,7 @@
   document.querySelector(".screenshot").onclick = () => {
     pause();
     film.hidden = true;
+    $("film-study").hidden = true;
     $("film-file").hidden = true;
     zoom.hidden = false;
     zoom.src = preview.src;

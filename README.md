@@ -92,6 +92,8 @@ Train on one or two actions and evaluate on sequences of three or four. This dem
 
 **Watch a run.** Open the [recording library](https://laili-l.github.io/COLORS/recordings.html) to explore 188 demonstrations. Switch between desk and wrist cameras, step through the 20 Hz control trace and download a complete [HDF5 example with a Python reader](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-sample.zip).
 
+**Change one word.** [Open the eight-prompt training scene](https://laili-l.github.io/COLORS/recordings.html#study=control). Start with the red and blue cubes. Choose **Color**, **Shape** or **Destination** to change one factor at the current frame. Download an aligned **Paired CSV** or import **All 8 tasks** into Studio.
+
 **Try Studio Beta.** Open [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html) or [download the offline editor](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Studio-1.0.0.html). In **Task library**, select a suite and choose **Edit a copy**. Move objects, edit colors and shapes, and change the requested actions. In **Compare**, choose either side of a pair to edit. Export a JSON task set to run locally.
 
 **Print a scene.** In [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html), choose **Download props** and select a scene, a task set or a full suite. [Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [Setup and dimensions](docs/studio.md#printable-props)

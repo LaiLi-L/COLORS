@@ -89,6 +89,8 @@
 
 **查看实录**　[实录库](https://laili-l.github.io/COLORS/recordings.html)收录 188 条双机位示教。可同步查看桌面与腕部画面、逐步检查 20 Hz 控制轨迹，或下载一条带 Python 读取脚本的 [HDF5 完整示例](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-sample.zip)。
 
+**只换一个词**　[打开一景八问的训练场景](https://laili-l.github.io/COLORS/recordings.html#study=control)，从红蓝方块开始。选择「颜色」「形状」或「放置目标」即可在同一帧对照单个变化。可下载对齐的双轨迹 CSV，或将八题 JSON 直接导入 Studio。
+
 **Studio Beta**　打开[网页版](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html)或[下载离线版](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Studio-1.0.0.html)。在「任务库」选择套件，点「编辑副本」即可移动物体、调整颜色和形状、修改动作。配对系列可在「对照」中选中 A 或 B 再编辑。导出 JSON 后可在本机运行整套任务。
 
 **复现实物场景**　在 [Studio 网页版](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html)点「下载道具」，可以按当前场景、我的任务集或整套套件备料。[Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [尺寸与摆放](docs/studio.md#实物道具)

@@ -21,8 +21,8 @@
 </header>
 <main class="wrap">
   <div class="gallery-head">
-    <h1 data-zh="示教实录">Demonstrations</h1>
-    <p id="totals"></p>
+    <div><h1 data-zh="示教实录">Demonstrations</h1><p id="totals"></p></div>
+    <a id="study" href="#study=control" data-zh="一个场景，八条指令 →">One scene, eight prompts →</a>
   </div>
   <div class="browser">
     <aside aria-label="Recordings" data-label-zh="实录列表">
@@ -40,15 +40,24 @@
         <div class="player-actions">
           <button id="compare" aria-pressed="false" hidden data-zh="同初态对照">Compare instructions</button>
           <button id="copyLink" data-zh="复制链接">Copy link</button>
-          <a id="edit" href="downloads/COLORS-Studio-Web.html"><span data-zh="在 Studio 中打开">Open in Studio</span><span class="studio-beta" lang="en">Beta</span> ↗</a>
+          <a id="edit" href="downloads/COLORS-Studio-Web.html"><span id="edit-label">Open in Studio</span><span class="studio-beta" lang="en">Beta</span> ↗</a>
         </div>
       </div>
       <div id="compare-options" hidden>
         <label><span data-zh="对照指令">Compare with</span> <select id="against"></select></label>
         <div class="viewchoice">
-          <button id="desk" aria-pressed="true" data-zh="桌面相机">Desk</button>
-          <button id="wrist" aria-pressed="false" data-zh="腕部相机">Wrist</button>
+          <button id="desk" aria-pressed="true" aria-label="Desk camera" data-label-zh="桌面相机" data-zh="桌面">Desk</button>
+          <button id="wrist" aria-pressed="false" aria-label="Wrist camera" data-label-zh="腕部相机" data-zh="腕部">Wrist</button>
         </div>
+      </div>
+      <div id="axes" hidden>
+        <span data-zh="仅改变">Change only</span>
+        <div role="group" aria-label="Change one factor" data-label-zh="只改变一个因素">
+          <button data-axis="color" data-zh="颜色">Color</button>
+          <button data-axis="shape" data-zh="形状">Shape</button>
+          <button data-axis="goal" data-zh="放置目标">Destination</button>
+        </div>
+        <button id="all-tasks" data-zh="八题 JSON ↓">All 8 tasks ↓</button>
       </div>
       <div id="stage">
         <div class="stream" id="primary">
@@ -67,8 +76,8 @@
           <button id="play" aria-label="Play" title="Play">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path id="play-icon" d="M5 3 17 10 5 17Z"/></svg>
           </button>
-          <button id="back" aria-label="Previous frame" data-label-zh="上一帧"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h2v12H4zm12 0L7 10l9 6z"/></svg></button>
-          <button id="next" aria-label="Next frame" data-label-zh="下一帧"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 4h2v12h-2zM4 4l9 6-9 6z"/></svg></button>
+          <button id="back" aria-label="Previous frame" data-label-zh="上一帧" aria-keyshortcuts="ArrowLeft"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h2v12H4zm12 0L7 10l9 6z"/></svg></button>
+          <button id="next" aria-label="Next frame" data-label-zh="下一帧" aria-keyshortcuts="ArrowRight"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 4h2v12h-2zM4 4l9 6-9 6z"/></svg></button>
           <output id="stamp"></output>
           <select id="rate" aria-label="Playback rate" data-label-zh="播放速度">
             <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
@@ -83,13 +92,22 @@
       </div>
       <div id="prompts"></div>
       <div id="changes" role="group" aria-label="Gripper command changes" data-label-zh="夹爪指令切换"></div>
+      <div id="pair-tools" hidden>
+        <span><span data-zh="A、B 末端间距">A–B tool distance</span> <strong id="separation"></strong></span>
+        <div>
+          <button id="pair-swap" data-zh="交换 A、B">Swap A/B</button>
+          <button id="pair-csv" data-zh="双轨迹 CSV ↓">Paired CSV ↓</button>
+          <button id="pair-tasks" data-zh="双任务 JSON ↓">Both tasks ↓</button>
+        </div>
+      </div>
       <p class="note" id="clock-note"></p>
+      <p class="note" id="reconstruction" hidden data-zh="训练场景的 20 Hz 回放。每秒保留一对原始画面，其余帧由 MuJoCo 根据保存的状态重建。">Training scene at 20 Hz. Each second starts with a recorded camera pair. MuJoCo renders the intervening frames from saved states.</p>
       <p role="status" id="feedback" hidden></p>
     </section>
   </div>
   <section class="access">
     <div>
-      <h2 data-zh="使用这条实录">Use this recording</h2>
+      <h2 id="asset-heading">Use this recording</h2>
       <p class="note" id="trace-note" data-zh="CSV 包含 20 Hz 控制时刻、末端位置、实测夹爪开口和开闭指令，末态没有下一条指令。">The 20 Hz CSV contains end-effector position, measured jaw opening and gripper command. The final observation has no outgoing command.</p>
       <div class="asset-links"><a id="video" download>MP4 ↓</a><button id="csv" data-zh="控制轨迹 CSV ↓">Trace CSV ↓</button><a id="json" download>Studio JSON ↓</a></div>
       <details><summary data-zh="对应任务的 Python 示例">Load the same episode in Python</summary>
@@ -114,6 +132,7 @@ python read_demo.py</pre>
 </main>
 <script src="samples.js"></script>
 <script src="recordings-data.js"></script>
+<script src="recordings-study.js"></script>
 <script src="recordings.js"></script>
 </body>
 </html>

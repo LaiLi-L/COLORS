@@ -90,6 +90,7 @@ def _assets(catalog):
         "recordings.css",
         "recordings.js",
         "recordings-data.js",
+        "recordings-study.js",
         "samples.js",
         "home.css",
         "home.js",
@@ -140,17 +141,38 @@ def _assets(catalog):
     benchmark = {s["id"] for s in catalog["suites"] if s["demonstrations"]}
     if selection["hz"] != 20 or set(selection["suites"]) != benchmark:
         raise ValueError("Recordings and benchmark catalog differ")
-    for key, info in selection["suites"].items():
+    study = _json("recordings-study.js", "CONTROL_SCENE")
+    if (
+        study["suite"] != "colors_matched"
+        or study["hz"] != selection["hz"]
+        or len(study["rows"]) != 8
+        or len({r["start"] for r in study["rows"]}) != 1
+        or len({r["task"] for r in study["rows"]}) != 8
+        or len({(r["color"], r["shape"], r["goal"]) for r in study["rows"]}) != 8
+        or any(
+            len({r[k] for r in study["rows"]}) != 2 for k in ("color", "shape", "goal")
+        )
+    ):
+        raise ValueError("Invalid control scene")
+    for key, info in [*selection["suites"].items(), (study["suite"], study)]:
         for item in info["rows"]:
             tid = item["task"]
+            demo = item["ref"]["demo_id"]
             video = item["video"]
             if (
                 type(tid) is not int
                 or tid < 0
-                or not (
-                    video == f"recordings/{key}-{tid:03d}.mp4"
-                    or (tid == 0 and video == f"demos/{key}.mp4")
-                )
+                or type(demo) is not int
+                or not (0 <= demo < 50)
+                or (demo > 0) != (info is study)
+                or item["ref"]["suite"] != key
+                or item["ref"]["task_id"] != tid
+            ):
+                raise ValueError("Unexpected recording reference")
+            suffix = f"-d{demo}" if demo else ""
+            expected = f"recordings/{key}-{tid:03d}{suffix}.mp4"
+            if video != expected and not (
+                tid == demo == 0 and video == f"demos/{key}.mp4"
             ):
                 raise ValueError("Unexpected recording path")
             path = DOCS / video
