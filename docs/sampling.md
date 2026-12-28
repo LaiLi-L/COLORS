@@ -2,6 +2,8 @@
 
 [Training data](dataset.md) · [Evaluation](evaluation.md) · [中文说明](#中文说明)
 
+For a single reader across all six training suites, see [PyTorch action chunks](action-chunks.md). For several prompts on one Primitives-Contrasts layout, see [paired training batches](matched.md#paired-training-batches).
+
 Use `colors.sampling` with the five original training suites. The sampler reads the registered `train` split. It builds a lightweight index over the original HDF5 files without exporting a second dataset.
 
 | Method | Unit of coverage | Use |

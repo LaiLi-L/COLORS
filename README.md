@@ -202,7 +202,7 @@ print(report["groups"]["test"]["strict_rate"])
 
 Strict success requires both the correct action sequence and the final goal. Report each suite separately. To resume a run, pass `resume=True` with the same policy ID and output directory. Run `colors-bench check-evaluation runs/pairs` to regrade the saved trajectories.
 
-[Evaluation protocol](docs/evaluation.md)　·　[Cube scoring](protocols/cubes-colors-0.1.md)　·　[Custom task example](recipes/my_first_stack.yaml)
+[Evaluation protocol](docs/evaluation.md)　·　[Paired results and intervals](docs/paired-evaluation.md#compare-two-policies-on-the-same-blocks)　·　[Cube scoring](protocols/cubes-colors-0.1.md)　·　[Custom task example](recipes/my_first_stack.yaml)
 
 ## Acknowledgments
 

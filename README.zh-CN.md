@@ -179,6 +179,8 @@ print(suite.get_demo_task(0, 49).language)
 
 策略实现 `reset()` 和 `act(obs)`。每步仅接收固定相机 RGB、机器人本体状态与英文指令。用 `colors.evaluate(task, policy)` 调试单题，用 `colors.evaluate_suite("colors_pairs", policy, out="runs/pairs", policy_id="checkpoint-01")` 执行冻结清单，支持中断后重验与续跑。[评测指南](docs/evaluation.md)说明分母、严格判分、异常处理和独立复核。
 
+用[配对评测示例](docs/paired-evaluation.md#中文摘要)比较两个策略在同一批场景上的得分变化，按布局整块重采样，保留块内全部问题和换位。
+
 合并多个套件训练时，用 [`colors-bench check-mix`](docs/benchmark-roadmap.md#合并训练集前先查重) 检查留出组合。例如，`colors_core` 的训练场景包含 `colors_pairs` 留出的全部 6 种颜色与形状配对。
 
 ## 相关项目

@@ -360,3 +360,82 @@ def test_runner_audit_distinguishes_almost_equal_actions(monkeypatch, tmp_path):
     (folder / "trace.npz").write_bytes(b"changed")
     with pytest.raises(ValueError, match="Corrupt"):
         runner._checked(case, folder, "fixture")
+
+
+def test_block_intervals_keep_all_rotations_and_queries_together(monkeypatch):
+    np = pytest.importorskip("numpy")
+    import colors
+    from examples.block_intervals import analyze
+
+    plan = evaluation_plan(NAME)
+    blocks = sorted(
+        {c.task.layout_seed for c in plan if compare(c.task, "color").group != c.split}
+    )
+    assert len(blocks) == 30
+
+    def run(label, failed):
+        rows = {
+            c.key: _outcome(
+                c, error="timeout" if c.task.layout_seed in failed else None
+            )
+            for c in plan
+        }
+        return runner._finish(
+            plan, rows, runner._config(plan, None, False, label), None
+        )
+
+    # Each run misses one complete crossed block, in different layouts.
+    reports = {"a": run("a", blocks[:1]), "b": run("b", blocks[-1:])}
+    reports["b"]["rows"].reverse()
+    monkeypatch.setattr(colors, "audit_evaluation", reports.__getitem__)
+    result = analyze("a", compare="b", seed=3, draws=2000)
+    rng = np.random.default_rng(3)
+    weights = rng.multinomial(30, np.full(30, 1 / 30), size=2000)
+    delta = weights[:, 0] - weights[:, -1]
+    bounds = np.quantile(delta, [0.025, 0.975], method="inverted_cdf") / 30
+    panel = result["conditions"]["crossed"]
+    for metric in ("strict", "first_correct"):
+        for name in (
+            "id",
+            "test",
+            "color_both",
+            "shape_both",
+            "space_both",
+            "position_both",
+            "all_eight",
+        ):
+            value = panel[metric][name]
+            assert value["n"] == (120 if name == "all_eight" else 480)
+            assert value["a"]["estimate"] == value["b"]["estimate"] == 29 / 30
+            assert value["b_minus_a"]["estimate"] == 0
+            assert value["b_minus_a"]["interval"] == bounds.tolist()
+        assert panel[metric]["position_discordant"]["a"]["interval"] == [0, 0]
+    for name in ("control_id", "control_test"):
+        control = result["conditions"][name]
+        assert control["blocks"] == 60
+        assert control["strict"]["all_eight"]["b"]["interval"] == [1, 1]
+    same = analyze("b", compare="b", seed=1, draws=100)
+    assert same["conditions"]["crossed"]["strict"]["id"]["b_minus_a"]["interval"] == [
+        0,
+        0,
+    ]
+    assert "b" not in analyze("a", draws=100)["sources"]
+
+    reports["b"]["rows"][0]["image_digest"] = digest("other camera")
+    with pytest.raises(ValueError, match="identical initial"):
+        analyze("a", compare="b", draws=100)
+
+
+def test_block_intervals_reject_partial_or_unpaired_inputs(monkeypatch):
+    pytest.importorskip("numpy")
+    import colors
+    from examples.block_intervals import analyze
+
+    for draws, seed in [(0, 1), (False, 1), (10, -1)]:
+        with pytest.raises(ValueError, match="draws"):
+            analyze("run", draws=draws, seed=seed)
+    for complete, split in [(False, None), (True, "val"), (True, "test")]:
+        report = dict(complete=complete, run=dict(suite=NAME, split=split))
+        monkeypatch.setattr(colors, "audit_evaluation", lambda _: report)
+        with pytest.raises(ValueError, match="both splits"):
+            analyze("run")

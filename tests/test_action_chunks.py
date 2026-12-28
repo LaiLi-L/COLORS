@@ -167,3 +167,41 @@ def test_verification_per_worker_and_file_change(monkeypatch, tmp_path):
     dataset._pid = -1
     dataset[0]
     assert checks == [True, False, True, True]
+
+
+def test_window_example_supports_recorded_and_rendered_camera_clocks(
+    monkeypatch, capsys
+):
+    from examples.read_demos import main
+
+    class Paired(Sparse):
+        def decisions(self, *, wrist):
+            batch = super().decisions(wrist=wrist)
+            batch["terminal"] = {"rgb": np.zeros((3, 4, 3), dtype=np.uint8)}
+            return batch
+
+    reader = Paired(200)
+
+    @contextmanager
+    def opened(*args, **kwargs):
+        yield reader
+
+    def load(name, *, split):
+        assert name == "colors_matched" and split == "train"
+        return SimpleNamespace(
+            name=name, open_demo=opened, get_demo_task=lambda *_: reader
+        )
+
+    monkeypatch.setattr(colors, "load", load)
+    args = ["--suite", "colors_matched", "--demo-id", "1"]
+    main(args)
+    text = capsys.readouterr().out
+    assert "actions (10, 20, 7)" in text and "200 control steps" in text
+    assert "wrist_rgb" not in text
+    with pytest.raises(SystemExit):
+        main(args + ["--window", "32"])
+    assert "--render" in capsys.readouterr().err
+    main(args + ["--render", "--window", "32", "--wrist"])
+    text = capsys.readouterr().out
+    assert "actions (32, 7)" in text and "wrist_rgb" in text
+    assert reader.calls[-1] == (192, 200)

@@ -11,21 +11,24 @@ def main(argv=None):
     parser.add_argument(
         "--suite",
         default="CUBES-COLORS",
-        choices=colors.list_suites(category="benchmark"),
+        choices=colors.list_suites(category="benchmark", series="all"),
     )
     parser.add_argument("--task-id", type=int, default=0)
     parser.add_argument("--demo-id", type=int, default=0)
     parser.add_argument(
         "--root", type=Path, help="Directory containing the downloaded HDF5 files"
     )
+    parser.add_argument("--window", type=int, help="Dense window length (default 32)")
     parser.add_argument(
-        "--window", type=int, default=32, help="Maximum actions per window"
+        "--render",
+        action="store_true",
+        help="Render missing camera ticks at 20 Hz using the sim extra",
     )
     parser.add_argument(
         "--wrist", action="store_true", help="Include wrist RGB and end-effector state"
     )
     args = parser.parse_args(argv)
-    if args.window <= 0:
+    if args.window is not None and args.window <= 0:
         parser.error("Use a positive number of steps for --window")
 
     suite = colors.load(args.suite, split="train")
@@ -33,8 +36,24 @@ def main(argv=None):
     print(f"{suite.name}  /  task {args.task_id}  /  demo {args.demo_id}")
     print(task.language)
     with suite.open_demo(args.task_id, args.demo_id, root=args.root) as episode:
+        if not getattr(episode, "dense", True) and not args.render:
+            if args.window is not None:
+                parser.error(
+                    "Use --render with --window for dense frames, or omit --window "
+                    "to read the recorded camera pairs and their 20-step chunks."
+                )
+            batch = episode.decisions(wrist=args.wrist)
+            print("Recorded cameras at 1 Hz, controls at 20 Hz")
+            for key, value in batch["obs"].items():
+                if key != "language":
+                    print(key, value.shape, value.dtype)
+            actions = batch["actions"]
+            print("actions", actions.shape, actions.dtype)
+            print("After the final action", batch["terminal"]["rgb"].shape)
+            print(f"{len(episode)} control steps at 20 Hz")
+            return
         steps = 0
-        for batch in episode.windows(args.window, wrist=args.wrist):
+        for batch in episode.windows(args.window or 32, wrist=args.wrist):
             obs, actions = batch["obs"], batch["actions"]
             if steps == 0:
                 print("First window")

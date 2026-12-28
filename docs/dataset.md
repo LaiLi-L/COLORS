@@ -80,6 +80,8 @@ with s.open_demo(21, 0) as episode:
 
 完整示例可执行 `python -m examples.read_demos --suite colors_pairs --task-id 21 --window 32 --wrist`。训练时按回合切分窗口，所有窗口都保留原始时间戳。
 
+主分支的同一脚本可读取六套示教。运行 `python -m examples.read_demos --suite colors_matched --task-id 0 --demo-id 1` 读取原始相机时刻与后续 20 步动作。安装仿真依赖后，加 `--render --window 32` 可读取逐帧观测并保留末尾 8 步。另见 [PyTorch 动作块与策略接入](action-chunks.md#中文说明)。
+
 ## HDF5 字段
 
 每个分片包含若干 `/data/demo_i` 组。组号相对于文件，使用 `suite.demo_groups(task_id)` 查询对应关系。组属性 `language`、`episode_id`、`num_samples` 分别给出英文指令、回合 ID 和控制步数 T。
