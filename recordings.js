@@ -1,0 +1,303 @@
+"use strict";
+(() => {
+  const {hz,suites}=RECORDINGS;
+  const $=id=>document.getElementById(id);
+  const set=(id,value)=>$(id).textContent=value;
+  const pressed=(id,on)=>$(id).setAttribute("aria-pressed",String(on));
+  const pad=i=>String(i).padStart(2,"0");
+  const primary=$("a"), secondary=$("b"), rail=$("takes");
+  const preference="colors.home.locale";
+  let chinese=false;
+  try{chinese=localStorage.getItem(preference)==="zh-CN";}catch{/* optional */}
+  const L=(en,zh)=>chinese?zh:en;
+  const labels=Array.from(document.querySelectorAll("[data-zh]"),el=>[el,el.textContent,el.dataset.zh]);
+  const accessible=Array.from(document.querySelectorAll("[data-label-zh]"),el=>[el,el.getAttribute("aria-label"),el.dataset.labelZh]);
+  const colors={red:"红色",green:"绿色",blue:"蓝色",orange:"橙色",yellow:"黄色",purple:"紫色"};
+  const shapes={cube:["cube","方块"],cuboid:["block","长方体"],cylinder:["cylinder","圆柱"],sphere:["sphere","球体"],triangular_prism:["prism","三棱柱"]};
+  const goals={front:"前",behind:"后",left:"左",right:"右",front_left:"左前",front_right:"右前",
+    back_left:"左后",back_right:"右后",inside:"框内",on:"平台",hold:"保持"};
+  let key, current, other=null, camera="desk", step=0, token=0, playing=false, handle=0, jsonURL;
+  const list=()=>suites[key].rows;
+  const end=row=>row.trace.length-1;
+  const seconds=t=>(t/hz).toFixed(2);
+  const sameStart=()=>list().filter(r=>r!==current&&r.start===current.start);
+  const stopAt=()=>other?Math.min(end(current),end(other)):end(current);
+  const nameOf=row=>L(row.color[0].toUpperCase()+row.color.slice(1)+" "+shapes[row.shape][0],colors[row.color]+shapes[row.shape][1]);
+  const route=row=>row.steps.map(([,rel,anchor])=>anchor.startsWith("pad")?anchor.slice(3):L(rel.replaceAll("_"," "),goals[rel])).join(" → ");
+  const short=row=>key==="CUBES-COLORS"?nameOf(row):route(row)+(row.steps[0][2].startsWith("pad")?"":" · "+nameOf(row));
+  const brief=row=>L("Task ","任务 ")+pad(row.task)+" · "+short(row);
+  const idOf=row=>L("Train ","训练 ")+pad(row.task)+" · "+L("Demo 0","示教 0");
+  const command=v=>v==null?L("Terminal","末态"):v===0?L("Idle","空闲"):v>0?L("Close","闭合"):L("Open","张开");
+  function visibleSelection(){
+    const selected=rail.querySelector('[aria-pressed="true"]');
+    if(!selected)return;
+    const r=rail.getBoundingClientRect(),s=selected.getBoundingClientRect();
+    if(s.y<r.y||s.bottom>r.bottom)rail.scrollTop+=s.y-r.y-(r.height-s.height)/2;
+    if(s.x<r.x||s.right>r.right)rail.scrollLeft+=s.x-r.x-(r.width-s.width)/2;
+  }
+  function library(){
+    const query=$("filter").value.trim().toLowerCase();
+    const nodes=[];
+    for(const row of list()){
+      const match=[pad(row.task),row.language,short(row),colors[row.color]+shapes[row.shape][1],goals[row.goal],route(row).replaceAll(" → ","")].join(" ").toLowerCase();
+      if(query&&!match.includes(query))continue;
+      const node=document.createElement("button"),label=document.createElement("span"),caption=document.createElement("strong");
+      const img=document.createElement("img"),sub=document.createElement("small");
+      img.loading="lazy";img.alt="";img.src=row.video.replace(/\.mp4$/,".jpg");
+      node.dataset.task=row.task;
+      node.title=row.language;
+      node.setAttribute("aria-pressed",String(current===row));
+      caption.textContent=row.steps[0][2].startsWith("pad")?route(row):nameOf(row);
+      sub.textContent=pad(row.task)+" · "+end(row)/hz+" s"+(row.steps[0][2].startsWith("pad")?" · "+nameOf(row):" · "+route(row));
+      label.append(caption,sub);
+      node.append(img,label);
+      node.onclick=()=>{
+        if(current===row)return;
+        const same=row.start===current.start;
+        show(key,row,same?step:0,other===row?current:other);
+        rail.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+      };
+      nodes.push(node);
+    }
+    rail.replaceChildren(...nodes);
+    $("empty").hidden=!!nodes.length;
+    set("count",nodes.length+" / "+list().length);
+    visibleSelection();
+  }
+  function drawTrace(){
+    const plot=$("plot");
+    plot.replaceChildren();
+    const max=stopAt();
+    for(const [row,color] of [[current,"#86bdff"],[other,"#ffb574"]]){
+      if(!row)continue;
+      const path=document.createElementNS("http://www.w3.org/2000/svg","polyline");
+      path.setAttribute("points",row.trace.slice(0,max+1).map(([, , ,mm],i)=>1000*i/max+","+(56-mm*.63)).join(" "));
+      path.setAttribute("fill","none");
+      path.setAttribute("stroke",color);
+      path.setAttribute("stroke-width","1.7");
+      path.setAttribute("stroke-linejoin","round");
+      path.setAttribute("vector-effect","non-scaling-stroke");
+      plot.append(path);
+    }
+    $("scrub").max=max;
+    $("changes").replaceChildren();
+    for(const i of current.changes.filter(i=>i<=max)){
+      const button=document.createElement("button");
+      button.textContent=(other?"A · ":"")+command(current.trace[i][4])+" "+seconds(i)+" s";
+      button.dataset.step=i;
+      button.onclick=()=>seek(i);
+      $("changes").append(button);
+    }
+  }
+  function frame(time){
+    step=Math.max(0,Math.min(Math.round(time)||0,stopAt()));
+    $("scrub").value=step;
+    $("scrub").setAttribute("aria-valuetext",step+" · "+seconds(step)+" s");
+    $("cursor").style.setProperty("--pos",step/stopAt()*100+"%");
+    set("stamp",seconds(step)+" / "+seconds(stopAt())+" s");
+    set("clock",L("Step ","步 ")+step+" · "+hz+" Hz");
+    const value=row=>row.trace[step][3].toFixed(1)+" mm";
+    set("opening",other?"A "+value(current):L("Jaw opening ","夹爪开口 ")+value(current));
+    if(other){
+      const b=document.createElement("b");
+      b.textContent="　B "+value(other);$("opening").append(b);
+    }
+    set("command",other?"A "+command(current.trace[step][4])+" · B "+command(other.trace[step][4]):
+      L("Command · ","指令 · ")+command(current.trace[step][4]));
+    $("back").disabled=step===0;$("next").disabled=step===stopAt();
+  }
+  function playLabel(){
+    const label=playing?L("Pause","暂停"):L("Play","播放");
+    $("play").setAttribute("aria-label",label);$("play").title=label;
+    $("play-icon").setAttribute("d",playing?"M4 3h4v14H4zm8 0h4v14h-4z":"M5 3 17 10 5 17Z");
+  }
+  function pause(){
+    token++;
+    if(handle)cancelAnimationFrame(handle);
+    handle=0;playing=false;
+    primary.pause();secondary.pause();
+    playLabel();
+  }
+  function position(video){
+    // Seek inside the presentation interval. The final image is timestamped N/hz.
+    if(video.readyState>0)video.currentTime=(step+.05)/hz;
+  }
+  function seek(t){
+    pause();frame(t);position(primary);
+    if(other)position(secondary);
+  }
+  function tick(){
+    if(!playing)return;
+    const time=primary.currentTime;
+    const t=Math.floor(time*hz+.0001);
+    if(t>=stopAt()){seek(stopAt());return;}
+    if(other&&Math.abs(secondary.currentTime-time)>.045&&!secondary.seeking)
+      secondary.currentTime=time;
+    if(t!==step)frame(t);
+    handle=requestAnimationFrame(tick);
+  }
+  async function toggle(){
+    if(playing){seek(step);return;}
+    if(step===stopAt())seek(0);
+    const epoch=++token;
+    playing=true;playLabel();
+    try{
+      await Promise.all((other?[primary,secondary]:[primary]).map(v=>v.play()));
+      if(epoch===token)tick();
+    }catch{
+      if(epoch===token){pause();$("video-error").hidden=false;}
+    }
+  }
+  function attach(video,row){
+    video.onloadedmetadata=video.onended=video.onerror=null;
+    if(!row){
+      if(video.hasAttribute("src")){video.removeAttribute("src");video.removeAttribute("poster");video.load();}
+      return;
+    }
+    video.onloadedmetadata=()=>position(video);
+    video.onended=()=>{if(playing)seek(stopAt());};
+    video.onerror=()=>{pause();$("video-error").hidden=false;};
+    if(video.getAttribute("src")!==row.video||video.error){
+      video.poster=row.video.replace(/\.mp4$/,".jpg");
+      video.src=row.video;video.preload="auto";video.load();
+    }else position(video);
+    video.playbackRate=Number($("rate").value);
+  }
+  function showCamera(){
+    $("stage").classList.toggle("paired",!!other);
+    $("stage").classList.toggle("hand",camera==="wrist");
+    $("secondary").hidden=!other;$("b-label").hidden=!!other;
+    const view=camera==="desk"?L("Desk","桌面"):L("Wrist","腕部");
+    set("a-label",other?"A · "+pad(current.task)+" · "+view:L("Desk","桌面相机"));
+    set("b-label",L("Wrist","腕部相机"));
+    if(other)set("other-label","B · "+pad(other.task)+" · "+view);
+    pressed("desk",camera==="desk");pressed("wrist",camera==="wrist");
+  }
+  function present(){
+    library();
+    const candidates=sameStart();
+    $("compare").hidden=!candidates.length;
+    pressed("compare",!!other);
+    set("compare",other?L("Exit comparison","退出对照"):L("Compare instructions","同初态对照"));
+    $("compare-options").hidden=!other;
+    $("against").replaceChildren(...candidates.map(row=>new Option(brief(row),row.task)));
+    if(other)$("against").value=String(other.task);
+    $("prompts").replaceChildren();
+    for(const row of [current,other]){
+      if(!row)continue;
+      const sentence=document.createElement("p");
+      sentence.lang="en";
+      if(other){
+        const mark=document.createElement("b");mark.textContent=row===current?"A":"B";sentence.append(mark);
+      }
+      sentence.append(document.createTextNode(row.language));$("prompts").append(sentence);
+    }
+    set("identity",other?L("Same start · A and B","相同初态 · A 与 B"):idOf(current));
+    set("clock-note",other?
+      L("Both clips start with the same objects and positions. Playback ends at the shorter episode. Downloads below use A.",
+        "两条实录的物体和位置完全相同。同步播放至较短回合结束。下方下载对应 A。"):
+      candidates.length?L("Choose another instruction to keep the same time and starting layout.","切换指令可保留同一初态与当前播放时刻。"):
+      L("The curve shows jaw opening before each command. Select a command change to inspect that frame.",
+        "曲线为每次发出指令前的夹爪开口。点击指令切换时刻可查看对应画面。"));
+    $("edit").href="downloads/COLORS-Studio-Web.html#task="+encodeURIComponent(JSON.stringify(current.ref));
+    $("video").href=current.video;
+    set("video","MP4 · "+(current.bytes/1e6).toFixed(2)+" MB ↓");
+    if(jsonURL)URL.revokeObjectURL(jsonURL);
+    jsonURL=URL.createObjectURL(new Blob([JSON.stringify(current.ref,null,2)+"\n"],{type:"application/json"}));
+    $("json").href=jsonURL;$("json").download=key+"-"+pad(current.task)+".json";
+    const card=SAMPLES[key];
+    set("sample-info",suites[key].title+" · "+L("Train 00 · Demo 0. Includes the original desk and wrist images, actions, final observation and a Python reader.",
+      "训练第 0 题的第 0 条示教。包含原始双相机画面、动作、末态及 Python 读取示例。"));
+    const base=document.querySelector('meta[name="samples-base"]')?.content||"https://laili-l.github.io/COLORS/";
+    $("sample").href=base+"downloads/samples/"+card.file;
+    set("sample",L("Sample ZIP","示例 ZIP")+" · "+(card.bytes/1e6).toFixed(1)+" MB ↓");
+    set("checksum","SHA-256  "+card.sha256);
+    set("fetch-code","colors-bench fetch --suite "+key+" --task-id "+current.task);
+    set("example-code",[
+      "import colors",'suite = colors.load("'+key+'", split="train")',
+      "with suite.open_demo("+current.task+", 0) as episode:",
+      "    batch = episode.read(0, 8, wrist=True)",
+      '    print(batch["actions"].shape)'
+    ].join("\n"));
+    showCamera();drawTrace();frame(step);playLabel();
+  }
+  function show(name,row,t=0,pair=null){
+    pause();
+    $("video-error").hidden=$("feedback").hidden=true;
+    if(key!==name)$("filter").value="";
+    key=name;current=row;other=sameStart().includes(pair)?pair:null;
+    $("collection").value=key;
+    step=t;present();
+    attach(primary,current);
+    attach(secondary,other);
+  }
+  function localize(){
+    document.documentElement.lang=chinese?"zh-CN":"en";
+    document.title=L("Demonstrations","示教实录")+" · COLORS Benchmark";
+    for(const [node,en,zh] of labels)node.textContent=L(en,zh);
+    for(const [node,en,zh] of accessible)node.setAttribute("aria-label",L(en,zh));
+    set("locale",L("中文","English"));$("locale").lang=L("zh-CN","en");
+    $("filter").placeholder=L("Search tasks","搜索任务");
+    const all=Object.values(suites),n=all.reduce((sum,s)=>sum+s.rows.length,0);
+    set("totals",n+L(" recordings · "," 条实录 · ")+all.length+L(" suites · 2 cameras"," 套基准 · 双相机"));
+    if(current)present();
+  }
+  function hash(){
+    const params=new URLSearchParams({suite:key,task:current.task,step});
+    if(other){params.set("with",other.task);params.set("view",camera);}
+    return "#"+params;
+  }
+  function restore(){
+    const p=new URLSearchParams(location.hash.slice(1));
+    const name=Object.hasOwn(suites,p.get("suite"))?p.get("suite"):Object.keys(suites)[0];
+    const rows=suites[name].rows,find=k=>p.has(k)?rows.find(r=>r.task===Number(p.get(k))):null;
+    camera=p.get("view")==="wrist"?"wrist":"desk";
+    show(name,find("task")||rows[0],Number(p.get("step")),find("with"));
+  }
+  $("copyLink").onclick=async()=>{
+    const url=(location.protocol==="file:"?"https://laili-l.github.io/COLORS/recordings.html":
+      location.origin+location.pathname)+hash();
+    let message;
+    try{await navigator.clipboard.writeText(url);message=L("Link copied.","已复制链接。");}
+    catch{message=url;}
+    set("feedback",message);$("feedback").hidden=false;
+  };
+  $("csv").onclick=()=>{
+    const rows=["step,time_s,ee_x_mm,ee_y_mm,ee_z_mm,jaw_opening_mm,gripper_command",
+      ...current.trace.map((values,t)=>[t,seconds(t),...values].join(","))];
+    const anchor=document.createElement("a");
+    const url=URL.createObjectURL(new Blob([rows.join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}));
+    anchor.href=url;anchor.download=key+"-"+pad(current.task)+"-demo-0.csv";anchor.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+  };
+  $("locale").onclick=()=>{
+    chinese=!chinese;localize();
+    try{localStorage.setItem(preference,document.documentElement.lang);}catch{/* optional */}
+  };
+  $("filter").oninput=library;
+  $("collection").replaceChildren(...Object.entries(suites).map(([k,s])=>new Option(s.title,k)));
+  $("collection").onchange=e=>show(e.target.value,suites[e.target.value].rows[0]);
+  $("compare").onclick=()=>show(key,current,step,other?null:sameStart()[0]);
+  $("against").onchange=e=>show(key,current,step,sameStart().find(row=>row.task===Number(e.target.value)));
+  for(const angle of ["desk","wrist"])$(angle).onclick=()=>{camera=angle;showCamera();};
+  $("rate").onchange=()=>primary.playbackRate=secondary.playbackRate=Number($("rate").value);
+  $("play").onclick=toggle;
+  $("stage").onclick=e=>{if(!e.target.closest("#video-error"))toggle();};
+  $("retry").onclick=()=>show(key,current,step,other);
+  $("scrub").oninput=e=>seek(e.target.valueAsNumber);
+  $("back").onclick=()=>seek(step-1);
+  $("next").onclick=()=>seek(step+1);
+  document.addEventListener("keydown",e=>{
+    if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing||e.target.closest("select,input,summary,button,a,[contenteditable]"))return;
+    if(e.key==="ArrowRight")seek(step+1);
+    else if(e.key==="ArrowLeft")seek(step-1);
+    else if(e.key==="Home")seek(0);
+    else if(e.key==="End")seek(stopAt());
+    else if(e.key===" "){if(!e.repeat)toggle();}
+    else return;
+    e.preventDefault();
+  });
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)seek(step);});
+  window.addEventListener("hashchange",restore);
+  localize();restore();
+})();

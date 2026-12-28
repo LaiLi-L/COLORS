@@ -200,6 +200,8 @@
     const ref = training ? entry.demonstration : entry.reference;
     const lang = training ? entry.demo_language : entry.language;
     const open = $("studio-task");
+    $("recording-link").hidden = !suite.demonstrations;
+    $("recording-link").href = "recordings.html#suite=" + suite.id + "&task=" + id;
     open.href = $("studio-open").getAttribute("href") + "#task=" + encodeURIComponent(JSON.stringify(ref));
     open.textContent = training ? tr("Open demo 0 in Studio Web ↗", "在 Studio Web 中查看示教 0 ↗")
       : tr("Open task in Studio Web ↗", "在 Studio Web 中打开任务 ↗");
@@ -500,6 +502,14 @@
     $("data-scopes").style.setProperty("--position", scopes.findIndex(b => b.dataset.scope === scope));
     $("data-fields").hidden = full;
     $("file-field").hidden = !single;
+    const sample = SAMPLES[suite.id];
+    $("sample-row").hidden = full || !sample;
+    if (sample) {
+      const base = document.querySelector('meta[name="samples-base"]')?.content || "https://laili-l.github.io/COLORS/";
+      $("sample-link").href = base + "downloads/samples/" + sample.file;
+      text("sample-link", tr("Try task 00 · 1 demo + reader · ", "试用第 0 题 · 1 条示教和读取示例 · ") + size(sample.bytes) + " ↓");
+      $("sample-preview").href = "recordings.html#suite=" + suite.id;
+    }
     $("direct-download").hidden = !single;
     $("data-browser").hidden = $("url-list").hidden = single;
     $("file-url").hidden = true;

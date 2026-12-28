@@ -14,7 +14,9 @@
   <script defer src="cubes/data.js"></script>
   <script defer src="cubes/viewer.js" data-media="cubes/" data-start="visible"></script>
   <script defer src="catalog.js"></script>
+  <script defer src="samples.js"></script>
   <script defer src="home.js"></script>
+<meta name="samples-base" content="./">
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -36,7 +38,7 @@
       <a href="#introduction" aria-current="location" data-zh="概览">Overview</a>
       <a href="#benchmark" data-zh="基准套件">Benchmark</a>
       <button id="nav-data" aria-haspopup="dialog" data-zh="数据集">Datasets</button>
-      <a href="#studio">Studio</a>
+      <a href="#studio">Studio <span class="studio-beta" lang="en">Beta</span></a>
     </nav>
     <div class="utilities">
       <button type="button" id="locale" aria-label="切换到中文"><svg class="icon"><use href="#globe"/></svg><span lang="zh-CN">中文</span></button>
@@ -79,7 +81,7 @@
           <p class="eyebrow">Cubes-Colors</p>
           <h2 id="comparison-title">One scene, two instructions.</h2>
         </div>
-        <span class="annotation" data-zh="脚本专家回放 · MuJoCo · 20 Hz">Scripted expert · MuJoCo · 20 Hz</span>
+        <a class="annotation recording-link" href="recordings.html" data-zh="浏览 68 条双相机示教 ↗">Explore 68 dual-camera recordings ↗</a>
       </div>
       <p id="note" role="status"></p>
       <noscript><a href="cubes/pick-ea0a6d635209339c/clip.mp4">Watch the red cube demonstration</a> · <a href="cubes/pick-ec9c1559c3dfb3a9/clip.mp4">Watch the green cube demonstration</a></noscript>
@@ -167,6 +169,7 @@
           <p class="hint" id="availability"></p>
           <div class="resources">
             <a id="studio-task" href="downloads/COLORS-Studio-Web.html">Open task in Studio Web ↗</a>
+            <a id="recording-link" href="recordings.html" data-zh="查看示教实录 ↗">Explore recordings ↗</a>
             <a href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/docs/benchmark-roadmap.md" data-guide="docs/benchmark-roadmap.md" data-zh="分区设计 ↗">Splits ↗</a>
             <a href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/docs/dataset.md" data-guide="docs/dataset.md" data-zh="数据指南 ↗">Dataset guide ↗</a>
           </div>
@@ -200,8 +203,8 @@
     <div class="wrap section">
       <div class="studio-layout">
         <div class="studio-copy">
-          <h2 id="studio-title">COLORS Studio Web</h2>
-          <p class="deck" data-zh="拖动最多五个方块，选择目标和落点。把同一初态扩展为四种动作，或在任务清单里批量组合颜色与动作。整套任务可保存为一个 JSON 文件。">Arrange up to five cubes and pick a destination. Try four actions from the same start, or combine targets and actions across multiple scenes. Save the whole set as one JSON file.</p>
+          <h2 id="studio-title">COLORS Studio Web <span class="studio-beta" lang="en">Beta</span></h2>
+          <p class="deck" data-zh="从任意套件复制任务，拖动最多五个物体，编辑颜色、形状和落点。调整操作顺序时，英文指令会同步更新。整套任务可保存为一个 JSON 文件。">Start with a task from any suite. Move up to five objects, change their colors and shapes, or reorder the steps. The instruction updates as you edit. Export the whole set as one JSON file.</p>
           <div class="actions">
             <a class="pill primary" id="studio-open" href="downloads/COLORS-Studio-Web.html"><span data-zh="打开 Studio Web">Open Studio Web</span><svg class="icon"><use href="#external"/></svg></a>
             <a class="download" id="studio-download" href="downloads/COLORS-Studio-Web.html" download><svg class="icon"><use href="#save"/></svg><span data-zh="下载离线版">Download HTML</span></a>
@@ -228,7 +231,7 @@
       </details>
       <details class="expand release">
         <summary data-zh="版本与校验">Release and verification</summary>
-        <p data-zh="Studio Web 将五套基准、三套诊断、对照视图和方块编辑器收在一个 HTML 文件里。下载后用浏览器打开即可离线使用。">Studio Web includes five benchmark suites, three diagnostic sets, side-by-side comparisons and a cube editor. Open the downloaded HTML file in your browser to work offline.</p>
+        <p data-zh="Studio Web 将五套基准、三套诊断、对照视图和跨套件编辑器收在一个 HTML 文件里。下载后用浏览器打开即可离线使用。">Studio Web includes five benchmark suites, three diagnostic sets, side-by-side comparisons and a cross-suite editor. Open the downloaded HTML file in your browser to work offline.</p>
         <code id="studio-sha"></code>
         <div class="resources">
           <a id="studio-archive" href="downloads/COLORS-Studio-0.3.0.html" download>Studio v0.3.0 ↓</a>
@@ -322,6 +325,10 @@
     <button id="copy-url" data-zh="复制链接">Copy link</button>
   </div>
   <code id="file-url" hidden></code>
+  <div class="sample-row" id="sample-row">
+    <a id="sample-link" download></a>
+    <a id="sample-preview" href="recordings.html" data-zh="浏览示教 ↗">Preview recordings ↗</a>
+  </div>
     <details id="data-browser" class="expand" hidden>
       <summary data-zh="逐个下载 HDF5 文件">Browse HDF5 files</summary>
       <div id="data-files"></div>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore paired desk and wrist recordings with the original 20 Hz control timeline from COLORS Benchmark.">
+  <title>Demonstrations · COLORS Benchmark</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="recordings.css">
+<meta name="samples-base" content="./">
+</head>
+<body class="gallery">
+<header id="top">
+  <div class="wrap gallery-mast">
+    <a class="brand" href="index.html"><img width="32" height="32" src="mark.svg" alt=""><span>COLORS <span>Benchmark</span></span></a>
+    <div class="gallery-links">
+      <a href="index.html#benchmark" data-zh="套件与下载">Suites &amp; data</a>
+      <button id="locale" lang="zh-CN">中文</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="gallery-head">
+    <h1 data-zh="示教实录">Demonstrations</h1>
+    <p id="totals"></p>
+  </div>
+  <div class="browser">
+    <aside aria-label="Recordings" data-label-zh="实录列表">
+      <label class="suite-select"><span data-zh="套件">Suite</span><select id="collection"></select></label>
+      <div class="filter-line">
+        <input type="search" id="filter" autocomplete="off" aria-label="Filter recordings" data-label-zh="筛选实录">
+        <output id="count" for="filter"></output>
+      </div>
+      <div class="take-list" id="takes"></div>
+      <p id="empty" hidden data-zh="没有匹配的示教。请尝试其他颜色、形状或编号。">No matches. Try a color, shape or ID.</p>
+    </aside>
+    <section id="player" aria-label="Demonstration player" data-label-zh="示教播放器">
+      <div class="top-line">
+        <strong id="identity"></strong>
+        <div class="player-actions">
+          <button id="compare" aria-pressed="false" hidden data-zh="同初态对照">Compare instructions</button>
+          <button id="copyLink" data-zh="复制链接">Copy link</button>
+          <a id="edit" href="downloads/COLORS-Studio-Web.html"><span data-zh="在 Studio 中打开">Open in Studio</span><span class="studio-beta" lang="en">Beta</span> ↗</a>
+        </div>
+      </div>
+      <div id="compare-options" hidden>
+        <label><span data-zh="对照指令">Compare with</span> <select id="against"></select></label>
+        <div class="viewchoice">
+          <button id="desk" aria-pressed="true" data-zh="桌面相机">Desk</button>
+          <button id="wrist" aria-pressed="false" data-zh="腕部相机">Wrist</button>
+        </div>
+      </div>
+      <div id="stage">
+        <div class="stream" id="primary">
+          <video muted playsinline preload="auto" id="a" disablepictureinpicture tabindex="-1"></video>
+          <span class="v-label left" id="a-label"></span>
+          <span class="v-label right" id="b-label"></span>
+        </div>
+        <div class="stream" id="secondary" hidden>
+          <video muted playsinline preload="none" id="b" disablepictureinpicture tabindex="-1"></video>
+          <span class="v-label left" id="other-label"></span>
+        </div>
+        <div id="video-error" hidden><span data-zh="无法加载此实录。">Recording unavailable.</span> <button id="retry" data-zh="重试">Retry</button></div>
+      </div>
+      <div id="transport">
+        <div class="replay-controls">
+          <button id="play" aria-label="Play" title="Play">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path id="play-icon" d="M5 3 17 10 5 17Z"/></svg>
+          </button>
+          <button id="back" aria-label="Previous frame" data-label-zh="上一帧"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h2v12H4zm12 0L7 10l9 6z"/></svg></button>
+          <button id="next" aria-label="Next frame" data-label-zh="下一帧"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 4h2v12h-2zM4 4l9 6-9 6z"/></svg></button>
+          <output id="stamp"></output>
+          <select id="rate" aria-label="Playback rate" data-label-zh="播放速度">
+            <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+          </select>
+        </div>
+        <div class="chart">
+          <svg id="plot" preserveAspectRatio="none" viewBox="0 0 1000 60" aria-hidden="true"></svg>
+          <i id="cursor"></i>
+          <input type="range" min="0" max="200" step="1" value="0" id="scrub" aria-label="Control step" data-label-zh="控制步">
+        </div>
+        <div class="telemetry"><span id="clock"></span><span id="opening"></span><span id="command"></span></div>
+      </div>
+      <div id="prompts"></div>
+      <div id="changes" role="group" aria-label="Gripper command changes" data-label-zh="夹爪指令切换"></div>
+      <p class="note" id="clock-note"></p>
+      <p role="status" id="feedback" hidden></p>
+    </section>
+  </div>
+  <section class="access">
+    <div>
+      <h2 data-zh="使用这条实录">Use this recording</h2>
+      <p class="note" id="trace-note" data-zh="CSV 包含 20 Hz 控制时刻、末端位置、实测夹爪开口和开闭指令，末态没有下一条指令。">The 20 Hz CSV contains end-effector position, measured jaw opening and gripper command. The final observation has no outgoing command.</p>
+      <div class="asset-links"><a id="video" download>MP4 ↓</a><button id="csv" data-zh="控制轨迹 CSV ↓">Trace CSV ↓</button><a id="json" download>Studio JSON ↓</a></div>
+      <details><summary data-zh="对应任务的 Python 示例">Load the same episode in Python</summary>
+        <pre id="fetch-code"></pre><pre id="example-code"></pre>
+      </details>
+    </div>
+    <div>
+      <h2 data-zh="试读一条完整示教">Try one HDF5 episode</h2>
+      <p class="note" id="sample-info"></p>
+      <div class="asset-links"><a id="sample" download></a><a href="index.html#benchmark" data-zh="全部数据 ↗">All datasets ↗</a></div>
+      <details><summary data-zh="解压后运行与校验">Read and verify the sample</summary>
+        <pre id="sample-read">python -m pip install h5py numpy
+python read_demo.py</pre>
+        <code id="checksum"></code>
+      </details>
+    </div>
+  </section>
+  <div class="gallery-foot">
+    <span data-zh="COLORS Benchmark · 脚本专家仿真示教">COLORS Benchmark · Scripted demonstrations in simulation</span>
+    <a href="https://github.com/LaiLi-L/COLORS/blob/main/DATA-LICENSE.md">LaiLi-L · CC BY 4.0 ↗</a>
+  </div>
+</main>
+<script src="samples.js"></script>
+<script src="recordings-data.js"></script>
+<script src="recordings.js"></script>
+</body>
+</html>
