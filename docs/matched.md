@@ -1,0 +1,112 @@
+# Primitives-Contrasts
+
+[Protocol](../protocols/matched-1.0.md) · [Paired scores](paired-evaluation.md) · [中文说明](#中文说明)
+
+What does the robot do when only *red* becomes *blue*? Both demonstrations below start from the same image. Each object has a distractor of the same color and a distractor of the same shape.
+
+[![Two synchronized demonstrations with the red and blue cubes](demos/colors_matched.jpg)](demos/colors_matched.mp4)
+
+## Inspect a controlled pair
+
+Install with `python -m pip install .` from the source package. This example needs no simulator or recordings.
+
+```python
+import colors
+
+task = colors.load("colors_matched", split="id")[0]
+other = colors.compare(task, "color")
+assert task.objects == other.objects
+print(task.language)
+print(other.language)
+
+moved = colors.compare(task, "position")
+assert moved.language == task.language
+assert moved.objects != task.objects
+```
+
+Use `color`, `shape`, `space` or `position` as the comparison axis. In Studio, **Compare** opens the two views together. **Training data** selects a recorded scene and its four or eight prompts. Export A or B as JSON and pass the file to `colors.load_task`.
+
+```sh
+colors-bench list --series all
+colors-bench compare --split id --task-id 0 --axis space
+colors-bench task --suite colors_matched --split test --task-id 0 --out task.json
+colors-bench check-catalog --suite colors_matched
+```
+
+## Read the data
+
+The 6,000 training demonstrations cover 1,140 initial scenes. Each scene carries four or eight instructions with identical reset states and initial camera views. The [collection protocol](../protocols/matched-1.0.md) specifies the pre-grasp motion, alignment and tilt checks applied to each demonstration.
+
+Install the [data package](installation.md#install-from-the-release) and run the commands below. Each [release shard](https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0) holds 50 demonstrations for one training instruction. The CLI downloads `matched-index.json` and checks SHA-256 hashes. Repeating a command resumes an interrupted transfer. The first task takes about 43 MB. All 120 shards together take 5.17 GB.
+
+```sh
+colors-bench fetch --suite colors_matched --task-id 0 --root data
+colors-bench demos --suite colors_matched --task-id 0 --root data --verify
+```
+
+Use `--all` in place of `--task-id 0` to fetch the complete suite. An explicit `root` takes precedence over `COLORS_MATCHED_DATA` and `COLORS_DATA`. The [gallery](recordings.html#suite=colors_matched) shows demo 0 for every instruction.
+
+```python
+import colors
+
+train = colors.load("colors_matched", split="train")
+with train.open_demo(0, 1, root="data") as demo:
+    batch = demo.decisions(wrist=True)
+    print(batch["obs"]["language"])
+    print(batch["obs"]["rgb"].shape)        # (10, 224, 224, 3)
+    print(batch["obs"]["wrist_rgb"].shape)  # (10, 224, 224, 3)
+    print(batch["actions"].shape)           # (10, 20, 7)
+    trajectory = demo.trajectory()
+    print(trajectory["obs"]["proprio"].shape)  # (200, 18)
+```
+
+Each ten-second trajectory contains 200 seven-dimensional OSC pose and gripper actions. At each integer second from 0 to 9, the recorded observations precede that second’s 20 controls. The extra frame at 10 seconds is the terminal state. For example, the image at 4 seconds precedes action 80 and its chunk covers actions 80 through 99. No terminal frame is used as an action label.
+
+| Stored in each file | Per task | Camera times | Access |
+| --- | ---: | --- | --- |
+| Controls, simulation state, robot state | 50 trajectories | 20 Hz control clock | `trajectory()` for policy inputs and actions |
+| Table and wrist keyframes | 50 trajectories | 0, 1, …, 10 seconds | `decisions(wrist=True)` |
+| Additional dense table and wrist frames | Demo 0 | Every 50 ms, including terminal | `read(wrist=True)` |
+
+With `python -m pip install ".[sim]"`, `read(start, stop, wrist=True)` reconstructs missing camera ticks from the saved joint and object state in an isolated MuJoCo world. Each view uses the same 480 × 320 camera and 224 × 224 letterboxing as the evaluation API. Existing camera ticks come from the file. No interpolation or repeated keyframes are used. On a data-only installation use demo 0 for dense windows or `decisions()` on any demo.
+
+```sh
+colors-bench demos --suite colors_matched --root data --task-id 0 --verify
+colors-bench replay-demo --suite colors_matched --root data --task-id 0 --demo-id 1 --pixels all
+colors-bench materialize --root data --task-id 0 --demo-id 1 --out dense.hdf5
+```
+
+`materialize` exports one dense trajectory to `data/demo_0` in a new HDF5 file. The group attributes retain the source task and demonstration numbers. `replay-demo --pixels all` checks every **stored** camera pair against an independent action replay. On demo 0 that means 201 pairs. On the other demos it means 11 pairs.
+
+## Paired training batches
+
+Fetch the four shards in the first shared scene before reading the batch. For larger runs, use `colors-bench fetch --suite colors_matched --all --root data`.
+
+```python
+from colors import fetch_demos
+from colors.matched_data import decision_batch, iter_decisions, same_scene
+
+refs = same_scene(0, 0)  # all (task_id, demo_id) references for this reset
+for task_id, _ in refs:
+    fetch_demos("colors_matched", task_id, root="data")
+rows = decision_batch(0, 0, root="data")
+for row in rows:
+    print(row["obs"]["language"])
+
+for batch in iter_decisions(0, root="data"):
+    assert batch["actions"].shape == (10, 20, 7)
+```
+
+A scene spans several task files. `decision_batch` checks the shared initial images and robot state. `iter_decisions` verifies a task file once and streams its 50 demonstrations. To reproduce the video, compare task 4 and task 44 at demonstration 26. Both use scene `grid-train-control-003-00-a00-r0`.
+
+## Storage layout
+
+Every shard has a `data` group with `demo_0` through `demo_49`. Each demo stores `actions`, `time`, `dones`, `rewards`, `robot_states`, `states`, `obs`, `terminal` and `cameras`. `cameras/step` gives the exact integer control indices for `agentview_rgb` and `eye_in_hand_rgb`. Only demo 0 also has the dense image datasets under `obs` and `terminal`. `states` contains simulator time, 37 positions and 33 velocities. Keep it, group metadata and episode IDs outside the policy. Only images, language and the selected robot observations belong in policy inputs.
+
+## 中文说明
+
+本系列把 6 种颜色、4 种几何形状和 10 个目的地组成的 240 种指令均分为训练可见和评测留出两半。训练包含 120 条语义指令，每条 50 次示教。验证集含 30 个独立布局，每个布局 4 条指令，共 120 个回合。主评测包含 360 个八问场景，每条指令执行 12 次。用 `colors.compare` 改一个词或在指令不变时轮换物体位置。
+
+运行 `colors-bench fetch --suite colors_matched --task-id 0 --root data` 下载第 0 题，也可通过 `COLORS_MATCHED_DATA` 指定默认目录。全部示教保留 20 Hz 的动作和状态。每条指令的第 0 条示教还提供 20 Hz 双相机实帧。其余示教按 1 Hz 存双相机实帧，`decisions()` 将每对画面与随后一秒的 20 个动作对齐。安装仿真依赖后可以按原状态逐步渲染，使用 `materialize` 导出独立的双相机全帧文件。
+
+建议在独立训练集上评测留出组合。合并其他来源前运行 `check-mix`。分数以实际执行结果为准，配对统计口径见[评测说明](paired-evaluation.md)。

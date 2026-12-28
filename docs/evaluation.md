@@ -1,5 +1,7 @@
 # 用自己的策略评测
 
+[配对系列评测与统计口径](paired-evaluation.md) · [Primitives-Contrasts 数据](matched.md)
+
 [安装](getting-started.md) · [训练数据](dataset.md) · [套件与分区](benchmark-roadmap.md) · [Cubes-Colors 协议](../protocols/cubes-colors-0.1.md)
 
 ## 确认要测的能力

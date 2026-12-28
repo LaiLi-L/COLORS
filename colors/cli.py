@@ -8,7 +8,9 @@ from pathlib import Path
 from shutil import which
 from .benchmark import CUBES, SUITES, load, suite_name
 from .catalog import describe, list_suites
-from .fetch import TAG
+from . import __version__
+
+TAG = f"v{__version__}"
 
 
 OVERVIEW = f"""COLORS Benchmark {TAG}
@@ -17,6 +19,7 @@ Usage: colors-bench COMMAND [options]
 
 Start here
   list                List task suites and split sizes
+  compare             Show a matched pair of registered instructions
   task                Inspect an instruction or save a Studio JSON reference
   demo                Run a scripted task in MuJoCo and inspect the replay
   studio              Browse tasks, edit cubes and play local demonstrations
@@ -25,6 +28,7 @@ Start here
 Training data
   fetch               Retrieve a checked shard by training task ID
   demos               Locate or verify HDF5 files
+  materialize         Export one Primitives-Contrasts demo with 20 Hz RGB
   replay-demo         Run recorded actions and compare states and both cameras
 
 Evaluation and task design
@@ -35,6 +39,8 @@ Evaluation and task design
   generate            Sample diagnostic tasks with optional constraints
 
 Examples
+  colors-bench list --series all
+  colors-bench compare --axis shape
   colors-bench task --suite CUBES-COLORS --task-id 0 --variant green
   colors-bench fetch --suite colors_pairs --task-id 21 --dry-run
   colors-bench studio --open
@@ -73,7 +79,9 @@ def parser():
     task = sub.add_parser(
         "task", help="inspect an instruction or export an exact Studio task reference"
     )
-    task.add_argument("--suite", type=suite_name, choices=list_suites(), default=CUBES)
+    task.add_argument(
+        "--suite", type=suite_name, choices=list_suites(series="all"), default=CUBES
+    )
     _selection(task)
     task.add_argument(
         "--out", type=Path, help="new JSON file accepted by Studio and demo --config"
@@ -95,6 +103,9 @@ def parser():
         help="test an actual Panda reset, render, pick and placement",
     )
     doctor.add_argument(
+        "--data", action="store_true", help="test HDF5 and PNG read/write in memory"
+    )
+    doctor.add_argument(
         "--json", action="store_true", help="print machine-readable results"
     )
     listing = sub.add_parser("list", help="list benchmarks, diagnostics and generators")
@@ -102,10 +113,24 @@ def parser():
         "--json", action="store_true", help="emit the release catalog as JSON"
     )
     listing.add_argument("--all", action="store_true", help="include task generators")
+    listing.add_argument(
+        "--series", choices=("classic", "matched", "all"), default="classic"
+    )
+    compare = sub.add_parser("compare", help="inspect one matched intervention")
+    compare.add_argument("--split", choices=("id", "test"), default="id")
+    compare.add_argument("--task-id", type=int, default=0)
+    compare.add_argument(
+        "--axis", choices=("color", "shape", "space", "position"), default="color"
+    )
+    compare.add_argument(
+        "--json", action="store_true", help="portable A and B references"
+    )
     checker = sub.add_parser(
         "check-catalog", help="rebuild and audit frozen task partitions"
     )
-    checker.add_argument("--suite", type=suite_name, choices=list_suites())
+    selected = checker.add_mutually_exclusive_group()
+    selected.add_argument("--suite", type=suite_name, choices=list_suites(series="all"))
+    selected.add_argument("--series", choices=("all", "classic", "matched"))
     checker.add_argument("--json", action="store_true")
     from .mixture import TARGETS
 
@@ -117,7 +142,7 @@ def parser():
         "--train",
         nargs="+",
         type=suite_name,
-        choices=list_suites(category="benchmark"),
+        choices=list_suites(category="benchmark", series="all"),
         required=True,
     )
     mix.add_argument(
@@ -137,7 +162,7 @@ def parser():
         "--suite",
         type=suite_name,
         default=CUBES,
-        choices=list_suites(category="benchmark"),
+        choices=list_suites(category="benchmark", series="all"),
     )
     select = fetch.add_mutually_exclusive_group(required=True)
     select.add_argument("--task-id", type=int, help="training task to include")
@@ -178,7 +203,7 @@ def parser():
         "--suite",
         type=suite_name,
         default=CUBES,
-        choices=list_suites(category="benchmark"),
+        choices=list_suites(category="benchmark", series="all"),
     )
     playback.add_argument("--task-id", type=int, default=0)
     playback.add_argument("--demo-id", type=int, default=0)
@@ -198,13 +223,20 @@ def parser():
         "--suite",
         type=suite_name,
         default=CUBES,
-        choices=list_suites(category="benchmark"),
+        choices=list_suites(category="benchmark", series="all"),
     )
     demos.add_argument("--task-id", type=int)
     demos.add_argument("--root", type=Path)
     demos.add_argument(
         "--verify", action="store_true", help="check SHA-256 and every instruction"
     )
+    dense = sub.add_parser(
+        "materialize", help="write one Primitives-Contrasts demo at 20 Hz"
+    )
+    dense.add_argument("--task-id", type=int, required=True)
+    dense.add_argument("--demo-id", type=int, default=0)
+    dense.add_argument("--root", type=Path)
+    dense.add_argument("--out", type=Path, required=True)
     d = sub.add_parser(
         "demo", help="record a task, re-run the actions and make a local replay"
     )
@@ -213,7 +245,11 @@ def parser():
         "--preset", choices=("twins", "compass", "twin-towers", "sequence")
     )
     pick.add_argument("--suite", type=suite_name, choices=SUITES)
-    pick.add_argument("--config", type=Path, help="a Studio task JSON file")
+    pick.add_argument(
+        "--config",
+        type=Path,
+        help="Studio task or task set JSON. Use --task-id to select a set entry (default 0).",
+    )
     pick.add_argument(
         "--program", type=Path, help="single authored YAML or generated program JSON"
     )
@@ -447,7 +483,9 @@ def run_demo(a):
 
     task_id = a.task_id if a.task_id is not None else 0
     seed = 43 if a.seed is None else a.seed
-    registered = a.suite in list_suites() and a.suite != CUBES and not a.manifest
+    registered = (
+        a.suite in list_suites(series="all") and a.suite != CUBES and not a.manifest
+    )
     if (
         registered
         or a.split is not None
@@ -484,11 +522,12 @@ def run_demo(a):
         suite = Suite([load_task(ref)])
         task_id = 0
     elif a.config:
-        from .task_config import load_task
+        from .task_config import demo_task
 
-        if a.manifest or a.seed is not None or a.task_id is not None:
+        if a.manifest or a.seed is not None:
             raise ValueError("A Studio configuration already specifies its layout")
-        suite = Suite([load_task(a.config)])
+        suite = Suite([demo_task(a.config, a.task_id)])
+        task_id = 0
     elif a.program:
         from .author import load_program
 
@@ -652,7 +691,7 @@ def execute(a):
             from .doctor import prepare_windows
 
             prepare_windows()
-        check_installation(sim=a.sim, as_json=a.json)
+        check_installation(sim=a.sim, data=a.data, as_json=a.json)
     elif a.command == "task":
         from .task_config import load_task, task_reference
         from .evaluate import horizon
@@ -677,12 +716,12 @@ def execute(a):
         else:
             print(t.language)
             print(
-                ref["suite"],
-                ref.get("split", "train"),
+                a.suite,
+                ref.get("split", t.group if ref["kind"] == "matched" else "train"),
                 "task",
-                ref["task_id"],
+                a.task_id if a.task_id is not None else 0,
                 "demo" if "demo_id" in ref else "variant",
-                ref.get("demo_id", ref.get("variant")),
+                ref.get("demo_id", ref.get("variant", "main")),
             )
             print(
                 len(t.objects),
@@ -695,13 +734,31 @@ def execute(a):
             print(t.episode_id)
             if a.out is not None:
                 print("Saved", a.out)
+    elif a.command == "compare":
+        from .matched import NAME, compare, task_reference
+        from .matched_checks import slot
+
+        task = load(NAME, split=a.split)[a.task_id]
+        peer = compare(task, a.axis)
+        if a.json:
+            print(
+                json.dumps(
+                    {"A": task_reference(task), "B": task_reference(peer)}, indent=2
+                )
+            )
+        else:
+            for label, item in (("A", task), ("B", peer)):
+                print(f"{label} [{item.group}, slot {slot(item) + 1}] {item.language}")
     elif a.command == "list":
-        rows = [describe(s).record() for s in list_suites()]
+        rows = [
+            describe(s).record()
+            for s in list_suites(series="all" if a.all else a.series)
+        ]
         if a.all:
             rows.extend(
                 dict(name=s, category="generator")
                 for s in SUITES
-                if s not in list_suites()
+                if s not in list_suites(series="all")
             )
         if a.json:
             print(json.dumps(rows, indent=2))
@@ -750,7 +807,7 @@ def execute(a):
     elif a.command == "check-catalog":
         from .registry_checks import verify_catalog
 
-        rows = verify_catalog(a.suite)
+        rows = verify_catalog(a.suite, series=a.series)
         if a.json:
             print(json.dumps(rows, indent=2))
         else:
@@ -770,7 +827,11 @@ def execute(a):
         cameras = row["cameras"]
         if not row["strict"] or (
             a.exact
-            and (not row["proprio_match"] or cameras["frames"] != cameras["identical"])
+            and (
+                not row["proprio_match"]
+                or not row.get("simulator_match", True)
+                or cameras["frames"] != cameras["identical"]
+            )
         ):
             raise ValueError("Replay did not meet the requested agreement")
     elif a.command == "fetch":
@@ -801,6 +862,10 @@ def execute(a):
             note = f" ({cached:,} cached)" if cached else ""
             print(row["status"], row["file"], f"{row['bytes']:,} bytes{note}")
         print(f"{result['bytes']:,} new bytes in {result['root']}")
+    elif a.command == "materialize":
+        from .matched_data import materialize
+
+        print(materialize(a.task_id, a.demo_id, a.out, root=a.root))
     elif a.command == "demos":
         if a.suite != CUBES:
             from .demonstrations import verify_files

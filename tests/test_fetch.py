@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 import json
+from pathlib import Path
 
 import pytest
 
@@ -17,6 +18,25 @@ from colors.demonstrations import (
     VERSION,
     INDEX,
 )
+
+
+def test_matched_release_and_data_root(tmp_path, monkeypatch):
+    monkeypatch.setenv("COLORS_DATA", str(tmp_path / "classic"))
+    monkeypatch.setenv("COLORS_MATCHED_DATA", str(tmp_path / "paired"))
+    monkeypatch.delenv("COLORS_DOWNLOAD", raising=False)
+    plan = fetch_demos("colors_matched", None, dry_run=True)
+    assert len(plan["files"]) == 120 and plan["bytes"] == 5_170_662_197
+    assert Path(plan["root"]) == tmp_path / "paired"
+    single = fetch_demos("colors_matched", 119, dry_run=True, root=tmp_path / "other")
+    assert Path(single["root"]) == tmp_path / "other"
+    row = single["files"][0]
+    assert row["file"] == "colors_matched_119_demo.hdf5"
+    assert fetch._transfer(
+        tmp_path / row["file"], row, fetch._release(fetch.MATCHED_TAG)
+    ).args[0] == (
+        "https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/colors_matched_119_demo.hdf5"
+    )
+    assert not list(tmp_path.iterdir())
 
 
 def test_plan_offline_is_exact(tmp_path, capsys):

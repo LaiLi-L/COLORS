@@ -5,7 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from colors.fetch import BLOCK_BYTES, INDEX, RESOURCES
+from colors.fetch import BLOCK_BYTES, INDEX, MATCHED_INDEX, RESOURCES
 from colors.protocol import require
 
 
@@ -21,9 +21,9 @@ def block_hashes(path, row, size=BLOCK_BYTES):
     return blocks
 
 
-def build(data):
+def build(data, *, matched=False):
     result = {}
-    for name in ("index.json", INDEX):
+    for name in (MATCHED_INDEX,) if matched else ("index.json", INDEX):
         source = (data / name).read_text(encoding="utf8")
         require(
             source == (RESOURCES / name).read_text(encoding="utf8"), f"Different {name}"
@@ -38,10 +38,18 @@ def build(data):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data", type=Path)
+    parser.add_argument(
+        "--matched",
+        action="store_true",
+        help="Index the Primitives-Contrasts data release",
+    )
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    content = json.dumps(build(args.data), indent=2, sort_keys=True) + "\n"
-    target = RESOURCES / "ranges.json"
+    content = (
+        json.dumps(build(args.data, matched=args.matched), indent=2, sort_keys=True)
+        + "\n"
+    )
+    target = RESOURCES / ("matched-ranges.json" if args.matched else "ranges.json")
     if args.check:
         require(target.read_text(encoding="utf8") == content, "Stale download index")
     else:

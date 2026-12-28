@@ -1,9 +1,11 @@
 from pathlib import Path
+from xml.etree import ElementTree
+
 import pytest
 from colors import describe, list_suites
 from colors.cubes import STORAGE_ID
 from colors.difficulty import summarize, display, suite_profile
-from scripts.suite_cards import DESCRIPTIONS, heading
+from scripts.suite_cards import DESCRIPTIONS, graphics, heading
 
 
 def test_suite_names_and_fixed_interfaces():
@@ -21,9 +23,15 @@ def test_suite_names_and_fixed_interfaces():
     assert tuple(titles) == list_suites(category="benchmark")
     for key, title in titles.items():
         assert describe(key).name == key and describe(key).title == title
-        headline, graphics = heading(key)
+        headline, files = heading(key)
         assert headline in readme and headline in localized
-        for path, content in graphics.items():
+        assert headline.startswith(f'## {title} <img align="middle"')
+        tag_file, _ = graphics(key)
+        badge = ElementTree.fromstring(files[tag_file])
+        assert int(badge.attrib["width"]) >= 98 and int(badge.attrib["height"]) >= 28
+        profile = suite_profile(key)
+        assert badge.attrib["aria-label"] == f"{profile['value']} {profile['label']}"
+        for path, content in files.items():
             assert (root / "docs" / path).read_text(encoding="utf8") == content
         for doc in (readme, localized, guide):
             assert f"{title}<br>`{key}`" in doc

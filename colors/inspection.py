@@ -23,21 +23,35 @@ from .station import (
 from .protocol import require
 from .eligibility import restore
 from .judge import extents, EDGE
-from .cubes import CubeTask, STORAGE_ID as CUBES
+from .cubes import (
+    BOX,
+    PLATFORM,
+    TABLE,
+    TABLE_TOLERANCE,
+    DESTINATIONS,
+    CubeTask,
+    STORAGE_ID as CUBES,
+    cube_extents,
+)
 
 
 def geometry(task, frame):
     n = task.target
     x, y, z = frame["objects"][n]
-    if isinstance(task, CubeTask):
+    cube = isinstance(task, CubeTask)
+    if cube and task.operation == "hold":
         return dict(
             goal="hold",
             color=task.target_color,
             position_mm=[v * 1000 for v in (x, y, z)],
             supports=[a for a, b in frame["supports"] if b == n],
         )
-    hx, hy, hz = extents(task.item(n).shape, frame["quat"][n])
-    rel = task.cell[2]
+    if cube:
+        hx, hy, hz = cube_extents(task.item(n), frame["quat"][n])
+        rel, tray, platform = task.operation, BOX, PLATFORM
+    else:
+        hx, hy, hz = extents(task.item(n).shape, frame["quat"][n])
+        rel, tray, platform = task.cell[2], BIN, PAD
     out = dict(
         goal=rel,
         position_mm=[v * 1000 for v in (x, y, z)],
@@ -45,19 +59,30 @@ def geometry(task, frame):
         supports=[a for a, b in frame["supports"] if b == n],
         speed=frame["speed"][n],
     )
+    if cube:
+        out.update(
+            color=task.target_color,
+            side_mm=task.item(n).size * 1000,
+            destination_mm=[v * 1000 for v in DESTINATIONS[rel]],
+        )
+    if rel == "place":
+        out.update(
+            radius_mm=1000 * dist((x, y), TABLE),
+            allowed_radius_mm=[0, 1000 * TABLE_TOLERANCE],
+        )
     if rel == "inside":
         out.update(
             top_limit_mm=(RIM - EDGE) * 1000,
             clearance_mm=[
-                (INNER[0] - abs(x - BIN[0]) - hx - EDGE) * 1000,
-                (INNER[1] - abs(y - BIN[1]) - hy - EDGE) * 1000,
+                (INNER[0] - abs(x - tray[0]) - hx - EDGE) * 1000,
+                (INNER[1] - abs(y - tray[1]) - hy - EDGE) * 1000,
             ],
         )
     if rel == "on":
         out.update(
             clearance_mm=[
-                (PAD_HALF - abs(x - PAD[0]) - hx - EDGE) * 1000,
-                (PAD_HALF - abs(y - PAD[1]) - hy - EDGE) * 1000,
+                (PAD_HALF - abs(x - platform[0]) - hx - EDGE) * 1000,
+                (PAD_HALF - abs(y - platform[1]) - hy - EDGE) * 1000,
             ]
         )
     if rel in ANGLE:

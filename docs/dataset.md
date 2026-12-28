@@ -1,10 +1,25 @@
 # 训练示教
 
+[配对系列的双频相机与控制步](matched.md) · [经典系列的时间窗口与同图采样](sampling.md)
+
 [安装](getting-started.md) · [套件与分区](benchmark-roadmap.md) · [读取示例](../examples/read_demos.py) · [接入评测](evaluation.md)
 
 ## 选择数据
 
-五套基准共 1,640 条双相机示教，包含 424,000 个控制步，按任务分成 66 个 HDF5 文件。全部示教来自 `train` 分区，由读取仿真状态的 Panda 脚本专家采集。每条示教记录英文指令和初始状态。示教与索引采用 [CC BY 4.0](../DATA-LICENSE.md) 许可。
+六套基准共 7,640 条训练示教，由读取仿真状态的 Panda 脚本专家采集。每条示教记录英文指令和初始状态。示教与索引采用 [CC BY 4.0](../DATA-LICENSE.md) 许可。
+
+[Primitives-Contrasts](matched.md) 的 [1.0 数据包](https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0) 包含 120 个 HDF5 文件，每条训练指令 50 条示教，共 6,000 条、1,200,000 个控制步。使用 `matched-index.json` 校验分片。动作和状态均为 20 Hz。每题的第 0 条示教存储双相机 20 Hz 全帧，其他 49 条存储每秒画面和终帧，支持从保存的模拟器状态渲染其余帧。
+
+按题下载会自动安装索引。使用 `--all` 可下载完整配对系列，约 5.17 GB。首次体验可打开[实录库](recordings.html#suite=colors_matched)或下载[单条示教与读取脚本](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-sample.zip)。
+
+```sh
+colors-bench fetch --suite colors_matched --task-id 0
+colors-bench demos --suite colors_matched --task-id 0 --verify
+```
+
+## 经典系列
+
+五套经典基准共 1,640 条双相机示教，包含 424,000 个控制步，按任务分成 66 个 HDF5 文件。下表和下载命令使用经典系列的公开数据。
 
 | 套件 | 训练任务 × 每题轨迹 | 回合数 | 控制步 | 文件名与分片 |
 | --- | ---: | ---: | ---: | --- |

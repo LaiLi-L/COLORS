@@ -3,16 +3,30 @@
 <p align="center">
 <strong>Compositional Learning of Object Relations and Sequences</strong><br>
 A tabletop manipulation benchmark for language-guided object selection and action sequences.<br>
-5 benchmark suites · 1,640 dual-camera demonstrations · 3 diagnostic suites
+6 benchmark suites · 7,640 demonstrations · 3 diagnostic suites
 </p>
 
 <p align="center">
-<a href="#quickstart">Quickstart</a>　·　<a href="#suites-and-splits">Suites</a>　·　<a href="#demonstrations">Data</a>　·　<a href="#evaluation">Evaluation</a>　·　<a href="https://github.com/LaiLi-L/COLORS/releases/download/v0.3.0/COLORS-Studio-0.3.0.html">Studio</a>　·　<a href="https://github.com/LaiLi-L/COLORS/releases/tag/v0.3.0">Release</a>　·　<a href="README.zh-CN.md">简体中文</a>
+<a href="https://laili-l.github.io/COLORS/">Project page</a>　·　<a href="#quickstart">Quickstart</a>　·　<a href="#suites-and-splits">Suites</a>　·　<a href="#demonstrations">Data</a>　·　<a href="#evaluation">Evaluation</a>　·　<a href="https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html">Studio Beta</a>　·　<a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0">Download 1.0</a>　·　<a href="README.zh-CN.md">简体中文</a>
 </p>
+
+<!-- matched-heading -->
+
+## Primitives-Contrasts <img align="middle" src="docs/demos/colors_matched-tag.svg" width="132" height="30" alt="2.6 moderate"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_matched-axes.svg" width="306" height="48" alt="Color 1.0, Shape 4.5, Space 1.0, Op. 2.4, Seq. 1.0, Count 1.0"></a><br clear="right">
+
+**One scene, eight instructions**　`colors_matched`　·　1,440 ID episodes and 1,440 held-out episodes
+
+Change *red* to *blue* while keeping the scene fixed. Does the robot switch objects? Move the objects while keeping the words fixed. Does it still pick the right cube?
+
+[![Two training demonstrations sharing the same initial image](docs/demos/colors_matched.jpg)](docs/demos/colors_matched.mp4)
+
+[▶ Watch the paired demonstration](docs/demos/colors_matched.mp4)　·　[Read the data](docs/matched.md)　·　[Protocol](protocols/matched-1.0.md)　·　[Paired evaluation](docs/paired-evaluation.md)
+
+<!-- /matched-heading -->
 
 <!-- cubes-heading -->
 
-## Cubes-Colors <img src="docs/easy.svg" width="76" height="18" alt="1.2 easy"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/cube-axes.svg" width="306" height="48" alt="Color 1.6, Shape 1.0, Space 1.0, Op. 1.0, Seq. 1.0, Count 1.0"></a><br clear="right">
+## Cubes-Colors <img align="middle" src="docs/easy.svg" width="98" height="30" alt="1.2 easy"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/cube-axes.svg" width="306" height="48" alt="Color 1.6, Shape 1.0, Space 1.0, Op. 1.0, Seq. 1.0, Count 1.0"></a><br clear="right">
 
 <!-- /cubes-heading -->
 
@@ -30,7 +44,7 @@ Click a frame to watch the scripted expert in MuJoCo. In the [color swap](docs/c
 
 <!-- suite-cards -->
 
-## Primitives-Color&Shape <img src="docs/demos/colors_pairs-tag.svg" width="102" height="18" alt="2.4 moderate"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_pairs-axes.svg" width="306" height="48" alt="Color 1.0, Shape 4.1, Space 1.0, Op. 2.4, Seq. 1.0, Count 1.0"></a><br clear="right">
+## Primitives-Color&Shape <img align="middle" src="docs/demos/colors_pairs-tag.svg" width="132" height="30" alt="2.4 moderate"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_pairs-axes.svg" width="306" height="48" alt="Color 1.0, Shape 4.1, Space 1.0, Op. 2.4, Seq. 1.0, Count 1.0"></a><br clear="right">
 
 **Color and shape**　`colors_pairs`　·　60 held-out episodes
 
@@ -40,7 +54,7 @@ Select an object by two attributes. One distractor shares its color and another 
 
 [▶ Watch demonstration](docs/demos/colors_pairs.mp4)　·　[Difficulty](protocols/generator-0.3.md#套件级评分)
 
-## Primitives-Color&Shape&Space <img src="docs/demos/colors_core-tag.svg" width="102" height="18" alt="2.8 moderate"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_core-axes.svg" width="306" height="48" alt="Color 3.6, Shape 4.2, Space 1.0, Op. 2.4, Seq. 1.0, Count 1.0"></a><br clear="right">
+## Primitives-Color&Shape&Space <img align="middle" src="docs/demos/colors_core-tag.svg" width="132" height="30" alt="2.8 moderate"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_core-axes.svg" width="306" height="48" alt="Color 3.6, Shape 4.2, Space 1.0, Op. 2.4, Seq. 1.0, Count 1.0"></a><br clear="right">
 
 **Color, shape and space**　`colors_core`　·　540 held-out episodes
 
@@ -50,7 +64,7 @@ Choose an object by shade and shape, then place it at the requested destination.
 
 [▶ Watch demonstration](docs/demos/colors_core.mp4)　·　[Difficulty](protocols/generator-0.3.md#套件级评分)
 
-## Primitives-Order <img src="docs/demos/colors_order_language-tag.svg" width="102" height="18" alt="3.2 hard"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_order_language-axes.svg" width="306" height="48" alt="Color 2.0, Shape 1.0, Space 1.0, Op. 3.0, Seq. 5.0, Count 4.0"></a><br clear="right">
+## Primitives-Order <img align="middle" src="docs/demos/colors_order_language-tag.svg" width="98" height="30" alt="3.2 hard"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_order_language-axes.svg" width="306" height="48" alt="Color 2.0, Shape 1.0, Space 1.0, Op. 3.0, Seq. 5.0, Count 4.0"></a><br clear="right">
 
 **Action order**　`colors_order_language`　·　36 held-out episodes
 
@@ -60,7 +74,7 @@ Move four objects to fixed destinations in the requested order. Different instru
 
 [▶ Watch demonstration](docs/demos/colors_order_language.mp4)　·　[Difficulty](protocols/generator-0.3.md#套件级评分)
 
-## Primitives-Length <img src="docs/demos/colors_length-tag.svg" width="102" height="18" alt="3.0 hard"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_length-axes.svg" width="306" height="48" alt="Color 2.0, Shape 1.0, Space 1.0, Op. 3.0, Seq. 4.5, Count 3.5"></a><br clear="right">
+## Primitives-Length <img align="middle" src="docs/demos/colors_length-tag.svg" width="98" height="30" alt="3.0 hard"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_length-axes.svg" width="306" height="48" alt="Color 2.0, Shape 1.0, Space 1.0, Op. 3.0, Seq. 4.5, Count 3.5"></a><br clear="right">
 
 **Sequence length**　`colors_length`　·　48 held-out episodes
 
@@ -74,15 +88,22 @@ Train on one or two actions and evaluate on sequences of three or four. This dem
 
 ## Quickstart
 
-**Try Studio.** Download [COLORS Studio](https://github.com/LaiLi-L/COLORS/releases/download/v0.3.0/COLORS-Studio-0.3.0.html) and open the HTML file in a browser. Browse all eight suites, edit up to five cubes and export a task as JSON. Switch between English and Chinese or light and dark themes in the toolbar.
+[**Download the quickstart kit**](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip) for an offline copy of Studio Beta, four ready-to-import task sets and one complete training demonstration with a Python reader. Open the HTML file to explore the tasks in a browser.
 
-**Explore the task catalog.** Use Python 3.11 in a fresh environment. Choose the [source package](https://github.com/LaiLi-L/COLORS/releases/download/v0.3.0/COLORS-Source-v0.3.0.zip) or clone the repository. The base installation includes task definitions, split checks and the offline editor.
+**Watch a run.** Open the [recording library](https://laili-l.github.io/COLORS/recordings.html) to explore 188 demonstrations. Switch between desk and wrist cameras, step through the 20 Hz control trace and download a complete [HDF5 example with a Python reader](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-sample.zip).
+
+**Try Studio Beta.** Open [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html) or [download the offline editor](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Studio-1.0.0.html). In **Task library**, select a suite and choose **Edit a copy**. Move objects, edit colors and shapes, and change the requested actions. In **Compare**, choose either side of a pair to edit. Export a JSON task set to run locally.
+
+**Print a scene.** In [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html), choose **Download props** and select a scene, a task set or a full suite. [Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [Setup and dimensions](docs/studio.md#printable-props)
+
+**Build a task set.** In a new session, open **Task library → Cubes-Colors → Edit all 20 tasks**. Choose **Task list → All → All targets × 4 actions → Apply**, then **Export set**. The 240 custom tasks share 20 initial scenes. Each scene has three targets and four actions per target. The original benchmark IDs stay fixed. [Task set guide](docs/studio.md)
+
+**Explore the catalog.** Use Python 3.11 in a fresh environment. The base package includes the task registry and Studio. [Installation guide](docs/installation.md) · [Source package](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Source-1.0.0.zip)
 
 ```sh
-git clone https://github.com/LaiLi-L/COLORS.git
-cd COLORS
-python -m pip install .
-colors-bench list
+python -m pip install "https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/colors_bench-1.0.0-py3-none-any.whl"
+colors-bench list --series all
+colors-bench compare --axis color
 colors-bench task --suite CUBES-COLORS --task-id 0 --variant green --out green.json
 ```
 
@@ -95,7 +116,7 @@ print(suite.n_tasks)                    # 20
 print(task.for_color("green").language)  # Pick up the green cube and hold it.
 ```
 
-**Run the simulator.** Install the `sim` extra for Panda control, MuJoCo rendering and demonstration playback. On Windows, install [uv](https://docs.astral.sh/uv/), run `.\setup.ps1` and activate `.venv`. On Linux, run `python -m pip install ".[sim]"`. For headless Linux, see the [EGL setup](docs/getting-started.md#无显示-linux-或-wsl).
+**Run the simulator.** Install the `sim` extra for Panda control, MuJoCo rendering and demonstration playback. The [installation guide](docs/installation.md) covers Windows, Linux, WSL and macOS. From the source package, use `.\setup.ps1` on Windows or `sh setup.sh` in a POSIX shell and activate `.venv`.
 
 ```sh
 colors-bench doctor --sim
@@ -109,6 +130,7 @@ Task and demonstration IDs start at zero within each split. Use the stable ID in
 
 | Suite and ID | Train tasks | Demos | Validation tasks | Evaluation |
 | --- | ---: | ---: | ---: | --- |
+| Primitives-Contrasts<br>`colors_matched` | 120 | 6,000 | 120 | 1,440 in-distribution + 1,440 held-out |
 | Cubes-Colors<br>`CUBES-COLORS` | 20 | 1,000 | — | 60 main + 20 color swaps |
 | Primitives-Color&Shape<br>`colors_pairs` | 180 | 180 | 60 | 60 in-distribution + 60 held-out |
 | Primitives-Color&Shape&Space<br>`colors_core` | 180 | 180 | 60 | 540 in-distribution + 540 held-out |
@@ -123,14 +145,17 @@ The six colored cells describe color, shape, space, operation, sequence and the 
 
 ## Demonstrations
 
-The scripted Panda expert recorded 424,000 control steps at 20 Hz. Each episode contains an instruction, two synchronized RGB streams, robot state and seven-dimensional actions. Download individual training tasks over HTTPS, or replace `--task-id 0` with `--all` to fetch a suite.
+**Matched series.** [Primitives-Contrasts](https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0) provides 50 scripted demonstrations per instruction. All 6,000 have 20 Hz controls and states, 1 Hz paired camera frames and a terminal observation. Demo 0 for every instruction also stores both cameras at 20 Hz. Render additional frames from saved simulation states with the `sim` extra. [Reading and export](docs/matched.md) · [Same-scene batches](docs/sampling.md)
+
+**Classic collection.** The [classic datasets](https://github.com/LaiLi-L/COLORS/releases/tag/v0.3.0) contain 1,640 demonstrations. The scripted Panda expert recorded 424,000 control steps at 20 Hz. Each episode contains an instruction, two synchronized RGB streams, robot state and seven-dimensional actions. Download individual training tasks over HTTPS, or replace `--task-id 0` with `--all` to fetch a suite.
 
 ```sh
-python -m pip install ".[data]"
+python -m pip install "colors-bench[data] @ https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/colors_bench-1.0.0-py3-none-any.whl"
+colors-bench fetch --suite colors_matched --task-id 0
+colors-bench demos --suite colors_matched --task-id 0 --verify
 colors-bench fetch --suite CUBES-COLORS --task-id 0 --dry-run
 colors-bench fetch --suite CUBES-COLORS --task-id 0
 colors-bench demos --suite CUBES-COLORS --task-id 0 --verify
-python -m examples.read_demos --suite CUBES-COLORS --task-id 0 --window 32 --wrist
 ```
 
 ```python

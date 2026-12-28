@@ -196,9 +196,10 @@ class TaskProgram:
             self.arena in FIXTURES and self.protocol == VERSION,
             "Unknown arena or protocol",
         )
+        limit = 5 if self.scope == "studio" else 4
         require(
-            0 < len(self.nodes) <= len(self.objects) and len(self.objects) <= 4,
-            "Use 1 to 4 distinct movable objects",
+            0 < len(self.nodes) <= len(self.objects) <= limit,
+            f"Use 1 to {limit} distinct movable objects",
         )
         ids = [s.id for s in self.nodes]
         require(
@@ -451,7 +452,12 @@ def restore_program(row):
         steps.append(Step(s["id"], s["op"], Selector(**sel), Relation(**s["goal"])))
     data["nodes"] = tuple(steps)
     data["before"] = tuple(map(tuple, data["before"]))
-    task = TaskProgram(**data)
+    if data.get("scope") == "studio":
+        from .scene_editor import SceneTask
+
+        task = SceneTask(**data)
+    else:
+        task = TaskProgram(**data)
     require(
         canonical(row) == canonical(task.record()),
         "Altered program, derived language or steps",

@@ -64,6 +64,30 @@ class Environment:
     def reset(self, *, options=None, seed=None):
         if self._world is None:
             raise RuntimeError("Environment closed")
+        from .matched import MatchedTask, TASK_IDS, train_groups
+
+        if isinstance(self._task, MatchedTask) and self._task.scope == "train":
+            if seed is not None:
+                raise ValueError("Select one of the recorded training layouts")
+            scene = self._task
+            if options is not None:
+                if not isinstance(options, dict) or set(options) != {"state"}:
+                    raise ValueError("Expected a registered training state")
+                scene = next(
+                    (
+                        t
+                        for t in train_groups()[TASK_IDS[self._task.cell]]
+                        if t.objects == options["state"]
+                    ),
+                    None,
+                )
+                if scene is None:
+                    raise ValueError("Expected a registered training state")
+            if scene != self._world.task:
+                replacement = scene.make_env()
+                self._world.close()
+                self._world = replacement
+            options = None
         if options is not None and (
             set(options) != {"state"} or options["state"] != self._task.objects
         ):

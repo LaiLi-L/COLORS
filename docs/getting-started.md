@@ -1,70 +1,130 @@
 # 运行 COLORS Benchmark
 
-[首页](../README.zh-CN.md) · [任务表](tasks.md) · [示教](dataset.md) · [评测](../protocols/cubes-colors-0.1.md)
+[English](installation.md) · [首页](../README.zh-CN.md) · [任务表](tasks.md) · [示教](dataset.md) · [配对实验](matched.md) · [评测](evaluation.md)
 
-浏览完整项目请本地打开 [index.html](index.html)，保留相邻目录。只需选题和编辑场景时，下载单文件 [COLORS Studio](downloads/COLORS-Studio-0.3.0.html) 后双击打开。两个入口均可离线使用。代码托管平台直接显示 HTML 源码时，请下载后再打开。
+只想看任务或编辑场景，下载 [COLORS Studio Beta](downloads/COLORS-Studio-1.0.0.html) 后用浏览器打开即可。浏览完整项目可打开 [index.html](index.html)，保留相邻目录。两个入口均可离线使用。代码托管平台直接显示 HTML 源码时，请下载文件后再打开。
 
 ## 选择安装范围
 
-从 [Release](https://github.com/LaiLi-L/COLORS/releases/tag/v0.3.0) 下载 wheel，在新的 Python 3.11 环境中按需选择一条命令。基础安装支持查询任务、检查目录和导出离线 Studio。`data` 增加 HDF5 读取，`sim` 包含仿真与数据功能。
+建议新环境用 **CPython 3.11**。基础功能需要 Python 3.10 或更新版本。数据和仿真依赖固定版本的 NumPy，建议使用 Python 3.10 至 3.12。示教文件通过[数据集入口](dataset.md)单独下载。
+
+| 用途 | 安装范围 | 验收命令 |
+|---|---|---|
+| 查询任务、比较配对指令、导出离线 Studio | 基础 | `python -m colors doctor` |
+| 读取 HDF5、动作和相机画面 | `data` | `python -m colors doctor --data` |
+| 回放示教、运行机械臂、评测策略 | `sim` | `python -m colors doctor --data --sim` |
+
+### 从发布页安装
+
+在新环境运行以下命令，下载配对系列第 0 题的 50 条示教并启动 Studio。第一个分片约 43 MB。中断后可重跑同一条命令续传。
 
 ```sh
-python -m pip install colors_bench-0.3.0-py3-none-any.whl
-python -m pip install "colors_bench-0.3.0-py3-none-any.whl[data]"
-python -m pip install "colors_bench-0.3.0-py3-none-any.whl[sim]"
+python -m pip install "colors-bench[data] @ https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/colors_bench-1.0.0-py3-none-any.whl"
+colors-bench fetch --suite colors_matched --task-id 0
+colors-bench demos --suite colors_matched --task-id 0 --verify
+colors-bench studio --open
 ```
 
-Windows 用户通过 wheel 安装仿真依赖后，先运行 `colors-bench doctor --prepare-windows`。robosuite 1.5.1 按指定路径加载 MuJoCo DLL。这个选项使用已安装的 MuJoCo 3.2.3 包，核对其安装记录并复制缺失的 DLL，保留已有文件。源码安装的 `setup.ps1` 已包含这一步。
+### 已下载 wheel
+
+新建并激活一个独立环境。Windows PowerShell 中运行
+
+```powershell
+py -3.11 -m venv colors-env
+.\colors-env\Scripts\Activate.ps1
+```
+
+Linux 或 macOS 中运行
 
 ```sh
-colors-bench doctor
-colors-bench list
-colors-bench check-catalog
-colors-bench studio --offline studio.html
+python3.11 -m venv colors-env
+. colors-env/bin/activate
 ```
 
-离线文件写入新路径，避免覆盖已有版本。Python 接口和可用分区见[套件与分区](benchmark-roadmap.md)。[训练数据](dataset.md)独立提供。
+进入 wheel 所在目录，从以下命令中选一条。若下载的是其他版本，请替换文件名。
 
-## 安装仿真环境
+```sh
+python -m pip install colors_bench-1.0.0-py3-none-any.whl
+python -m pip install "colors_bench-1.0.0-py3-none-any.whl[data]"
+python -m pip install "colors_bench-1.0.0-py3-none-any.whl[sim]"
+```
 
-使用项目根目录中的 `uv.lock`，先安装 [uv](https://docs.astral.sh/uv/)。首次同步需要下载依赖。仓库自带简单几何体，无需另下场景库。以下命令均从项目根目录运行。
+在源码目录也可以选用 `python -m pip install .`、`python -m pip install ".[data]"` 或 `python -m pip install ".[sim]"`。通过 pip 在 Windows 上安装仿真依赖后，先运行 `python -m colors doctor --prepare-windows`。这条命令会按 MuJoCo 3.2.3 安装记录核验 DLL，补齐 robosuite 1.5.1 需要的文件，保留已有文件。
+
+## 从源码安装
+
+先安装 [uv](https://docs.astral.sh/uv/)，再从项目根目录选用一行命令。安装脚本按 `uv.lock` 同步，保留已经安装的额外依赖。首次安装需要软件源或已有缓存。
+
+| 安装范围 | Windows PowerShell | Linux 或 macOS |
+|---|---|---|
+| 基础 | `.\setup.ps1 -BaseOnly` | `sh setup.sh --base` |
+| 只读数据 | `.\setup.ps1 -DataOnly` | `sh setup.sh --data-only` |
+| 仿真和测试 | `.\setup.ps1` | `sh setup.sh` |
+| Linux 或 WSL 离屏仿真 | | `sh setup.sh --headless` |
+
+新环境默认 Python 3.11。可用 `-Python 3.12` 或 `--python 3.12` 指定版本。安装脚本会保留已有环境的 Python 次版本。需要换版本时，可通过 `UV_PROJECT_ENVIRONMENT` 指定新目录。
 
 ### Windows · PowerShell
 
 ```powershell
 .\setup.ps1
-.\.venv\Scripts\Activate.ps1
-colors-bench doctor --sim
-colors-bench demo --suite CUBES-COLORS
+.\.venv\Scripts\python.exe -m colors doctor --sim
+.\.venv\Scripts\python.exe -m colors list --series all
 ```
 
-`setup.ps1` 使用 Python 3.11，并在项目虚拟环境内校验 robosuite 需要的 MuJoCo DLL。系统临时路径含花括号时，脚本仅在安装期间改用项目内的 `.cache/build-temp`。已有环境可以直接调用 `.\.venv\Scripts\colors-bench.exe`，无需激活。
+默认环境下可双击 `Start COLORS Studio.cmd`。源码仿真安装已包含 DLL 准备步骤。系统临时路径含花括号时，脚本只在安装期间使用项目的 `.cache/build-temp`。下文的 `colors-bench` 可替换为本环境中的 `python -m colors`。
 
 ### Linux · 桌面
 
 ```sh
-uv sync --frozen --python 3.11 --extra sim --extra test
-source .venv/bin/activate
-colors-bench doctor --sim
-colors-bench demo --suite CUBES-COLORS
+sh setup.sh
+.venv/bin/python -m colors doctor --sim
+sh studio.sh
 ```
 
 ### 无显示 Linux 或 WSL
 
-在与 Windows 共用的目录里，使用单独的 Linux 环境。下例需要主机提供 EGL 与 Mesa，跳过离屏模式用不到的键盘插件。
+在 Linux 终端运行。离屏安装跳过桌面输入组件 `pynput` 和 `evdev`。启动脚本默认使用系统的 EGL 与 Mesa 软件渲染。
 
 ```sh
-UV_PROJECT_ENVIRONMENT=.venv-linux uv sync --frozen --python 3.12 --extra sim --extra test --no-install-package pynput --no-install-package evdev
-export COLORS_PYTHON=.venv-linux/bin/python
-sh scripts/headless.sh doctor --sim
+sh setup.sh --headless --python 3.12
+sh scripts/headless.sh doctor --data --sim
 sh scripts/headless.sh demo --suite CUBES-COLORS --task-id 0 --seed 43 --no-video
 ```
 
-自检会实际创建机器人、渲染和重置环境并执行一条控制序列。演示完成后打开终端输出的 `index.html`。缺少 FFmpeg 时保留可点击的关键帧。安装 FFmpeg 并确保命令在 PATH 中即可编码视频。不同显卡与驱动的渲染结果可能有细微差异，逐像素复核在原运行环境中进行。
+若仅有 wheel，可在当前 Linux 环境直接运行 `MUJOCO_GL=egl EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 python -m colors doctor --sim`。已有其他渲染配置时，脚本保留显式设置的 `MUJOCO_GL`。需要硬件 EGL 时可设置 `LIBGL_ALWAYS_SOFTWARE=0`。
+
+### 同一份源码跨系统使用
+
+Windows 默认安装到 `.venv`。如果它是 POSIX 环境，Windows 会另建 `.venv-windows`。新建的 WSL 环境使用 `.venv-linux`。Linux 和 macOS 可继续使用原来的 `.venv/bin/python`，遇到 Windows 环境则分别选 `.venv-linux` 和 `.venv-macos`。系统专属目录存在时优先使用它，实际路径见安装输出。
+
+`UV_PROJECT_ENVIRONMENT` 可指定安装目录，设置后在同一终端中运行安装和启动命令。使用已有解释器时，`COLORS_PYTHON` 优先决定桌面启动器和离屏脚本使用哪个 Python，不会触发安装。
+
+```sh
+export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/colors"
+sh setup.sh --headless
+sh scripts/headless.sh doctor --sim
+```
+
+macOS 请选用与处理器架构匹配的 Python，先验证基础或数据功能。需要仿真时，确认固定版本的依赖提供对应平台的 wheel，再在桌面会话执行 `python -m colors doctor --sim`。本版尚无 macOS 仿真实测结果。
+
+## 验证安装
+
+```sh
+colors-bench doctor
+colors-bench list --series all
+colors-bench compare --split id --task-id 0 --axis color
+colors-bench check-catalog --suite colors_matched
+colors-bench studio --offline studio.html
+```
+
+基础自检覆盖六套基准、三套诊断、协议、工作台资源和 25 种 STL、STEP 模型。`--data` 在内存中写入并读回压缩 HDF5、动作和 PNG。`--sim` 在独立进程中重置 Panda、渲染 224 × 224 图像，执行 200 步控制并核验 201 个状态。加 `--json` 可获得机器可读的报告。离线 Studio 请导出到新文件。
+
+仿真演示完成后打开终端输出的 `index.html`。使用 `--no-video` 可直接查看关键帧。需要编码视频时，请安装 FFmpeg 并将其加入 PATH。经典示教目录用 `COLORS_DATA` 指定，配对系列另存时用 `COLORS_MATCHED_DATA` 指向包含 `matched-index.json` 的目录。
 
 ## 选一条指令
 
-任务编号从 0 开始，指定分区后再选题。省略分区时，`task` 和 `demo` 对五个训练套件选 `test`，对三个诊断入口选 `diagnostic`。`--demo-id` 自动指定训练分区和实录中的指令、初态。以下命令只查询任务，无需下载 HDF5。
+任务编号从 0 开始，指定分区后再选题。省略分区时，`task` 和 `demo` 对六个训练套件选 `test`，对三个诊断入口选 `diagnostic`。`--demo-id` 自动指定训练分区和实录中的指令、初态。以下命令只查询任务，无需下载 HDF5。
 
 ```sh
 colors-bench task --suite CUBES-COLORS --task-id 0 --variant green --out green.json
@@ -75,7 +135,7 @@ colors-bench task --suite CUBES-COLORS --task-id 0 --demo-id 49 --json
 
 把 `green.json` 导入 Studio，或安装仿真依赖后执行 `colors-bench demo --config green.json`。导出时使用新文件名。Python 可调用 `colors.load_task(colors.task_reference("colors_length", 0, split="test"))`。调用 `colors.load` 时用 `split` 选择分区。
 
-只读任务目录无需仿真依赖。使用 `uv sync --frozen` 及 `uv run --frozen python` 即可执行第一段。
+只读任务目录无需仿真依赖。在已安装基础包的环境中执行第一段即可。
 
 ```python
 import colors
@@ -107,9 +167,9 @@ with colors.make(green) as env:
 
 在[本地首页](index.html)选择套件和任务，再按“在 Studio 中打开本题”。切到示教命令时，链接改为对应训练任务的示教 0。任务 ID 和示教 ID 都从 0 开始，与命令行和 Python 相同。链接包含版本和回合 ID，打开时会用本机任务表校验。
 
-离线版支持从八个入口选择分区、题号和可用变体。正式配置保存协议引用、分区、任务号、变体和回合 ID。编辑 CUBES-COLORS 时界面会新建自定义副本，可拖动方块，修改边长、坐标、目标颜色、初始扰动与种子。自定义 JSON 使用整数毫米。开启扰动时编辑器设置的是锚点，物理初态还会应用种子。要精确固定位置，将扰动设为 0。
+网页版、离线版和本机版均支持六套基准、三套诊断。配对系列从「对照」或「训练数据」进入。各套件均可编辑副本。正式配置保存协议引用、分区、任务号、变体和回合 ID。编辑 CUBES-COLORS 时界面会新建自定义副本，可拖动方块，修改边长、坐标、目标颜色、初始扰动与种子。自定义 JSON 使用整数毫米。开启扰动时编辑器设置的是锚点，物理初态还会应用种子。要精确固定位置，将扰动设为 0。
 
-本机版在浏览器连接本机 Python 进程。它可以渲染和播放新仿真，预览每秒 4 帧，实际控制和判分每秒 20 步。默认地址只对本机开放。退出时在启动终端按 Ctrl+C。同一服务的 `/generator` 路径提供任务生成器。
+本机版在浏览器连接本机 Python 进程。它可以渲染和播放新仿真，经典套件仿真预览每秒 4 帧，配对系列仿真预览每秒 20 帧。控制和判分每秒 20 步。默认地址只对本机开放。退出时在启动终端按 Ctrl+C。同一服务的 `/generator` 路径提供任务生成器。
 
 在训练分区的“训练示教”中选择记录，查看指令和初态、复制下载命令或导出引用。选择“任务定义”可返回原任务。本机版的“播放本地示教”使用 `data` 依赖校验并读取本地 HDF5。切换桌面和腕部相机时，两路画面保持同步。夹爪数值对应当前画面之后的动作，末帧标为“无动作”。“运行脚本专家”从所选初态重新仿真并显示判分。
 

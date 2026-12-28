@@ -18,6 +18,8 @@ from .station import HZ, digest
 
 VERSION = "colors-station-train-1"
 INDEX = "demonstrations.json"
+MATCHED_INDEX = "matched-index.json"
+MATCHED_VERSION = "colors-matched-train-1"
 
 
 def shard_name(name, number):
@@ -25,7 +27,7 @@ def shard_name(name, number):
 
 
 def shard_metadata(name, tasks, offset):
-    return dict(
+    result = dict(
         dataset=VERSION,
         suite=name,
         protocol=describe(name).protocol,
@@ -39,6 +41,17 @@ def shard_metadata(name, tasks, offset):
         total=sum(map(horizon, tasks)),
         manifest_digest=digest([t.record() for t in tasks]),
     )
+    if name == "colors_matched":
+        from .matched import motion_profile
+
+        result.update(
+            dataset=MATCHED_VERSION,
+            camera_stride=HZ,
+            camera_hz=1,
+            dense_demo_id=0,
+            manifest_digest=digest([(t.record(), motion_profile(t)) for t in tasks]),
+        )
+    return result
 
 
 @lru_cache(maxsize=4)
@@ -63,6 +76,10 @@ def _layout(name, layout):
 
 
 def demonstration_tasks(name, tid):
+    if name == "colors_matched":
+        from .matched import train_groups
+
+        return train_groups()[tid]
     if name == CUBES:
         return training_tasks(tid)
     base = registered(name)[tid]
@@ -122,8 +139,11 @@ def demo_task(suite, task_id, demo_id):
 
 def location(suite, task_id, *, root=None):
     from .cube_data import release_root
+    import os
 
     tid, spec = _binding(suite, task_id)
+    if root is None and suite.name == "colors_matched":
+        root = os.environ.get("COLORS_MATCHED_DATA")
     part, slot = divmod(tid, spec.shard_size)
     path = release_root(root) / shard_name(suite.name, part)
     if not path.is_file():
@@ -136,17 +156,31 @@ def location(suite, task_id, *, root=None):
 def receipt(path, expected):
     from .dataset import fingerprint
 
-    manifest = path.parent / INDEX
+    index = MATCHED_INDEX if expected["suite"] == "colors_matched" else INDEX
+    manifest = path.parent / index
     if manifest.is_file():
         bundle = json.loads(manifest.read_text(encoding="utf8"))
-        require(bundle["dataset"] == VERSION, "Unexpected station dataset version")
+        require(
+            bundle["dataset"] == expected["dataset"],
+            "Unexpected station dataset version",
+        )
         rows = [r for r in bundle["files"] if r.get("file") == path.name]
         require(len(rows) == 1, "Missing or duplicate demonstration receipt")
         info = rows[0]
     elif path.with_suffix(".json").is_file():
         info = json.loads(path.with_suffix(".json").read_text(encoding="utf8"))
     else:
-        raise FileNotFoundError(f"Download {INDEX} alongside {path.name}")
+        raise FileNotFoundError(f"Include {index} alongside {path.name}")
+    if index == MATCHED_INDEX:
+        from pathlib import Path
+
+        pin = Path(__file__).parent / "resources" / MATCHED_INDEX
+        if pin.is_file():
+            rows = json.loads(pin.read_text(encoding="utf8"))["files"]
+            require(
+                [r for r in rows if r["file"] == path.name] == [info],
+                "Training file differs from the installed manifest",
+            )
     require(
         info["file"] == path.name
         and info["suite"] == expected["suite"]
@@ -177,6 +211,18 @@ def validate_shard(data, expected, tasks):
             and group.attrs.get("language") == task.language,
             "Demonstration task, layout or instruction changed",
         )
+        if expected["suite"] == "colors_matched":
+            from .matched_data import validate_structure, VIEWS
+
+            validate_structure(group)
+            require(
+                all(
+                    (k in group[section]) == (i == expected["dense_demo_id"])
+                    for k in VIEWS
+                    for section in ("obs", "terminal")
+                ),
+                "Dense camera coverage changed",
+            )
 
 
 @contextmanager
@@ -207,7 +253,12 @@ def open_demo(suite, task_id, demo_id, *, root=None, verify=True):
         else _station_file(suite, task_id, root=root, verify=verify)
     )
     with source as h:
-        yield DemoReader(h[group], horizon(task))
+        if suite.name == "colors_matched":
+            from .matched_data import MatchedReader
+
+            yield MatchedReader(h[group], task)
+        else:
+            yield DemoReader(h[group], horizon(task))
 
 
 def episodes(suite, task_id, *, root=None, wrist=False, verify=True, demo_id=None):
@@ -221,7 +272,13 @@ def episodes(suite, task_id, *, root=None, wrist=False, verify=True, demo_id=Non
 
         with _station_file(suite, task_id, root=root, verify=verify) as h:
             for key in keys:
-                yield read_sample(h[key], horizon(suite[task_id]), wrist=wrist)
+                if suite.name == "colors_matched":
+                    from .matched_data import MatchedReader
+
+                    task = demo_task(suite, task_id, int(key.rsplit("_", 1)[1]))
+                    yield MatchedReader(h[key], task).read(wrist=wrist)
+                else:
+                    yield read_sample(h[key], horizon(suite[task_id]), wrist=wrist)
 
     return stream()
 

@@ -6,6 +6,6 @@ The original COLORS training demonstrations, including the HDF5 recordings and t
 
 When sharing the data or an adaptation, credit the creator, link to the license and identify any changes. You can use the following credit.
 
-> [COLORS Benchmark demonstrations, v0.3.0](https://github.com/LaiLi-L/COLORS/releases/tag/v0.3.0) by LaiLi-L, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+> [COLORS Benchmark demonstrations](https://github.com/LaiLi-L/COLORS) by LaiLi-L, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-[Full license terms](https://creativecommons.org/licenses/by/4.0/legalcode) · [Dataset documentation](https://github.com/LaiLi-L/COLORS/blob/v0.3.0/docs/dataset.md)
+[Full license terms](https://creativecommons.org/licenses/by/4.0/legalcode) · [Classic collection](https://github.com/LaiLi-L/COLORS/blob/v0.3.0/docs/dataset.md) · [Project page](https://laili-l.github.io/COLORS/)

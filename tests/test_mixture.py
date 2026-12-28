@@ -11,7 +11,7 @@ from colors.mixture import TARGETS
     "suite,held_out,expected",
     list(
         zip(
-            TARGETS,
+            [s for s in TARGETS if s in colors.list_suites()],
             [6, 60, 12, 48],
             [[2, 0, 6, 1, 1], [0, 36, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 12, 0]],
             strict=True,

@@ -1,15 +1,29 @@
 <h1 align="center"><img src="docs/wordmark.svg" width="270" alt="COLORS"></h1>
 
 <p align="center"><strong>Compositional Learning of Object Relations and Sequences</strong><br>
-机器人桌面操作基准，评测按语言选物、组合属性和执行多步指令的能力。<br>5 套基准　·　1,640 条双相机示教　·　3 套独立诊断</p>
+机器人桌面操作基准，评测按语言选物、组合属性和执行多步指令的能力。<br>6 套基准　·　7,640 条示教　·　3 套独立诊断</p>
 
 <p align="center">
-<a href="README.md">English</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#套件与分区">套件</a>　·　<a href="docs/dataset.md">示教</a>　·　<a href="docs/evaluation.md">评测</a>　·　<a href="docs/README.md">文档</a>　·　<a href="https://github.com/LaiLi-L/COLORS/releases/tag/v0.3.0">Release</a>
+<a href="README.md">English</a>　·　<a href="https://laili-l.github.io/COLORS/">官网</a>　·　<a href="docs/matched.md">配对实验</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#套件与分区">套件</a>　·　<a href="docs/dataset.md">示教</a>　·　<a href="docs/evaluation.md">评测</a>　·　<a href="docs/README.md">文档</a>　·　<a href="https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html">Studio Beta</a>　·　<a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0">下载 1.0</a>
 </p>
+
+<!-- matched-heading -->
+
+## Primitives-Contrasts <img align="middle" src="docs/demos/colors_matched-tag.svg" width="132" height="30" alt="2.6 moderate"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_matched-axes.svg" width="306" height="48" alt="Color 1.0, Shape 4.5, Space 1.0, Op. 2.4, Seq. 1.0, Count 1.0"></a><br clear="right">
+
+**同图换词，原句换位**　`colors_matched`　·　1,440 个已见组合回合　·　1,440 个留出组合回合
+
+两台相机记录同一个初态。把指令里的红色改为蓝色，机器人会改抓哪个方块？保持指令不变再轮换物体的位置，还能选对吗？
+
+[![红色方块与蓝色方块的配对示教](docs/demos/colors_matched.jpg)](docs/demos/colors_matched.mp4)
+
+[▶ 播放双视角对照](docs/demos/colors_matched.mp4)　·　[数据读取](docs/matched.md)　·　[协议](protocols/matched-1.0.md)　·　[配对评测](docs/paired-evaluation.md)
+
+<!-- /matched-heading -->
 
 <!-- cubes-heading -->
 
-## Cubes-Colors <img src="docs/easy.svg" width="76" height="18" alt="1.2 easy"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/cube-axes.svg" width="306" height="48" alt="Color 1.6, Shape 1.0, Space 1.0, Op. 1.0, Seq. 1.0, Count 1.0"></a><br clear="right">
+## Cubes-Colors <img align="middle" src="docs/easy.svg" width="98" height="30" alt="1.2 easy"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/cube-axes.svg" width="306" height="48" alt="Color 1.6, Shape 1.0, Space 1.0, Op. 1.0, Seq. 1.0, Count 1.0"></a><br clear="right">
 
 <!-- /cubes-heading -->
 
@@ -27,7 +41,7 @@
 
 <!-- suite-cards -->
 
-## Primitives-Color&Shape <img src="docs/demos/colors_pairs-tag.svg" width="102" height="18" alt="2.4 moderate"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_pairs-axes.svg" width="306" height="48" alt="Color 1.0, Shape 4.1, Space 1.0, Op. 2.4, Seq. 1.0, Count 1.0"></a><br clear="right">
+## Primitives-Color&Shape <img align="middle" src="docs/demos/colors_pairs-tag.svg" width="132" height="30" alt="2.4 moderate"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_pairs-axes.svg" width="306" height="48" alt="Color 1.0, Shape 4.1, Space 1.0, Op. 2.4, Seq. 1.0, Count 1.0"></a><br clear="right">
 
 **颜色与形状**　`colors_pairs`　·　60 个测试回合
 
@@ -37,7 +51,7 @@
 
 [▶ 播放示教](docs/demos/colors_pairs.mp4)　·　[六轴评分](protocols/generator-0.3.md#套件级评分)
 
-## Primitives-Color&Shape&Space <img src="docs/demos/colors_core-tag.svg" width="102" height="18" alt="2.8 moderate"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_core-axes.svg" width="306" height="48" alt="Color 3.6, Shape 4.2, Space 1.0, Op. 2.4, Seq. 1.0, Count 1.0"></a><br clear="right">
+## Primitives-Color&Shape&Space <img align="middle" src="docs/demos/colors_core-tag.svg" width="132" height="30" alt="2.8 moderate"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_core-axes.svg" width="306" height="48" alt="Color 3.6, Shape 4.2, Space 1.0, Op. 2.4, Seq. 1.0, Count 1.0"></a><br clear="right">
 
 **颜色、形状与方位**　`colors_core`　·　540 个测试回合
 
@@ -47,7 +61,7 @@
 
 [▶ 播放示教](docs/demos/colors_core.mp4)　·　[六轴评分](protocols/generator-0.3.md#套件级评分)
 
-## Primitives-Order <img src="docs/demos/colors_order_language-tag.svg" width="102" height="18" alt="3.2 hard"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_order_language-axes.svg" width="306" height="48" alt="Color 2.0, Shape 1.0, Space 1.0, Op. 3.0, Seq. 5.0, Count 4.0"></a><br clear="right">
+## Primitives-Order <img align="middle" src="docs/demos/colors_order_language-tag.svg" width="98" height="30" alt="3.2 hard"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_order_language-axes.svg" width="306" height="48" alt="Color 2.0, Shape 1.0, Space 1.0, Op. 3.0, Seq. 5.0, Count 4.0"></a><br clear="right">
 
 **动作顺序**　`colors_order_language`　·　36 个测试回合
 
@@ -57,7 +71,7 @@
 
 [▶ 播放示教](docs/demos/colors_order_language.mp4)　·　[六轴评分](protocols/generator-0.3.md#套件级评分)
 
-## Primitives-Length <img src="docs/demos/colors_length-tag.svg" width="102" height="18" alt="3.0 hard"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_length-axes.svg" width="306" height="48" alt="Color 2.0, Shape 1.0, Space 1.0, Op. 3.0, Seq. 4.5, Count 3.5"></a><br clear="right">
+## Primitives-Length <img align="middle" src="docs/demos/colors_length-tag.svg" width="98" height="30" alt="3.0 hard"> <a href="protocols/generator-0.3.md#套件级评分"><img align="right" src="docs/demos/colors_length-axes.svg" width="306" height="48" alt="Color 2.0, Shape 1.0, Space 1.0, Op. 3.0, Seq. 4.5, Count 3.5"></a><br clear="right">
 
 **序列长度**　`colors_length`　·　48 个测试回合
 
@@ -71,18 +85,27 @@
 
 ## 快速开始
 
-**离线体验**　下载并解压[源码包](https://github.com/LaiLi-L/COLORS/releases/download/v0.3.0/COLORS-Source-v0.3.0.zip)，打开 [项目首页](docs/index.html) 对照同一场景下的三次抓取，或查看交换颜色后的抓取轨迹。也可以单独下载 [Studio](https://github.com/LaiLi-L/COLORS/releases/download/v0.3.0/COLORS-Studio-0.3.0.html)，浏览任务、编辑 1 到 5 个方块并导出配置。
+[**下载入门包**](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip)，解压后直接用浏览器打开 Studio Beta。包内另有四份可导入的任务集、一条完整训练示教和对应的 Python 读取脚本。
 
-**浏览题库**　Cubes-Colors 的套件 ID 为 `CUBES-COLORS`。在项目根目录运行以下命令。
+**查看实录**　[实录库](https://laili-l.github.io/COLORS/recordings.html)收录 188 条双机位示教。可同步查看桌面与腕部画面、逐步检查 20 Hz 控制轨迹，或下载一条带 Python 读取脚本的 [HDF5 完整示例](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-sample.zip)。
+
+**Studio Beta**　打开[网页版](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html)或[下载离线版](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Studio-1.0.0.html)。在「任务库」选择套件，点「编辑副本」即可移动物体、调整颜色和形状、修改动作。配对系列可在「对照」中选中 A 或 B 再编辑。导出 JSON 后可在本机运行整套任务。
+
+**复现实物场景**　在 [Studio 网页版](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html)点「下载道具」，可以按当前场景、我的任务集或整套套件备料。[Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [尺寸与摆放](docs/studio.md#实物道具)
+
+**批量出题**　从新会话进入「任务库 → Cubes-Colors → 编辑全部 20 题」，点击「任务清单 → 全选 → 所有目标 × 四种动作 → 应用」，再选「导出整套」。生成的 240 题共用 20 个初态，每个初态对应 3 个目标、4 种动作。注册任务的编号保持不变。[任务集使用说明](docs/studio.md#中文说明)
+
+**浏览题库**　Cubes-Colors 的套件 ID 为 `CUBES-COLORS`。建议使用新的 Python 3.11 环境。[安装指南](docs/getting-started.md) · [源码包](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Source-1.0.0.zip)
 
 ```sh
-python -m pip install .
-colors-bench list
+python -m pip install "https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/colors_bench-1.0.0-py3-none-any.whl"
+colors-bench list --series all
+colors-bench compare --axis color
 colors-bench check-catalog
 colors-bench task --suite CUBES-COLORS --task-id 0 --variant green --out green.json
 ```
 
-将 `green.json` 导入 Studio，或用 `colors.load_task("green.json")` 取得同一条指令。题号从 0 开始，在各自分区内编号。查看全部命令用 `colors-bench --help-all`。运行 `python -m examples.quickstart` 可列出五套基准的评测回合数。
+将 `green.json` 导入 Studio，或用 `colors.load_task("green.json")` 取得同一条指令。题号从 0 开始，在各自分区内编号。查看全部命令用 `colors-bench --help-all`。运行 `python -m examples.quickstart` 可列出六套基准的评测回合数。
 
 ```python
 import colors
@@ -107,13 +130,14 @@ colors-bench studio --open
 
 | 套件与 ID | 检验内容 | 训练任务 | 示教 | 验证 | 主测 |
 | --- | --- | ---: | ---: | ---: | --- |
+| Primitives-Contrasts<br>`colors_matched` | 同一初态下改变颜色、形状、目的地，或固定指令换位 | 120 | 6,000 | 120 | 已见 1,440，留出 1,440 |
 | Cubes-Colors<br>`CUBES-COLORS` | 六色选三，同图换色词，抓起并保持 | 20 | 1,000 | — | 20 × 3 条指令 |
 | Primitives-Color&Shape<br>`colors_pairs` | 留出颜色与形状配对，训练目标与干扰物均按配对划分 | 180 | 180 | 60 | 分布内 60，留出 60 |
 | Primitives-Color&Shape&Space<br>`colors_core` | 颜色、形状与空间关系形成新三元组，控制明暗干扰 | 180 | 180 | 60 | 分布内 540，留出 540 |
 | Primitives-Order<br>`colors_order_language` | 目标终态相同，四步操作的先后顺序不同 | 12 | 120 | 12 | 已见 36，留出 36 |
 | Primitives-Length<br>`colors_length` | 一至两步训练，三至四步外推 | 16 | 160 | 16 | 短序列 16，长序列 48 |
 
-训练与验证按任务条目计数，主测按执行回合计数。Cubes-Colors 的训练与测试共用 [20 个三色组合](docs/tasks.md)，每组色序固定，初始坐标在两个水平方向各随机扰动 ±10 mm。其余四套的留出规则见[套件设计](docs/benchmark-roadmap.md)。
+训练与验证按任务条目计数，主测按执行回合计数。Cubes-Colors 的训练与测试共用 [20 个三色组合](docs/tasks.md)，每组色序固定，初始坐标在两个水平方向各随机扰动 ±10 mm。其余套件的留出规则见[套件设计](docs/benchmark-roadmap.md)。
 
 **配对对照**　Cubes-Colors 固定指令与坐标，互换目标和干扰块的颜色，共 20 对，用来区分按颜色和按位置抓取。Primitives-Order 保持操作顺序，改变指令中提到物体的先后，共 72 对。
 
@@ -121,10 +145,14 @@ colors-bench studio --open
 
 ## 按需读取示教
 
-五套共 1,640 条脚本专家示教，按 20 Hz 同步记录桌面和腕部画面。安装 `data` 依赖，按训练任务编号即可下载对应的 HDF5 分片，无需登录。也可在 [Release](https://github.com/LaiLi-L/COLORS/releases/tag/v0.3.0) 手动取文件，再用 `--source` 指定本地目录。
+**配对系列**　从 [v1.0.0](https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0) 按题下载。120 条指令各有 50 条示教，均保存 20 Hz 控制和状态、1 Hz 双相机实帧和终帧。每条指令的第 0 条示教还自带 20 Hz 全帧。其他示教支持按原始状态重渲染。[读取与导出](docs/matched.md) · [同初态训练](docs/sampling.md)
+
+**经典系列**　五套共 1,640 条脚本专家示教，按 20 Hz 同步记录桌面和腕部画面。安装 `data` 依赖，按训练任务编号即可下载对应的 HDF5 分片，无需登录。也可在 [Release](https://github.com/LaiLi-L/COLORS/releases/tag/v0.3.0) 手动取文件，再用 `--source` 指定本地目录。
 
 ```sh
-python -m pip install ".[data]"
+python -m pip install "colors-bench[data] @ https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/colors_bench-1.0.0-py3-none-any.whl"
+colors-bench fetch --suite colors_matched --task-id 0
+colors-bench demos --suite colors_matched --task-id 0 --verify
 colors-bench fetch --suite CUBES-COLORS --task-id 0 --dry-run
 colors-bench fetch --suite CUBES-COLORS --task-id 0
 colors-bench demos --suite CUBES-COLORS --task-id 0 --verify

@@ -58,7 +58,8 @@ def heading(name):
     profile = suite_profile(name)
     levels = profile["axes"]
     label = profile["label"]
-    width = 76 if label == "easy" else 102
+    # The short badge spans two 46 px axis tiles and their 6 px gutter.
+    width = 132 if label == "moderate" else 98
     tag = f"{profile['value']} {label}"
     color = {
         "easy": "#167345",
@@ -67,9 +68,9 @@ def heading(name):
         "extra": PALETTE[4],
     }[label]
     tag_file, axes_file = graphics(name)
-    badge = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="18" viewBox="0 0 {width} 18" role="img" aria-label="{tag}">
-  <rect width="{width}" height="18" rx="5" fill="{color}"/>
-  <text x="{width // 2}" y="13" fill="#fff" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="600" font-size="13">{tag}</text>
+    badge = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="30" viewBox="0 0 {width} 30" role="img" aria-label="{tag}">
+  <rect width="{width}" height="30" rx="5" fill="{color}"/>
+  <text x="{width // 2}" y="20" fill="#fff" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="600" font-size="16">{tag}</text>
 </svg>
 '''
     svg = [
@@ -85,7 +86,7 @@ def heading(name):
     title = describe(name).title
     # Place the float after the name so narrow readers wrap the graphic as one unit.
     markdown = (
-        f'## {title} <img src="docs/{tag_file}" width="{width}" height="18" alt="{tag}"> '
+        f'## {title} <img align="middle" src="docs/{tag_file}" width="{width}" height="30" alt="{tag}"> '
         f'<a href="protocols/generator-0.3.md#套件级评分"><img align="right" '
         f'src="docs/{axes_file}" width="306" height="48" alt="{alt}"></a><br clear="right">'
     )

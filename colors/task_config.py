@@ -10,6 +10,10 @@ from .cubes import CubeTask, SUITE as CUBES
 from .protocol import require
 
 VERSION = "colors-task-1"
+SET_VERSION = "colors-task-set-1"
+MAX_TASKS = 256
+MAX_TASK_BYTES = 4096
+MAX_SET_BYTES = 1024 * 1024
 CATALOG_KEYS = {"version", "kind", "suite", "split", "task_id", "variant", "episode_id"}
 DEMO_KEYS = {"version", "kind", "suite", "task_id", "demo_id", "episode_id"}
 CUBE_KEYS = {
@@ -51,7 +55,10 @@ def variants(name, split, t):
 
 
 def _custom(config):
-    require(set(config) == CUBE_KEYS, "Unexpected fields in a custom cube scene")
+    require(
+        set(config) in (CUBE_KEYS, CUBE_KEYS | {"operation"}),
+        "Unexpected fields in a custom cube scene",
+    )
     colors = config["colors"]
     positions = config["positions_mm"]
     sizes = config["sizes_mm"]
@@ -59,6 +66,7 @@ def _custom(config):
     seed = config["seed"]
     require(
         isinstance(colors, list)
+        and 1 <= len(colors) <= 5
         and all(isinstance(c, str) for c in colors)
         and isinstance(config["target"], str),
         "Supply named colours",
@@ -91,6 +99,7 @@ def _custom(config):
         sizes=tuple(s / 1000 for s in sizes),
         jitter=jitter / 1000,
         group="diagnostic",
+        operation=config.get("operation", "hold"),
     )
 
 
@@ -98,6 +107,46 @@ def _unique(pairs):
     result = dict(pairs)
     require(len(result) == len(pairs), "Duplicate keys in task configuration")
     return result
+
+
+def _read_json(path, limit, message):
+    with Path(path).open("rb") as stream:
+        raw = stream.read(limit + 1)
+    require(len(raw) <= limit, message)
+    try:
+        return json.loads(raw.decode("utf8"), object_pairs_hook=_unique), len(raw)
+    except RecursionError as exc:
+        raise ValueError("Task configuration is nested too deeply") from exc
+
+
+def load_task_set(config):
+    """Resolve 1–256 inline Studio references in order, preserving repeats.
+
+    Only the outer argument may be a file path. An entry uses the single-task
+    schema and cannot load another file or include a nested collection.
+    """
+    if isinstance(config, (Path, str)):
+        config, _ = _read_json(config, MAX_SET_BYTES, "Task set exceeds 1 MiB")
+    require(
+        isinstance(config, dict)
+        and set(config) == {"version", "kind", "tasks"}
+        and config["version"] == SET_VERSION
+        and config["kind"] == "task_set",
+        "Invalid task set",
+    )
+    entries = config["tasks"]
+    require(
+        isinstance(entries, list) and 1 <= len(entries) <= MAX_TASKS,
+        f"Supply 1 to {MAX_TASKS} tasks",
+    )
+    tasks = []
+    for i, entry in enumerate(entries):
+        try:
+            require(isinstance(entry, dict), "Expected an inline task object")
+            tasks.append(load_task(entry))
+        except ValueError as exc:
+            raise ValueError(f"tasks[{i}]: {exc}") from exc
+    return tuple(tasks)
 
 
 def task_reference(name, task_id=0, *, split=None, variant=None, demo_id=None):
@@ -129,6 +178,10 @@ def task_reference(name, task_id=0, *, split=None, variant=None, demo_id=None):
         isinstance(variant, str) and variant in choices,
         f"Choose a variant from {tuple(choices)}",
     )
+    if name == "colors_matched" and split in ("id", "test"):
+        from .matched import task_reference as reference
+
+        return reference(task)
     return dict(
         base,
         kind="registered",
@@ -138,18 +191,42 @@ def task_reference(name, task_id=0, *, split=None, variant=None, demo_id=None):
     )
 
 
+def demo_task(path, task_id=None):
+    """Resolve a Studio file for the CLI, keeping the per-file limits intact."""
+    data, size = _read_json(path, MAX_SET_BYTES, "Task set exceeds 1 MiB")
+    if isinstance(data, dict) and data.get("kind") == "task_set":
+        tasks = load_task_set(data)
+        index = 0 if task_id is None else task_id
+        require(
+            type(index) is int and 0 <= index < len(tasks),
+            f"Choose a task ID from 0 to {len(tasks) - 1}",
+        )
+        return tasks[index]
+    require(task_id is None, "A single Studio task already specifies its layout")
+    require(size <= MAX_TASK_BYTES, "Task configuration exceeds 4 KiB")
+    return load_task(data)
+
+
 def load_task(config):
     """Load an exported JSON file or object. The input never specifies a file to execute."""
     if isinstance(config, (Path, str)):
-        path = Path(config)
-        require(path.stat().st_size <= 4096, "Task configuration exceeds 4 KiB")
-        config = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=_unique)
+        config, _ = _read_json(
+            config, MAX_TASK_BYTES, "Task configuration exceeds 4 KiB"
+        )
     require(
         isinstance(config, dict) and config.get("version") == VERSION,
         "Unknown task configuration",
     )
     if config.get("kind") == "cubes":
         return _custom(config)
+    if config.get("kind") == "scene":
+        from .scene_editor import compile_scene
+
+        return compile_scene(config)
+    if config.get("kind") == "matched":
+        from .matched import resolve
+
+        return resolve(config)
     if config.get("kind") == "demonstration":
         require(
             set(config) == DEMO_KEYS

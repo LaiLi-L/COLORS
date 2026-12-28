@@ -136,8 +136,13 @@ class Suite:
         return Environment(self.get_task(task_id))
 
     def get_task_init_states(self, task_id):
-        """This release indexes individual initial states, one per task_id."""
-        return (self.get_task(task_id).objects,)
+        """Matched training tasks expose all recorded starting layouts."""
+        task = self.get_task(task_id)
+        if self.name == "colors_matched" and self.split == "train":
+            from .matched import train_groups
+
+            return tuple(d.objects for d in train_groups()[index(task_id)])
+        return (task.objects,)
 
     def get_task_demonstration(self, task_id, *, root=None):
         """Return the HDF5 containing this task. See demo_groups for group paths."""
@@ -189,6 +194,7 @@ class Suite:
 
 SUITES = (
     CUBES,
+    "colors_matched",
     "colors_tiny",
     "colors_towers",
     "colors_station",
@@ -221,6 +227,13 @@ def load(
     name = suite_name(name)
     if name not in SUITES:
         raise ValueError(f"Unknown suite {name!r}, choose from {SUITES}")
+    if name == "colors_matched":
+        from .matched import partition
+
+        if any(x is not None for x in (manifest, fold, template, seed)):
+            raise ValueError("Matched layouts and wording are fixed by the protocol")
+        split = "test" if split is None else split
+        return Suite(partition(split), name=name, split=split)
     if name == CUBES:
         from .cubes import tasks, DEFAULT_SEED
 

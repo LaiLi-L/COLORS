@@ -7,6 +7,7 @@ import json
 import pytest
 from colors.studio import StudioServer, byte_range, document, parse
 from colors.generator import freeze, Request, check, sample
+from colors.workbench import MissingRecording
 
 
 def test_portable_markup_and_escaping():
@@ -95,6 +96,13 @@ def test_loopback_origin_and_catalog(tmp_path):
             status, message = http("/jobs/" + "a" * 24, **headers)
             assert status == 500 and b"private-directory-example" not in message
             assert b"local terminal" in message
+            missing = Future()
+            missing.set_exception(MissingRecording("private-directory-example"))
+            with app.lock:
+                app.pending["b" * 24] = missing
+            status, message = http("/jobs/" + "b" * 24, **headers)
+            assert status == 404 and b"private-directory-example" not in message
+            assert b"COLORS_DATA" in message and b"HDF5" in message
             assert http("/api/play", opts, **headers)[0] == 400
             assert (
                 http("/api/play", dict(opts, episode_id=info["query"]), **headers)[0]

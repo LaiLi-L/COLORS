@@ -11,14 +11,24 @@ from .registry_checks import verify_catalog
 from .mixture import check_mixture
 from .assessment import evaluation_plan
 from .runner import audit_evaluation, evaluate_suite
-from .task_config import load_task, task_reference
-from .fetch import TAG, fetch_demos
+from .task_config import load_task, load_task_set, task_reference
+from .fetch import fetch_demos
 
-__version__ = TAG.removeprefix("v")
+__version__ = "1.0.0"
+
+
+def compare(task, axis):
+    """Switch one matched cue or change the scene layout at constant wording."""
+    from .matched import compare as counterpart
+
+    return counterpart(task, axis)
+
 
 __all__ = [
     "load",
+    "compare",
     "load_task",
+    "load_task_set",
     "task_reference",
     "make",
     "evaluate",

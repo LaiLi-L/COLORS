@@ -18,4 +18,5 @@ uv.lock text eol=lf
 *.png binary
 *.jpg binary
 *.mp4 binary
+*.woff2 binary
 *.zip binary

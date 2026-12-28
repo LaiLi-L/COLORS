@@ -1,0 +1,24 @@
+/* Keep the recording source rate distinct from playback and control rates. */
+#recordingClock { display: none; font-size: 12px; color: var(--muted); }
+.training .canvas:has(#photo.hasRecording:not([hidden])) #legend { display: none; }
+.training .canvas:has(#photo.hasRecording:not([hidden])) #recordingClock { display: inline; }
+.training #trainDemo { width: 104px; }
+@media (min-width: 1024px) and (max-height: 900px) {
+  #comparisons .sectionTitle.second { margin-top: 14px; }
+  .training .inspector .second { margin-top: 12px; padding-top: 11px; }
+  .training .inspector > section, .training .runBox { padding-block: 13px; }
+  .training #question { margin-bottom: 12px; }
+}
+@media (min-width: 1024px) and (max-height: 785px) {
+  #comparisons .sectionTitle.second { margin-top: 10px; }
+  .training .inspector > section, .training .runBox { padding-block: 9px; }
+  .training .inspector .second { margin-top: 9px; padding-top: 8px; }
+}
+@media (min-width: 781px) and (max-width: 850px) {
+  .pair .board text.label { font-size: 22px; }
+}
+@media (max-width: 580px) {
+  #trainingTools { grid-template-columns: minmax(0,1fr) 100px; }
+  .training #trainDemo { width: 100%; }
+  #recordingClock { font-size: 11px; }
+}

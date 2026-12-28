@@ -20,11 +20,20 @@ from threading import Lock
 from .catalog import describe
 from .cube_data import read_index, release_root
 from .cubes import SUITE as CUBES
-from .demonstrations import INDEX, VERSION, shard_name, shard_metadata, shard_tasks
+from .demonstrations import (
+    INDEX,
+    VERSION,
+    MATCHED_INDEX,
+    MATCHED_VERSION,
+    shard_name,
+    shard_metadata,
+    shard_tasks,
+)
 from .protocol import require
 
 REPO = "github.com/LaiLi-L/COLORS"
 TAG = "v0.3.0"
+MATCHED_TAG = "v1.0.0"
 BLOCK_BYTES = 8 << 20
 API = f"/repos/{REPO.removeprefix('github.com/')}/releases/assets/"
 RESOURCES = Path(__file__).parent / "resources"
@@ -51,16 +60,20 @@ def _selection(spec, task_id):
 
 def _plan(spec, selected):
     cubes = spec.name == CUBES
-    index = RESOURCES / ("index.json" if cubes else INDEX)
+    matched = spec.name == "colors_matched"
+    index = RESOURCES / ("index.json" if cubes else MATCHED_INDEX if matched else INDEX)
     if not index.is_file():
         raise FileNotFoundError(
-            f"Missing packaged {index.name}. Install the {TAG} release wheel."
+            f"Missing packaged {index.name}. Reinstall the COLORS wheel."
         )
     manifest = (
         read_index(RESOURCES) if cubes else json.loads(index.read_text(encoding="utf8"))
     )
     if not cubes:
-        require(manifest["dataset"] == VERSION, "Wrong training data version")
+        require(
+            manifest["dataset"] == (MATCHED_VERSION if matched else VERSION),
+            "Wrong training data version",
+        )
     result = []
     for first in selected:
         if cubes:
@@ -93,11 +106,12 @@ def _check(path, row):
     )
 
 
-def _release():
+def _release(tag=TAG):
     """Use the public HTTPS endpoint by default. GitHub CLI is an opt-in transport."""
+    require(tag in (TAG, MATCHED_TAG), "Unknown data release")
     mode = os.getenv("COLORS_DOWNLOAD", "https")
     if mode == "https":
-        return mode
+        return tag
     require(mode == "gh", "Set COLORS_DOWNLOAD to https or gh.")
     gh = which("gh")
     if not gh:
@@ -106,7 +120,7 @@ def _release():
         )
     try:
         proc = subprocess.run(
-            [gh, "release", "view", TAG, "--repo", REPO, "--json", "assets"],
+            [gh, "release", "view", tag, "--repo", REPO, "--json", "assets"],
             capture_output=True,
             timeout=45,
             check=False,
@@ -117,7 +131,7 @@ def _release():
         ) from None
     require(
         proc.returncode == 0,
-        f"Cannot read {REPO} {TAG}. Check gh auth status or use --source.",
+        f"Cannot read {REPO} {tag}. Check gh auth status or use --source.",
     )
     assets = json.loads(proc.stdout)["assets"]
     result = {a["name"]: a for a in assets}
@@ -150,7 +164,7 @@ def _https_range(url, total, begin, end, out):
         headers={
             "Range": f"bytes={begin}-{end - 1}",
             "Accept-Encoding": "identity",
-            "User-Agent": f"colors-bench/{TAG}",
+            "User-Agent": "colors-bench",
         },
     )
     try:
@@ -176,7 +190,7 @@ def _https_range(url, total, begin, end, out):
         error.close()
         if error.code in (401, 403, 404):
             raise ValueError(
-                f"Cannot download the {TAG} file (HTTP {error.code}). Check the release or use --source."
+                f"Cannot download the release file (HTTP {error.code}). Check the release or use --source."
             ) from None
         return False
     except (HTTPException, URLError, ConnectionError):
@@ -195,13 +209,14 @@ def _gh_range(args, begin, end, out):
 
 
 def _transfer(target, row, release):
-    if release == "https":
+    if isinstance(release, str):
         require(
-            target.name == row["file"]
+            release in (TAG, MATCHED_TAG)
+            and target.name == row["file"]
             and re.fullmatch(r"[a-z0-9_]+[.]hdf5", target.name),
             "Invalid demonstration filename",
         )
-        url = f"https://{REPO}/releases/download/{TAG}/{target.name}"
+        url = f"https://{REPO}/releases/download/{release}/{target.name}"
         return partial(_https_range, url, row["bytes"])
 
     gh, assets = release
@@ -362,6 +377,9 @@ def fetch_demos(
     )
     spec = describe(name)
     require(spec.demonstrations > 0, "Diagnostic suites have no training data")
+    matched = spec.name == "colors_matched"
+    if matched and root is None:
+        root = os.getenv("COLORS_MATCHED_DATA")
     index, files = _plan(spec, _selection(spec, task_id))
     root = release_root(root)
     require(
@@ -390,9 +408,8 @@ def fetch_demos(
             row["status"] = "missing"
             if source is None:
                 if pins is None:
-                    pins = json.loads(
-                        (RESOURCES / "ranges.json").read_text(encoding="utf8")
-                    )
+                    filename = "matched-ranges.json" if matched else "ranges.json"
+                    pins = json.loads((RESOURCES / filename).read_text(encoding="utf8"))
                 blocks = ranges[path.name] = _blocks(root, row, pins)
                 cached = row["cached_bytes"] = sum(b.size for b in blocks if b.cached())
                 needed += row["bytes"] - cached
@@ -422,7 +439,7 @@ def fetch_demos(
             path = stage / row["file"]
             if source is None:
                 if release is None and row["cached_bytes"] < row["bytes"]:
-                    release = _release()
+                    release = _release(MATCHED_TAG) if matched else _release()
                 _download(path, row, release, progress, ranges[path.name], workers)
             else:
                 copyfile(Path(source) / path.name, path)

@@ -1,6 +1,7 @@
 """Fixed evaluation rosters and matched summaries shared by all release suites."""
 
 from collections import Counter, defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from .benchmark import load
@@ -207,6 +208,13 @@ def _core_control(items):
 def summarize(plan, rows):
     """Require one result per case. Never silently drop errors or merge probes."""
     require(plan and len(rows) == len(plan), "Incomplete evaluation")
+    require(
+        all(
+            isinstance(r, Mapping) and isinstance(r.get("episode_id"), str)
+            for r in rows
+        ),
+        "Missing episode identity",
+    )
     index = {r["episode_id"]: r for r in rows}
     require(
         len(index) == len(plan) and set(index) == {c.key for c in plan},
@@ -219,8 +227,10 @@ def summarize(plan, rows):
         r = index[case.key]
         require(
             case.suite == name
+            and "first" in r
+            and (r.get("failure") is None or isinstance(r["failure"], str))
             and all(
-                type(r[k]) is bool
+                type(r.get(k)) is bool
                 for k in ("first_correct", "process", "final", "strict", "masked")
             )
             and r["strict"] == (r["final"] and r["process"])
@@ -239,7 +249,11 @@ def summarize(plan, rows):
         missing=0,
         groups={k: _stats(v) for k, v in groups.items()},
     )
-    if name == CUBES:
+    if name == "colors_matched":
+        from .matched_scores import paired_scores
+
+        summary["paired"] = paired_scores(items)
+    elif name == CUBES:
         summary["paired"] = _cube_control(items)
     elif name == "colors_core" and set(groups) == {"id", "test"}:
         summary["contrast"] = _core_control(items)

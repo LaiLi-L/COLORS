@@ -145,14 +145,37 @@ _ENTRIES = (
 _INDEX = {entry.name: entry for entry in _ENTRIES}
 
 
-def list_suites(*, category=None):
-    """Discover release protocols. Exploratory generators remain in colors.SUITES."""
+def _matched_spec():
+    from .matched import VERSION, TITLE, NAME, CELLS, REPEATS
+
+    return SuiteSpec(
+        NAME,
+        TITLE,
+        VERSION,
+        "Which single change breaks a policy on an otherwise identical scene?",
+        ("color", "shape", "space"),
+        (("train", len(CELLS)), ("val", 120), ("id", 1440), ("test", 1440)),
+        ("id", "test"),
+        len(CELLS) * REPEATS,
+        1,
+    )
+
+
+def list_suites(*, category=None, series="classic"):
+    """Discover the classic release, the matched series or both."""
+    require(series in ("classic", "matched", "all"), "Unknown series")
     require(category in (None, "benchmark", "diagnostic"), "Unknown suite category")
-    return tuple(spec.name for spec in _ENTRIES if category in (None, spec.category))
+    entries = () if series == "matched" else _ENTRIES
+    if series != "classic":
+        entries += (_matched_spec(),)
+    return tuple(spec.name for spec in entries if category in (None, spec.category))
 
 
 def describe(name):
     from .benchmark import suite_name
+
+    if name == "colors_matched":
+        return _matched_spec()
 
     try:
         return _INDEX[suite_name(name)]

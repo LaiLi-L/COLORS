@@ -1,6 +1,8 @@
 """Studio shares registered tasks with Python and never trusts an imported goal."""
 
 import json
+import base64
+from contextlib import contextmanager
 from pathlib import Path
 import pytest
 
@@ -10,6 +12,240 @@ from colors.difficulty import suite_profile
 from colors.task_config import VERSION
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
+
+
+def test_classic_web_embeds_only_the_available_catalog(monkeypatch, tmp_path):
+    def unexpected():
+        raise AssertionError(
+            "An offline classic export should not load the training roster"
+        )
+
+    monkeypatch.setattr(workbench, "training_json", unexpected)
+    html = workbench.document(classic_only=True)
+    assert "<title>COLORS Studio Web</title>" in html
+    assert workbench.library_json() in html
+    assert json.loads(workbench.comparisons_json(classic_only=True))["scenes"] == []
+    assert '<script id="trainingData" type="application/json">null</script>' in html
+    for token in (
+        "Primitives-Contrasts",
+        "colors_matched",
+        "matched-1.0",
+        "grid-train-",
+        "grid-eval-",
+        "matchedStudies",
+        "openTraining",
+        "__SERIES__",
+        "__TITLE__",
+    ):
+        assert token not in html
+    result = workbench.export(tmp_path / "classic.html", classic_only=True)
+    assert result.read_text(encoding="utf8") == html
+
+
+def test_compare_includes_both_rotations_and_exact_evaluation_references():
+    from colors.matched import blocks, scenes, BITS
+
+    library = json.loads(workbench.comparisons_json())
+    assert library["bits"] == BITS
+    assert library["difficulty"] == suite_profile("colors_matched")
+    expected = {
+        t.episode_id
+        for block in blocks("eval")
+        for group in scenes(block)
+        for t in group
+    }
+    received = set()
+    for scene in library["scenes"]:
+        assert scene["regime"] in ("crossed", "control")
+        a, b = scene["layouts"]
+        assert a["objects"] != b["objects"]
+        for layout in (a, b):
+            prompts = layout["prompts"]
+            assert len(prompts) == 8
+            for i, prompt in enumerate(prompts):
+                task = colors.load_task(prompt["ref"])
+                assert task.episode_id not in received
+                received.add(task.episode_id)
+                assert task.group == prompt["split"]
+                assert task.language == prompt["language"]
+                assert list(task.cell) == prompt["cell"]
+                assert [list(step) for step in task.steps] == prompt["plan"]
+                assert workbench._objects(task) == layout["objects"]
+                for j, key in enumerate(["color", "shape", "space"]):
+                    target = prompts[i ^ BITS[key]]
+                    assert [
+                        k for k in range(3) if target["cell"][k] != prompt["cell"][k]
+                    ] == [j]
+                    assert (target["split"] == prompt["split"]) == (
+                        scene["regime"] == "control"
+                    )
+        for reference, swap in zip(a["prompts"], b["prompts"], strict=True):
+            assert reference["language"] == swap["language"]
+            assert reference["split"] == swap["split"]
+    assert received == expected
+
+
+def test_workbench_embeds_the_homepage_font_with_its_license():
+    html = workbench.document()
+    directory = DOCS / "fonts"
+    assert (
+        base64.b64encode((directory / "geist-latin.woff2").read_bytes()).decode("ascii")
+        in html
+    )
+    assert (directory / "OFL.txt").read_text(encoding="utf8").strip() in html
+    for token in (
+        "__FONT__",
+        "__PAIRS__",
+        "__SCENE__",
+        "__COMPARISONS__",
+        "__TRAINING__",
+        "__OFL__",
+    ):
+        assert token not in html
+
+
+def test_training_scene_index_resolves_every_demo_and_shares_its_start():
+    catalog = json.loads(workbench.training_json())
+    suite = colors.load(catalog["name"], split="train")
+    prompts = catalog["prompts"]
+    spec = colors.describe(suite.name)
+    assert len(prompts) == spec.splits["train"]
+    assert catalog["repeats"] == spec.demos_per_task
+    received = set()
+    starts = set()
+    counts = set()
+    for scene in catalog["scenes"]:
+        assert scene["family"] not in starts
+        starts.add(scene["family"])
+        objects = [
+            dict(catalog["styles"][style], xy=[x, y]) for style, x, y in scene["slots"]
+        ]
+        tasks = set()
+        for tid, did, suffix in scene["demos"]:
+            task = suite.get_demo_task(tid, did)
+            assert (tid, did) not in received and tid not in tasks
+            received.add((tid, did))
+            tasks.add(tid)
+            assert task.family == scene["family"]
+            assert task.episode_id == scene["family"] + suffix
+            assert list(task.cell) == prompts[tid]["cell"]
+            assert task.language == prompts[tid]["language"]
+            assert workbench._objects(task) == objects
+        counts.add(len(tasks))
+    assert counts == {4, 8}
+    assert len(received) == spec.demonstrations
+
+
+def test_unavailable_training_file_explains_how_to_configure_the_local_reader(
+    tmp_path, monkeypatch
+):
+    pytest.importorskip("h5py")
+    monkeypatch.setenv("COLORS_DATA", str(tmp_path))
+    monkeypatch.delenv("COLORS_MATCHED_DATA", raising=False)
+    config = colors.task_reference("colors_matched", 0, demo_id=0)
+    with pytest.raises(workbench.MissingRecording, match="COLORS_DATA") as error:
+        workbench.recorded(config)
+    assert str(tmp_path) not in str(error.value)
+
+
+@pytest.mark.parametrize("dense", [False, True])
+def test_training_viewer_reads_only_stored_camera_ticks(monkeypatch, dense):
+    np = pytest.importorskip("numpy")
+    ref = colors.task_reference("colors_matched", 0, demo_id=0)
+    task = colors.load_task(ref)
+
+    class Reader:
+        language = task.language
+
+        def __len__(self):
+            return 200
+
+        def trajectory(self):
+            assert not self.dense
+            controls = np.zeros((200, 7))
+            controls[::20, 6] = np.arange(10) / 10
+            controls[55:60, 6] = -1
+            proprio = np.zeros((201, 18))
+            proprio[:, 7] = np.arange(201) / 10000
+            proprio[:, 8] = -proprio[:, 7]
+            return dict(
+                actions=controls,
+                obs=dict(proprio=proprio[:-1]),
+                terminal=dict(proprio=proprio[-1]),
+            )
+
+        def decisions(self, *, wrist):
+            assert wrist and not self.dense
+            controls = self.trajectory()["actions"].reshape(10, 20, 7)
+            return dict(
+                time=np.arange(10),
+                actions=controls,
+                obs=dict(rgb=np.arange(10), wrist_rgb=np.arange(11, 21)),
+                terminal=dict(rgb=10, wrist_rgb=21),
+            )
+
+        def windows(self, n, *, wrist):
+            assert wrist and self.dense and n == 50
+            for start in range(0, 200, n):
+                t = np.arange(start, start + n)
+                actions = np.zeros((n, 7))
+                actions[:, 6] = t / 200
+                proprio = np.zeros((n + 1, 18))
+                proprio[:, 7] = np.arange(start, start + n + 1) / 10000
+                proprio[:, 8] = -proprio[:, 7]
+                sample = dict(
+                    actions=actions,
+                    obs=dict(rgb=t, wrist_rgb=t + 201, proprio=proprio[:-1]),
+                )
+                if start + n == 200:
+                    sample["terminal"] = dict(
+                        rgb=200, wrist_rgb=401, proprio=proprio[-1]
+                    )
+                yield sample
+
+    @contextmanager
+    def recorded_start(suite, task_id, demo_id):
+        assert suite.name == "colors_matched" and suite.split == "train"
+        assert (task_id, demo_id) == (0, 0)
+        reader = Reader()
+        reader.dense = dense
+        yield reader
+
+    monkeypatch.setattr(
+        type(colors.load("colors_matched", split="train")), "open_demo", recorded_start
+    )
+    monkeypatch.setattr(workbench, "_encode", int)
+    preview = workbench.recorded(ref)
+    assert preview["episode_id"] == task.episode_id
+    assert (
+        preview["fps"] == (4 if dense else 1)
+        and preview["camera_hz"] == (20 if dense else 1)
+        and preview["control_hz"] == 20
+        and preview["actions"] == 200
+    )
+    first = list(range(0, 201, 5)) if dense else list(range(11))
+    offset = 201 if dense else 11
+    assert preview["frames"] == first
+    assert preview["wrist"] == [t + offset for t in first]
+    assert preview["gripper"] == [t / first[-1] for t in first[:-1]]
+    assert preview["frame_steps"] == list(range(0, 201, 5 if dense else 20))
+    assert preview["source"] == "recording"
+    assert len(preview["gripper_commands"]) == 200
+    assert preview["opening_mm"] == pytest.approx(np.arange(201) / 5)
+    assert preview["command_steps"] == ([] if dense else [55, 60])
+    assert preview["verdict"] is None
+
+
+def test_command_edges_retain_exact_time_between_images():
+    values = [-1] * 53 + [1] * 24 + [0] + [1] * 80 + [-1] * 42
+    trace = workbench._transport(values, [80.0] * 201, 20)
+    assert trace["command_steps"] == [53, 158]
+    assert trace["frame_steps"] == list(range(0, 201, 20))
+    assert trace["opening_mm"][53] == 80 and trace["gripper_commands"][53] == 1
+    assert trace["frame_steps"][-1] == len(trace["gripper_commands"])
+    for openings in ([80.0] * 200, [80.0] * 200 + [float("nan")]):
+        with pytest.raises(ValueError, match="clock"):
+            workbench._transport(values, openings, 20)
 
 
 def test_all_offline_references_resolve_to_python_tasks():
@@ -168,7 +404,8 @@ def test_portable_release_stays_identical_to_runtime(tmp_path):
     p = tmp_path / "standalone.html"
     workbench.export(p)
     html = p.read_bytes()
-    assert html == (DOCS / "downloads/COLORS-Studio-0.3.0.html").read_bytes()
+    release = DOCS / f"downloads/COLORS-Studio-{colors.__version__}.html"
+    assert html == release.read_bytes()
     assert b"__MARK__" not in html and workbench.mark_uri().encode() in html
     assert (DOCS / "mark.svg").read_bytes() == Path(workbench.__file__).with_name(
         "mark.svg"

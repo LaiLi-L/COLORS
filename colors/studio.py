@@ -192,7 +192,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options", "DENY")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'",
+            "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'",
         )
         super().end_headers()
 
@@ -264,6 +264,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, self.server.generator)
         token = JOB.fullmatch(path)
         if token:
+            from .workbench import MissingRecording
+
             if not self.trusted(True):
                 return self.reply(403, {"error": "Open Studio again"})
             with self.server.lock:
@@ -274,6 +276,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(202, {"pending": True})
             try:
                 item = future.result()
+            except MissingRecording:
+                # FileNotFoundError can contain an absolute local path. Give
+                # the browser a fixed remedy, never the worker's exception.
+                return self.reply(
+                    404,
+                    {
+                        "error": " Set COLORS_DATA to the folder containing the HDF5 file and its verification index, then restart Studio."
+                    },
+                )
             except Exception:
                 traceback.print_exc()
                 return self.reply(

@@ -152,6 +152,25 @@ class StationArena(Arena):
         add_objects(root, self.model.asset, self.task_spec.objects)
 
 
+def _cube_orientation(task, name):
+    """Choose a vertical grasp for the wider workspace in the editor."""
+    from .cubes import BOX, CubeTask
+
+    if isinstance(task, CubeTask) and task.group == "diagnostic":
+        cube = task.item(name)
+        x, y = cube.xy
+        # Reserve 80 mm along the open Panda jaws and 25 mm across them.
+        near_lip = (
+            abs(x - BOX[0]) <= INNER[0] + WALL + 0.025
+            and y - BOX[1] < INNER[1] + WALL + 0.080
+        )
+        # Use the far face, since the open fingers must clear the whole
+        # cube while the wrist settles during the vertical approach.
+        if near_lip or y + cube.size / 2 >= 0.090:
+            return np.array([[0.0, 1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, -1.0]])
+    return None
+
+
 class StationWorld(World):
     arena_cls = StationArena
 
@@ -192,14 +211,18 @@ class StationWorld(World):
         name = name or self.task.target
         yield from self.transfer(name, destination(relation or self.task.cell[2]))
 
-    def transfer(self, name, goal):
-        shape = self.task.item(name).shape
+    def transfer(self, name, goal, *, timing=None, clearance=0.142):
+        from .cubes import Cube
+
+        item = self.task.item(name)
+        shape = item.shape
         src = self.d.body(name).xpos.copy()
         x, y, z = goal
         dz = {"sphere": -0.002, "triangular_prism": -0.003}.get(shape, 0)
         src[2] += dz
-        dst = world(x, y, z + HALF[shape][2] + 0.003 + dz)
-        high = np.array([0.0, 0.0, 0.142])
+        half_height = item.size / 2 if isinstance(item, Cube) else HALF[shape][2]
+        dst = world(x, y, z + half_height + 0.003 + dz)
+        high = np.array([0.0, 0.0, clearance])
         schedule = [
             (src + high, -1, 27),
             (src, -1, 28),
@@ -210,10 +233,15 @@ class StationWorld(World):
             (dst, -1, 14),
             (dst + high, -1, 28),
         ]
+        if timing is not None:
+            schedule = [
+                (p, g, n) for (p, g, _), n in zip(schedule, timing, strict=True)
+            ]
         if sum(n for _, _, n in schedule) != HORIZON:
             raise RuntimeError("bad expert duration")
+        orientation = _cube_orientation(self.task, name)
         for point, grip, n in schedule:
-            yield from move(self.env, point, grip, n)
+            yield from move(self.env, point, grip, n, orientation=orientation)
 
 
 class PadArena(StationArena):
@@ -302,6 +330,7 @@ class ProgramWorld(StationWorld):
 
     def hold(self, name):
         src = self.d.body(name).xpos.copy()
+        orientation = _cube_orientation(self.task, name)
         shape = self.task.item(name).shape
         src[2] += {"sphere": -0.002, "triangular_prism": -0.003}.get(shape, 0)
         high = src + np.array([0.0, 0.0, 0.142])
@@ -311,9 +340,10 @@ class ProgramWorld(StationWorld):
             (src, 1, 13),
             (high, 1, HORIZON - 68),
         ):
-            yield from move(self.env, p, g, n)
+            yield from move(self.env, p, g, n, orientation=orientation)
 
     def actions(self):
+        from .cubes import DESTINATIONS
         from .program import DROP_XY
         from .sequence import PADS
 
@@ -321,7 +351,9 @@ class ProgramWorld(StationWorld):
             if rel == "hold":
                 yield from self.hold(name)
                 continue
-            if rel == "collect":
+            if self.task.arena == "cubes":
+                dst = DESTINATIONS[rel]
+            elif rel == "collect":
                 dst = (*DROP_XY, 0.0)
             elif anchor.startswith("pad"):
                 dst = PADS[anchor[-1]]

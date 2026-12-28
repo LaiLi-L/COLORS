@@ -10,7 +10,7 @@ def main():
     for color in task.colors:
         print(task.for_color(color).language)
 
-    for name in colors.list_suites(category="benchmark"):
+    for name in colors.list_suites(category="benchmark", series="all"):
         info = colors.describe(name)
         plan = colors.evaluation_plan(name)
         print(f"{info.title} ({name})  |  {len(plan)} evaluation episodes")

@@ -1,6 +1,7 @@
 """Check documentation, playable examples and the distributed dataset index."""
 
 from html.parser import HTMLParser
+from itertools import permutations
 import json
 from pathlib import Path
 import re
@@ -69,6 +70,31 @@ def test_published_shards_match_training_plan():
         validate_receipt(receipt, i)
 
 
+def test_home_downloads_match_the_cli(tmp_path):
+    from colors.fetch import MATCHED_TAG, REPO, TAG, fetch_demos
+
+    data = (DOCS / "catalog.js").read_text(encoding="utf8").strip()
+    catalog = json.loads(data.removeprefix("const PORTAL = ").removesuffix(";"))
+    assert (catalog["release"], catalog["tag"]) == (f"https://{REPO}", MATCHED_TAG)
+    names = set()
+    for suite in catalog["suites"]:
+        files = suite["files"]
+        if not suite["demonstrations"]:
+            assert not files
+            continue
+        plan = fetch_demos(suite["id"], None, root=tmp_path, dry_run=True)
+        assert sum(f["episodes"] for f in files) == suite["demonstrations"]
+        tasks = []
+        for f, ref in zip(files, plan["files"], strict=True):
+            assert all(f[k] == ref[k] for k in ("file", "bytes", "sha256"))
+            assert f["tag"] == (MATCHED_TAG if suite["id"] == "colors_matched" else TAG)
+            assert f["file"] not in names
+            names.add(f["file"])
+            tasks.extend(range(f["first"], f["last"] + 1))
+        assert tasks == list(range(suite["splits"]["train"]))
+    assert len(names) == 186
+
+
 def test_home_uses_registered_tasks_and_the_offline_release():
     from hashlib import sha256
     from colors import describe, load, list_suites
@@ -78,11 +104,14 @@ def test_home_uses_registered_tasks_and_the_offline_release():
     catalog = json.loads(data.removeprefix("const PORTAL = ").removesuffix(";"))
     assert catalog["suites"][0]["name"] == "Cubes-Colors"
     assert catalog["suites"][0]["id"] == "CUBES-COLORS"
-    assert [row["id"] for row in catalog["suites"]] == list(list_suites())
+    assert [row["id"] for row in catalog["suites"]] == sorted(
+        list_suites(series="all"), key=lambda name: not describe(name).demonstrations
+    )
     from colors import load_task
 
     for entry in catalog["suites"]:
         spec = describe(entry["id"])
+        assert entry["question"] and entry["aim"]
         assert entry["name"] == spec.title
         assert entry["splits"] == spec.splits
         assert entry["demonstrations"] == spec.demonstrations
@@ -97,18 +126,22 @@ def test_home_uses_registered_tasks_and_the_offline_release():
             assert (DOCS / preview["tag"]).is_file()
             if spec.name != "CUBES-COLORS":
                 assert (DOCS / preview["video"]).is_file()
-            assert load_task(entry["demonstration"]) == load(
-                spec.name, split="train"
-            ).get_demo_task(0, 0)
+            demo = load(spec.name, split="train").get_demo_task(0, 0)
+            assert load_task(entry["demonstration"]) == demo
+            assert entry["demo_language"] == demo.language
+            assert (DOCS / "demos/inputs" / f"{demo.episode_id}.png").is_file()
         else:
             assert entry["preview"] is None
             assert entry["demonstration"] is None
+            assert entry["demo_language"] is None
         assert (DOCS / entry["image"]).is_file()
     for row, t in zip(catalog["rows"], tasks(), strict=True):
         assert load_task(row["reference"]) == t
-        assert load_task(row["demonstration"]) == load("CUBES-COLORS").get_demo_task(
-            row["id"], 0
-        )
+        assert row["language"] == t.language
+        demo = load("CUBES-COLORS").get_demo_task(row["id"], 0)
+        assert load_task(row["demonstration"]) == demo
+        assert row["demo_language"] == demo.language
+        assert (DOCS / "demos/inputs" / f"{demo.episode_id}.png").is_file()
         assert row["slots"] == list(t.colors)
         assert row["target"] == t.target_color and row["episode"] == t.episode_id
         assert (SAMPLE / "inputs" / f"{row['id']:02d}.png").is_file()
@@ -117,9 +150,65 @@ def test_home_uses_registered_tasks_and_the_offline_release():
         assert (downloads / filename).read_bytes() == (
             ROOT / "recipes" / filename
         ).read_bytes()
-    archive = (downloads / "COLORS-Studio-0.3.0.html").read_bytes()
-    assert catalog["studio"] == dict(
-        bytes=len(archive), sha256=sha256(archive).hexdigest()
+    from colors.workbench import document
+    from scripts.build_pages import STUDIO_RELEASE, STUDIO_WEB, validate_studio
+
+    archive = (DOCS / STUDIO_RELEASE).read_bytes()
+    web = (DOCS / STUDIO_WEB).read_bytes()
+    assert web == document(web=True).encode("utf8")
+    validate_studio(archive, web, catalog)
+    assert catalog["studio"] == dict(bytes=len(web), sha256=sha256(web).hexdigest())
+    assert b"colors_matched" in web and b"studioBeta" in web
+    page = (DOCS / "index.html").read_text(encoding="utf8")
+    assert page.count(f'href="{STUDIO_WEB}"') == 3
+    assert page.count(f'href="{STUDIO_RELEASE}"') == 1
+
+
+def test_public_site_has_only_published_data_and_both_studios():
+    from scripts.build_pages import STUDIO_RELEASE, STUDIO_WEB, _assets, _json
+
+    catalog = _json("catalog.js", "PORTAL")
+    assets = _assets(catalog)
+    kits = {
+        f"downloads/props/{suite['id']}-{fmt}.zip"
+        for suite in catalog["suites"]
+        for fmt in ("stl", "step")
+    }
+    assert len(kits) == 18
+    assert {file for file in assets if file.startswith("downloads/")} == {
+        *kits,
+        STUDIO_WEB,
+        STUDIO_RELEASE,
+        "downloads/cubes.json",
+        "downloads/my_first_stack.yaml",
+    }
+    assert not any(name.endswith((".hdf5", ".md")) for name in assets)
+    assert "demos/colors_matched.mp4" in assets
+    assert "recordings/colors_matched-119.mp4" in assets
+    assert all((DOCS / path).is_file() for path in assets)
+    # Keep the original data release bit-for-bit pinned across versions.
+    files = [
+        [{k: v for k, v in f.items() if k != "tag"} for f in s["files"]]
+        for s in catalog["suites"]
+        if s["id"] != "colors_matched"
+    ]
+    assert (
+        digest(files)
+        == "33b1d2aff098d354e6ae18266f80be742e4ad0fe3a3c08bf38f7ffe0cb62ad71"
+    )
+
+
+def test_home_includes_every_transition_and_local_typeface():
+    colors = ("red", "green", "blue")
+    hero = DOCS / "hero"
+    for color in colors:
+        assert (hero / f"{color}.jpg").read_bytes().startswith(b"\xff\xd8")
+    for start, end in permutations(colors, 2):
+        with (hero / f"{start}-{end}.mp4").open("rb") as video:
+            assert video.read(8)[4:] == b"ftyp"
+    assert (DOCS / "fonts/geist-latin.woff2").read_bytes().startswith(b"wOF2")
+    assert "SIL OPEN FONT LICENSE" in (DOCS / "fonts/OFL.txt").read_text(
+        encoding="utf8"
     )
 
 

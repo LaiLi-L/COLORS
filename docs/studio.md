@@ -1,0 +1,124 @@
+# COLORS Studio Beta
+
+[Open Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html) · [Offline editor](downloads/COLORS-Studio-1.0.0.html) · [中文说明](#中文说明)
+
+## Edit tasks across suites
+
+The [web editor](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html) and local Studio use the same task format. Start in **Task library**, choose a suite, split and task, then click **Edit a copy**. In **Compare**, activate A or B first. To edit a matched demonstration, open **Training data**, select its task and demo, then copy it.
+
+- Drag an object or use the arrow keys to move it by 1 mm. Hold Shift for 10 mm.
+- For a scene with different shapes, choose an object and set its shape and color. Edit the target and destination of each step. Check the English instruction as you work.
+- Build a set from several suites. **Add to set** keeps a registered reference. **Edit a copy** creates an independent scene. Use **Export set** to save both kinds in one file.
+
+[Browse recordings](https://laili-l.github.io/COLORS/recordings.html) to inspect real training frames and gripper traces before downloading a full shard.
+
+## One start, four actions
+
+1. Choose **Cube editor**. Drag a cube or enter its X and Y coordinates. The outline marks the cube being edited. The white dot marks the grasp target.
+2. Select a target below the work surface. Its color must occur exactly once. Other cubes can share a color.
+3. Choose an action in the toolbar or click the table, tray or platform. Click the active destination again to return to holding.
+4. Select **Create 4 action variants**. Open **Task list** to see the four instructions. Each task keeps its own undo, redo and reset history.
+
+| Action | JSON value | Goal |
+| --- | --- | --- |
+| Pick and hold | `hold` or omitted | Maintain a stable lift for one second |
+| Place on table | `place` | Release onto the table within 20 mm of the midpoint between the fixtures |
+| Place in tray | `inside` | Release with the cube resting inside the tray |
+| Place on platform | `on` | Release with the cube supported on the platform |
+
+The layout stores anchor positions in millimeters. A fixed seed reproduces the sampled start. Change the seed to resample within the selected jitter range. Keep the seed and layout fixed when comparing instructions.
+
+## Inspect a demonstration
+
+Open **Task library**, select a training split and a demo ID, then choose **Play recording**. For the paired series, use **Compare → Training data**. The local viewer reads the verified HDF5 file. Set `COLORS_DATA` to its directory before starting Studio. If the paired files have a separate directory, set `COLORS_MATCHED_DATA` as well.
+
+Select **Both** to compare the desk and wrist cameras at the same instant. The timestamp above the images belongs to the displayed camera pair. The lower clock follows the 20 Hz controller. An image stays on screen until the next available camera sample.
+
+| Recording | Stored camera rate | Studio preview | Controls and jaw opening |
+| --- | --- | --- | --- |
+| Classic suites | 20 Hz | 4 fps | 20 Hz |
+| Paired series, demo 00 | 20 Hz | 4 fps | 20 Hz |
+| Paired series, demos 01–49 | 1 Hz | 1 fps | 20 Hz |
+
+Expand **Changes** and choose a gripper command to jump to its exact control step. Positive commands close the gripper. Negative commands open it. **Gap** shows the measured opening in millimeters just before that command. A close command can precede physical contact. The last state has a measured gap and no outgoing action.
+
+For example, at step 58 the controller time is 2.90 s. A 1 Hz preview still shows the image captured at 2.00 s. The next frame is at 3.00 s. Use **← / →** to move one preview image, **Home / End** to reach the initial or terminal state, and **Space** to pause or resume with the timeline focused. The speed menu covers 0.25× to 2×.
+
+## Printable props
+
+Open **Download props** in Studio or **3D props** on the [suite catalog](https://laili-l.github.io/COLORS/#benchmark). Select STL for slicing or STEP for solid CAD. Import STL in millimeters with scaling set to 100%.
+
+| Scope | Contents |
+| --- | --- |
+| Current scene | The visible objects and fixtures. The editor includes custom cube sizes from 32 to 48 mm in 1 mm steps. |
+| Task set | Available with two or more tasks. The ZIP includes `tasks.json` for reimport. The first task has ID 0. |
+| Full suite | One model per geometry and the maximum quantity of each finish needed to run one task at a time. |
+
+For Cubes-Colors, print the 40 mm cube six times, once for each color in `parts.csv`. Add one tray and one platform. A single scene uses three of the six cubes. The tray opening is 128 × 110 mm with a 6 mm floor and walls. The platform measures 90 × 90 × 27 mm.
+
+Place the origin at the table center, with X to the right, Y away from you and Z up. Use `markers.csv` for fixtures. The scene or task set includes `layout.csv` with object centers. An `anchor` is the editor position before randomization. An `initial` position is the selected task or demonstration start. In a full suite, filter `layouts.csv` by split, task and variant. The base layout is shared by prompts unless an alternate layout is listed.
+
+The simulator uses 55 g per movable object. Measure the printed dimensions and mass, check grip and sliding friction, and calibrate the RGB finishes with your camera and lighting. Model geometry alone does not determine these properties.
+
+## A 240-task example
+
+Start with a fresh editor and select **Task library → Cubes-Colors → Edit all 20 tasks**. Open **Task list**, check **All**, choose **All targets × 4 actions** and click **Apply**. Each of the 20 scenes now has 12 tasks. Repeating the expansion adds only missing combinations.
+
+Use **Add to set** to keep the exact registered reference from the library or the active side in Compare. Use **Edit a copy** to change a scene. The original suite, splits and success criteria stay fixed. Report custom results separately.
+
+## Run a saved set
+
+**Export config** saves the current task to `task.json`. **Export set** saves the ordered collection to `tasks.json`. Save before closing or refreshing the browser. Importing a set validates all entries before replacing the list. One set holds 1–256 tasks in up to 1 MiB.
+
+Use the 1.0 Python package to load custom placements and task sets. Index 0 is the first entry.
+
+```python
+import colors
+
+tasks = colors.load_task_set("tasks.json")
+for i, task in enumerate(tasks):
+    print(i, task.episode_id, task.language)
+
+with colors.make(tasks[0]) as env:
+    obs, info = env.reset()
+    print(obs["language"])
+```
+
+The local simulator requires the `sim` extra. To record and replay one entry, supply its zero-based position in the file.
+
+```sh
+colors-bench studio --open
+colors-bench demo --config tasks.json --task-id 2 --no-video
+```
+
+## 中文说明
+
+网页版、离线 HTML 和本机 Studio 共用同一编辑器。从「任务库」选套件、分区和题号，点「编辑副本」即可修改场景。混合形状任务可调整物体位置、形状、颜色与每一步的操作对象和目标位置。方向键每次移动 1 毫米，按住 Shift 每次移动 10 毫米。
+
+1. 在「方块编辑器」拖动方块，或在右侧输入毫米坐标。轮廓表示当前编辑的方块，白色圆点表示抓取目标。目标颜色须唯一。
+2. 从画布下方选择目标，在上方选择动作，也可以直接点桌面、托盘或平台。再次点选同一落点会恢复抓起保持。点「生成四动作对照」可从同一初态出四道题。
+3. 批量出题时，从新会话打开「任务库 → Cubes-Colors → 编辑全部 20 题」。在「任务清单」中全选，点击「所有目标 × 四种动作 → 应用」，得到 20 个场景、240 道自定义任务。重复生成只会补齐缺少的组合。
+4. 「加入任务集」保留注册编号和初态，可从任务库或对照视图加入。各套件都支持「编辑副本」，在「对照」中可指定 A 或 B，训练示教也可复制。不同来源的任务可加入同一清单。自定义任务的评测结果与注册套件分开统计。
+5. 关闭或刷新页面前，点「导出整套」保存 `tasks.json`。一个文件可保存 1 到 256 题，最大 1 MiB。导入时会先校验整套任务。上面的 Python 和命令行示例按文件顺序读取，`--task-id 2` 对应清单中的第 3 题。
+
+## 示教回放
+
+在本机 Studio 的「任务库」中选择训练划分和示教编号，点击「播放本地示教」。配对系列从「对照 → 训练数据」进入。启动前将 `COLORS_DATA` 指向示教目录。如果配对数据另存，请设置 `COLORS_MATCHED_DATA`。
+
+「双视角」同步显示桌面和腕部相机。上方是图像实际拍摄时间，下方是 20 Hz 控制时间。经典套件和配对系列的 00 号示教从 20 Hz 实录中每秒预览 4 帧。配对系列其余示教每秒有 1 帧实录。两种模式均保留全部控制步和夹爪开口。
+
+展开「指令切换」可直达开闭指令反转的控制步。正值闭合，负值张开。「开口」显示执行本步指令前的实测距离，单位为毫米。闭合指令可能早于实际接触。末态保留实测开口，没有下一条动作。
+
+例如第 58 步对应 2.90 秒，1 Hz 预览仍显示 2.00 秒的实拍画面。点「下一帧」进入 3.00 秒。左右键逐帧查看，Home 和 End 回到初态或末态。时间条获得焦点后，可用空格键暂停或继续，播放速度可从 0.25× 调至 2×。
+
+## 实物道具
+
+在 Studio 中点击「下载道具」，或在[官网套件目录](https://laili-l.github.io/COLORS/#benchmark)点「道具包」。切片打印选 STL，以毫米为单位、100% 比例导入。编辑实体选 STEP。
+
+- 「当前场景」按画布上的颜色、数量和尺寸备料，支持 32–48 mm 的方块，步长 1 mm。
+- 两道题起可选择「我的任务集」。包内的 `tasks.json` 可以重新导入 Studio。`layout.csv` 的题号从 0 开始，按套件名查找 `markers.csv` 中的设施坐标。
+- 「整套套件」按分次运行计算各颜色、明度和形状的最大用量。Cubes-Colors 只需将 40 mm 方块按 `parts.csv` 打印六种颜色各一件，另配托盘与平台各一件。单个场景使用其中三个方块。
+
+以桌面中心为原点，X 向右、Y 向远处、Z 向上。单场景和任务集的 `layout.csv` 用 `anchor` 表示随机扰动前的编辑锚点，`initial` 表示任务或示教的初态。整套坐标在 `layouts.csv` 中，按分区、题号、变体和示教编号筛选。
+
+仿真中每件可动物体重 55 g。打印后请实测尺寸和质量，检查夹持、滑动摩擦，并在实验相机与光照下校准颜色。

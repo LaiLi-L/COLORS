@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "colors-bench"
-version = "0.3.0"
+version = "1.0.0"
 description = "Language-guided tabletop manipulation with controlled compositional splits"
 readme = "README.md"
 license = "MIT"
@@ -30,8 +30,8 @@ colors-bench = "colors.cli:main"
 packages = ["colors", "protocols"]
 
 [tool.setuptools.package-data]
-colors = ["studio.html", "studio.css", "studio.js", "mark.svg", "workbench.html", "workbench.css", "workbench.js", "resources/*.json", "resources/core/*.json", "resources/core/*.jsonl"]
-protocols = ["cubes-colors-0.1.md", "generator-0.3.md"]
+colors = ["studio.html", "studio.css", "studio.js", "mark.svg", "workbench.html", "workbench.css", "workbench.js", "workbench_*.js", "workbench_*.css", "fonts/*.woff2", "fonts/OFL.txt", "resources/*.json", "resources/core/*.json", "resources/core/*.jsonl"]
+protocols = ["cubes-colors-0.1.md", "generator-0.3.md", "matched-1.0.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

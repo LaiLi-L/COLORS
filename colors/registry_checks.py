@@ -199,6 +199,10 @@ def audit_demo_layouts(name, parts):
 
 
 def audit_suite(name):
+    if name == "colors_matched":
+        from .matched_checks import audit_matched
+
+        return audit_matched()
     spec = describe(name)
     name = spec.name
     parts = {s: tuple(load(name, split=s)) for s in spec.splits}
@@ -250,8 +254,22 @@ def audit_suite(name):
     )
 
 
-def verify_catalog(name=None):
+def verify_catalog(name=None, *, series=None):
     """Verify generated task manifests against the release's committed digests."""
+    if series is not None:
+        require(name is None, "Choose a suite or a series")
+        require(series in ("all", "classic", "matched"), "Unknown series")
+        result = {} if series == "matched" else verify_catalog()
+        if series != "classic":
+            result.update(verify_catalog("colors_matched"))
+        return result
+    if name == "colors_matched":
+        from .matched import LOCK
+
+        actual = audit_suite(name)
+        expected = json.loads(LOCK.read_text(encoding="utf8"))["catalog"]
+        require(actual == expected, "Frozen matched protocol changed")
+        return {name: actual}
     expected = json.loads(LOCKFILE.read_text(encoding="utf8"))
     require(set(expected) == set(list_suites()), "Registered suites changed")
     names = (describe(name).name,) if name is not None else list_suites()

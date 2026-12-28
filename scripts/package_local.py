@@ -3,6 +3,7 @@
 import argparse
 from hashlib import sha256
 from pathlib import Path
+import re
 import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -16,8 +17,13 @@ TOP = (
     "LICENSE",
     "DATA-LICENSE.md",
     "setup.ps1",
+    "setup.sh",
     "studio.sh",
     "Start COLORS Studio.cmd",
+    "docs/fonts/geist-latin.woff2",
+    "docs/fonts/OFL.txt",
+    "colors/fonts/geist-latin.woff2",
+    "colors/fonts/OFL.txt",
     ".gitignore",
     ".gitattributes",
 )
@@ -25,6 +31,7 @@ SOURCE = {
     "colors": {".py", ".html", ".css", ".js", ".svg"},
     "colors/resources": {".json"},
     "colors/resources/core": {".json", ".jsonl"},
+    "docs/downloads/props": {".zip"},
     "docs": {
         ".md",
         ".svg",
@@ -43,14 +50,15 @@ SOURCE = {
     "scripts": {".py", ".sh"},
     "tests": {".py"},
 }
-NOTE = """COLORS Benchmark 0.3.0
+NOTE = """COLORS Benchmark 1.0.0
 
 Open README.md for setup, examples, data downloads and evaluation.
 中文说明见 README.zh-CN.md。用浏览器打开 docs/index.html 查看项目和离线示例。
-双击 docs/downloads/COLORS-Studio-0.3.0.html 可直接浏览套件和编辑方块。
-docs/benchmark-roadmap.md 介绍五套任务的划分、配对对照和计分方法。
+双击 docs/downloads/COLORS-Studio-1.0.0.html 可浏览配对实验、训练场景和跨套件编辑器。
+docs/matched.md 介绍 Primitives-Contrasts 的对照协议、采样和相机时间轴。
+docs/benchmark-roadmap.md 介绍各套任务的划分和计分方法。
 包内有源码、示例、协议、测试、安装脚本、依赖锁、文档及 wheel。
-用 colors-bench fetch 按训练任务下载双相机示教。
+将 COLORS_DATA 指向示教目录。六套基准均可用 colors-bench fetch 按训练任务下载。
 SHA256SUMS 列出包内各文件的校验值。
 
 按需读取训练示教
@@ -63,8 +71,10 @@ SHA256SUMS 列出包内各文件的校验值。
 轻量试用
     uv sync --frozen
     uv run --frozen colors-bench doctor
-    uv run --frozen colors-bench list
+    uv run --frozen colors-bench list --series all
+    uv run --frozen colors-bench compare --axis color
     uv run --frozen colors-bench check-catalog
+    uv run --frozen colors-bench check-catalog --suite colors_matched
 
 Windows 完整体验
     .\\setup.ps1
@@ -98,7 +108,12 @@ def source_paths(root):
             or ".." in path.parts
         ):
             raise ValueError("Invalid source path")
-        parent = "docs" if name.startswith("docs/") else path.parent.as_posix()
+        parent = path.parent.as_posix()
+        if parent == "docs/downloads/props":
+            if not re.fullmatch(r"[a-zA-Z0-9_-]+-(stl|step)\.zip", path.name):
+                continue
+        elif name.startswith("docs/"):
+            parent = "docs"
         if name not in TOP and path.suffix not in SOURCE.get(parent, ()):
             continue
         result[name] = root / path

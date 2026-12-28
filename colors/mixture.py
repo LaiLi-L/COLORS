@@ -5,7 +5,13 @@ from .catalog import describe, list_suites
 from .corpus import layout_key
 from .protocol import require
 
-TARGETS = ("colors_pairs", "colors_core", "colors_order_language", "colors_length")
+TARGETS = (
+    "colors_pairs",
+    "colors_core",
+    "colors_order_language",
+    "colors_length",
+    "colors_matched",
+)
 
 
 def _attributes(task):
@@ -37,7 +43,7 @@ def check_mixture(suite, train):
     require(
         train
         and len(set(train)) == len(train)
-        and set(train) <= set(list_suites(category="benchmark")),
+        and set(train) <= set(list_suites(category="benchmark", series="all")),
         "Expected distinct training suites",
     )
     pairs = suite == "colors_pairs"
