@@ -7,6 +7,7 @@
   const pad = n => String(n).padStart(2, "0");
   const version = tag.slice(1);
   const assets = release + "/releases/download/" + tag + "/";
+  const assetUrl = file => release + "/releases/download/" + file.tag + "/" + file.file;
   const datasets = suites.filter(s => s.files.length);
   const bytes = files => files.reduce((total, f) => total + f.bytes, 0);
   const size = n => n >= 1e9 ? (n / 1e9).toFixed(2) + " GB" : (n / 1e6).toFixed(1) + " MB";
@@ -297,9 +298,12 @@
       axes.alt = names.map((name, i) => name + " " + levels[i]).join(tr(", ", "，"));
       $("difficulty-guide").title = tr("How difficulty is scored", "查看难度评分说明");
       video.href = preview.video || "#demo";
-      video.textContent = preview.video ? tr("Watch dual-camera demo ↗", "观看双相机示教 ↗")
+      const paired = suite.id === "colors_matched";
+      video.textContent = paired ? tr("Compare red and blue ↗", "对照红色与蓝色 ↗")
+        : preview.video ? tr("Watch dual-camera demo ↗", "观看双相机示教 ↗")
         : tr("Compare grasps on task 00 ↑", "对照任务 00 的抓取回放 ↑");
-      video.title = preview.video ? tr("Train · Task 00 · Demo 0", "训练分区 · 任务 00 · 示教 0")
+      video.title = paired ? tr("Train · Tasks 04 and 44 · Demo 26", "训练分区 · 任务 04 和 44 · 示教 26")
+        : preview.video ? tr("Train · Task 00 · Demo 0", "训练分区 · 任务 00 · 示教 0")
         : tr("Task 00 · Three target colors", "任务 00 · 三种目标颜色");
       if (preview.video) video.setAttribute("aria-haspopup", "dialog");
       else video.removeAttribute("aria-haspopup");
@@ -464,7 +468,7 @@
       }
       for (const file of suite.files) {
         const link = document.createElement("a"), volume = document.createElement("span");
-        link.href = assets + file.file;
+        link.href = assetUrl(file);
         link.title = link.download = file.file;
         link.textContent = tr(file.first === file.last ? "Task " : "Tasks ", "任务 ") + taskRange(file);
         volume.textContent = size(file.bytes) + " ↓";
@@ -502,6 +506,11 @@
     $("data-scopes").style.setProperty("--position", scopes.findIndex(b => b.dataset.scope === scope));
     $("data-fields").hidden = full;
     $("file-field").hidden = !single;
+    const matched = chosen.some(s => s.id === "colors_matched");
+    text("camera-rate", matched ? tr(
+      "Primitives-Contrasts stores both cameras at 20 Hz for demo 0 of every task and at 1 Hz for demos 1–49. Replay the saved states for full-rate RGB.",
+      "Primitives-Contrasts 每题的第 0 条示教保留 20 Hz 双相机图像，第 1–49 条保存 1 Hz 图像。可从仿真状态重建 20 Hz 图像。")
+      : tr("Both cameras record at 20 Hz, before each action.", "双相机以 20 Hz 记录每个动作前的画面。"));
     const sample = SAMPLES[suite.id];
     $("sample-row").hidden = full || !sample;
     if (sample) {
@@ -524,7 +533,7 @@
       (single ? " --task-id " + files[0].first : " --all"));
     if (single) {
       const link = $("file-link");
-      link.href = assets + files[0].file;
+      link.href = assetUrl(files[0]);
       link.download = files[0].file;
       text("file-url", link.href);
     } else {
@@ -534,7 +543,7 @@
     text("import-command", fetchCommands.map(line => line + " --source . --root .").join("\n"));
     renderCommand();
     const prefix = full ? "COLORS" : single ? files[0].file : suite.id;
-    saveTextLink("url-list", prefix + "-urls.txt", files.map(f => assets + f.file));
+    saveTextLink("url-list", prefix + "-urls.txt", files.map(assetUrl));
     saveTextLink("checksum-list", prefix + ".sha256", files.map(f => f.sha256 + "  " + f.file));
     if (dialog.open) reveal($("data-totals"), 3);
     if (resize && previousHeight !== dialog.offsetHeight) {
@@ -606,8 +615,12 @@
     pause();
     film.hidden = false;
     zoom.hidden = true;
-    text("media-title", suite.name + tr(" · Train 00 · Demo 0", " · 训练任务 00 · 示教 0"));
-    text("media-caption", suite.demo_language);
+    const paired = suite.id === "colors_matched";
+    text("media-title", suite.name + (paired ? tr(" · Train 04 + 44 · Demo 26", " · 训练任务 04 和 44 · 示教 26")
+      : tr(" · Train 00 · Demo 0", " · 训练任务 00 · 示教 0")));
+    text("media-caption", paired ? tr(
+      "Only the color changes. Place the red or blue cube on the raised platform.",
+      "只改变颜色词，分别将红色或蓝色方块放在台子上。") : suite.demo_language);
     film.setAttribute("aria-label", tr("Table and wrist cameras", "桌面与腕部相机"));
     film.poster = suite.preview.video.replace(".mp4", ".jpg");
     film.src = suite.preview.video;
@@ -647,6 +660,10 @@
   function localize(locale) {
     const zh = locale === "zh-CN";
     document.documentElement.lang = zh ? "zh-CN" : "en";
+    for (const link of all('[data-guide="docs/installation.md"]')) {
+      const name = zh ? "getting-started.md" : "installation.md";
+      link.href = location.protocol === "file:" ? name : release + "/blob/" + tag + "/docs/" + name;
+    }
     for (const [el, en, cn] of labels) el.textContent = tr(en, cn);
     for (const [el, en, cn] of accessible) el.setAttribute("aria-label", tr(en, cn));
     $("locale").setAttribute("aria-label", tr("切换到中文", "Switch to English"));

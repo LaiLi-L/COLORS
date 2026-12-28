@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Explore COLORS Benchmark for language-guided robot manipulation with five suites, 1,640 dual-camera demonstrations and an offline scene editor.">
+  <meta name="description" content="Explore COLORS Benchmark for language-guided robot manipulation with six suites, 7,640 dual-camera demonstrations and an offline scene editor.">
   <title>COLORS Benchmark</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="home.css">
@@ -81,7 +81,7 @@
           <p class="eyebrow">Cubes-Colors</p>
           <h2 id="comparison-title">One scene, two instructions.</h2>
         </div>
-        <a class="annotation recording-link" href="recordings.html" data-zh="浏览 68 条双相机示教 ↗">Explore 68 dual-camera recordings ↗</a>
+        <a class="annotation recording-link" href="recordings.html" data-zh="浏览 188 条双相机示教 ↗">Explore 188 dual-camera recordings ↗</a>
       </div>
       <p id="note" role="status"></p>
       <noscript><a href="cubes/pick-ea0a6d635209339c/clip.mp4">Watch the red cube demonstration</a> · <a href="cubes/pick-ec9c1559c3dfb3a9/clip.mp4">Watch the green cube demonstration</a></noscript>
@@ -127,7 +127,7 @@
         </div>
       </div>
       <p class="deck" id="overview"></p>
-      <noscript><a href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/docs/tasks.md">Task catalog</a> · <a href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/docs/dataset.md">Dataset guide</a></noscript>
+      <noscript><a href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/docs/tasks.md">Task catalog</a> · <a href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/docs/dataset.md">Dataset guide</a></noscript>
       <div class="suite-layout">
         <div class="index">
           <div id="suites" role="group" aria-label="Select a suite" data-label-zh="选择任务套件"></div>
@@ -140,7 +140,7 @@
               <span id="count"></span>
               <p id="aim"></p>
               <div id="suite-preview" hidden>
-                <a id="difficulty-guide" href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/protocols/generator-0.3.md#套件级评分" title="Difficulty scoring">
+                <a id="difficulty-guide" href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/protocols/generator-0.3.md#套件级评分" title="Difficulty scoring">
                   <img id="suite-axes" width="306" height="48" alt="">
                 </a>
                 <a id="suite-video" href="#demo"></a>
@@ -170,8 +170,8 @@
           <div class="resources">
             <a id="studio-task" href="downloads/COLORS-Studio-Web.html">Open task in Studio Web ↗</a>
             <a id="recording-link" href="recordings.html" data-zh="查看示教实录 ↗">Explore recordings ↗</a>
-            <a href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/docs/benchmark-roadmap.md" data-guide="docs/benchmark-roadmap.md" data-zh="分区设计 ↗">Splits ↗</a>
-            <a href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/docs/dataset.md" data-guide="docs/dataset.md" data-zh="数据指南 ↗">Dataset guide ↗</a>
+            <a href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/docs/benchmark-roadmap.md" data-guide="docs/benchmark-roadmap.md" data-zh="分区设计 ↗">Splits ↗</a>
+            <a href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/docs/dataset.md" data-guide="docs/dataset.md" data-zh="数据指南 ↗">Dataset guide ↗</a>
           </div>
         </div>
       </div>
@@ -191,8 +191,8 @@
             </table>
           </div>
           <div id="data-links" class="resources">
-            <a id="guide" href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/docs/dataset.md" data-guide="docs/dataset.md" data-zh="数据格式 ↗">Data format ↗</a>
-            <a href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/protocols/cubes-colors-0.1.md" data-guide="protocols/cubes-colors-0.1.md" data-zh="评测协议 ↗">Evaluation protocol ↗</a>
+            <a id="guide" href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/docs/dataset.md" data-guide="docs/dataset.md" data-zh="数据格式 ↗">Data format ↗</a>
+            <a href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/protocols/cubes-colors-0.1.md" data-guide="protocols/cubes-colors-0.1.md" data-zh="评测协议 ↗">Evaluation protocol ↗</a>
           </div>
         </details>
       </div>
@@ -218,9 +218,9 @@
       </div>
       <details class="expand release">
         <summary data-zh="在本机运行仿真">Run the simulator locally</summary>
-        <p data-zh="本地 v0.3 支持经典任务的相机渲染、示教回放和判分。网页可独立编辑任务集，任务集的 Python 接口和自定义放置仿真需要 1.0 版。">Local v0.3 renders camera views, replays demonstrations and scores classic tasks. Edit task sets in the browser. The Python task set API and custom placement simulation require 1.0.</p>
+        <p data-zh="安装仿真组件后，用本机 Studio 打开从网页导出的任务集，运行自定义场景、查看两个相机视角并检查每一步的结果。下载示教后也可以在这里回放。">Install the simulator and open an exported task set in local Studio. Run an edited scene, inspect both camera views and check each step. Downloaded demonstrations play in the same workspace.</p>
         <div class="code"><code id="studio-command">colors-bench studio --open</code><button id="copy-studio" data-zh="复制">Copy</button></div>
-        <a href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/docs/getting-started.md" data-guide="docs/getting-started.md" data-zh="安装指南 ↗">Installation guide ↗</a>
+        <a href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/docs/installation.md" data-guide="docs/installation.md" data-zh="安装指南 ↗">Installation guide ↗</a>
       </details>
       <details class="expand release">
         <summary data-zh="场景与配置示例">Example configurations</summary>
@@ -231,12 +231,13 @@
       </details>
       <details class="expand release">
         <summary data-zh="版本与校验">Release and verification</summary>
-        <p data-zh="Studio Web 将五套基准、三套诊断、对照视图和跨套件编辑器收在一个 HTML 文件里。下载后用浏览器打开即可离线使用。">Studio Web includes five benchmark suites, three diagnostic sets, side-by-side comparisons and a cross-suite editor. Open the downloaded HTML file in your browser to work offline.</p>
+        <p data-zh="Studio Web 将六套基准、三套诊断、对照视图和跨套件编辑器收在一个 HTML 文件里。下载后用浏览器打开即可离线使用。">Studio Web includes six benchmark suites, three diagnostic sets, side-by-side comparisons and a cross-suite editor. Open the downloaded HTML file in your browser to work offline.</p>
         <code id="studio-sha"></code>
         <div class="resources">
-          <a id="studio-archive" href="downloads/COLORS-Studio-0.3.0.html" download>Studio v0.3.0 ↓</a>
-          <a href="https://github.com/LaiLi-L/COLORS/releases/tag/v0.3.0">Release v0.3.0 ↗</a>
-          <a href="https://github.com/LaiLi-L/COLORS/releases/download/v0.3.0/SHA256SUMS.txt" data-zh="v0.3.0 校验清单 ↓">v0.3.0 checksums ↓</a>
+          <a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip" data-zh="入门包 ↓">Quickstart kit ↓</a>
+          <a id="studio-archive" href="downloads/COLORS-Studio-0.3.0.html" download data-zh="历史版本 0.3.0 ↓">Archive 0.3.0 ↓</a>
+          <a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0">Release v1.0.0 ↗</a>
+          <a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/SHA256SUMS.txt" data-zh="v1.0.0 校验清单 ↓">v1.0.0 checksums ↓</a>
         </div>
       </details>
     </div>
@@ -306,7 +307,7 @@
     <h3 id="data-title" data-zh="下载训练数据">Download data</h3>
     <button data-dismiss aria-label="Close" data-label-zh="关闭"><svg class="icon"><use href="#close"/></svg></button>
   </div>
-  <p class="annotation"><span id="data-version"></span> · HDF5 · 20 Hz · <a href="https://github.com/LaiLi-L/COLORS/blob/main/DATA-LICENSE.md">CC BY 4.0 ↗</a></p>
+  <p class="annotation"><span id="data-version"></span> · HDF5 · <span data-zh="20 Hz 控制">20 Hz control</span> · <a href="https://github.com/LaiLi-L/COLORS/blob/main/DATA-LICENSE.md">CC BY 4.0 ↗</a></p>
   <div class="modes" id="data-scopes" role="group" aria-label="Download scope" data-label-zh="下载范围">
     <button data-scope="file" aria-pressed="true" data-zh="单个文件">One file</button>
     <button data-scope="suite" aria-pressed="false" data-zh="整套数据">Full suite</button>
@@ -320,6 +321,7 @@
     <strong id="data-selection"></strong>
     <span id="data-size"></span>
   </div>
+  <p id="camera-rate" class="annotation"></p>
   <div id="direct-download">
     <a class="pill primary" id="file-link" download><svg class="icon"><use href="#save"/></svg><span data-zh="下载 HDF5">Download HDF5</span></a>
     <button id="copy-url" data-zh="复制链接">Copy link</button>
@@ -342,7 +344,7 @@
   <div class="file-tools">
     <a id="url-list" download data-zh="下载链接清单 ↓">URL list ↓</a>
     <a id="checksum-list" download data-zh="校验清单 ↓">Checksums ↓</a>
-    <a href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/docs/dataset.md" data-guide="docs/dataset.md" data-zh="数据指南 ↗">Dataset guide ↗</a>
+    <a href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/docs/dataset.md" data-guide="docs/dataset.md" data-zh="数据指南 ↗">Dataset guide ↗</a>
   </div>
   <details id="data-import" class="expand">
       <summary data-zh="导入已下载的文件">Import downloaded files</summary>
@@ -355,7 +357,7 @@
     <h3 id="install-title" data-zh="安装 COLORS">Get started with COLORS</h3>
     <button data-dismiss aria-label="Close" data-label-zh="关闭"><svg class="icon"><use href="#close"/></svg></button>
   </div>
-  <p data-zh="建议使用新的 Python 3.11 环境。选择所需功能，复制命令即可安装 v0.3.0。">Start with a fresh Python 3.11 environment. Choose a package and copy the commands to install v0.3.0.</p>
+  <p data-zh="建议使用新的 Python 3.11 环境。选择所需功能，复制命令即可安装 v1.0.0。">Start with a fresh Python 3.11 environment. Choose a package and copy the commands to install v1.0.0.</p>
   <div class="modes" id="packages" role="group" aria-label="Package" data-label-zh="安装选项">
     <button data-package="base" aria-pressed="true" data-zh="任务目录">Catalog</button>
     <button data-package="data" aria-pressed="false" data-zh="示教">Data</button>
@@ -363,7 +365,7 @@
   </div>
   <div class="code"><pre><code id="install-code"></code></pre><button id="copy-install" data-zh="复制">Copy</button></div>
   <p id="install-hint"></p>
-  <div class="resources"><a href="https://github.com/LaiLi-L/COLORS/releases/tag/v0.3.0" data-zh="所有下载 ↗">All downloads ↗</a><a href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/docs/getting-started.md" data-guide="docs/getting-started.md" data-zh="安装指南 ↗">Installation guide ↗</a></div>
+  <div class="resources"><a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0" data-zh="所有下载 ↗">All downloads ↗</a><a href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/docs/installation.md" data-guide="docs/installation.md" data-zh="安装指南 ↗">Installation guide ↗</a></div>
 </dialog>
 <dialog id="media-dialog" aria-labelledby="media-title">
   <div class="dialog-head">

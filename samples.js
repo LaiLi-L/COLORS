@@ -23,5 +23,10 @@ const SAMPLES = {
     "file": "colors_length-sample.zip",
     "bytes": 12136644,
     "sha256": "c124f349cb784f21b81ebaca237d45c7d0c44885ebb3074d449c086c278e4061"
+  },
+  "colors_matched": {
+    "file": "colors_matched-sample.zip",
+    "bytes": 6959707,
+    "sha256": "b6a3ce04bc5aa5a633aadc7e75e8a5bd2b54669fe8115388fd0b4ad489e3e503"
   }
 };
