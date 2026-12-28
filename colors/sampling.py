@@ -188,6 +188,24 @@ def _grasp_stops(root):
     return stops
 
 
+def grasp_stop(episode):
+    """Exclusive training endpoint for one open Cubes-Colors demonstration.
+
+    Use the same one-second grasp criterion as TrainingSampler.grasp without
+    requiring the other 19 files. A full-length result keeps every command.
+    """
+    require(
+        any(task.language == episode.language for task in _train(CUBES)),
+        "Expected a Cubes-Colors pick-and-hold demonstration",
+    )
+    record = episode.trajectory()
+    return _hold_stop(
+        record["actions"][:, 6],
+        record["obs"]["ee_states"][:, :3],
+        record["obs"]["proprio"][:, 7:9],
+    )
+
+
 class TrainingSampler:
     """Index pre-collected training demonstrations independently of storage.
 

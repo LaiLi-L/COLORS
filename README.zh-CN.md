@@ -175,6 +175,8 @@ print(suite.get_demo_task(0, 49).language)
 
 [PyTorch 示例](docs/action-chunks.md#中文说明)可直接读取六套基准的 HDF5 文件，按动作块对齐起始画面，并标记末段的补齐位置。
 
+使用当前源码，可[跳过图像解码查看机器人状态](docs/dataset.md#按时间窗口读取)。在 Cubes-Colors 上还可选择[稳定夹持一秒的训练片段](docs/action-chunks.md#中文说明)。
+
 ## 接入评测
 
 策略实现 `reset()` 和 `act(obs)`。每步仅接收固定相机 RGB、机器人本体状态与英文指令。用 `colors.evaluate(task, policy)` 调试单题，用 `colors.evaluate_suite("colors_pairs", policy, out="runs/pairs", policy_id="checkpoint-01")` 执行冻结清单，支持中断后重验与续跑。[评测指南](docs/evaluation.md)说明分母、严格判分、异常处理和独立复核。

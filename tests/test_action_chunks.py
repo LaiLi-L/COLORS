@@ -123,6 +123,68 @@ def test_every_training_episode_is_indexed_once():
     assert counts["colors_matched"] == 6000
 
 
+@pytest.mark.parametrize("width", [1, 20, 32, 40, 61, 200])
+def test_prefix_keeps_grasp_and_masks_only_padding(width):
+    reader = Reader(200)
+    output = chunks(reader, width, wrist=False, stop=117)
+    assert reader.calls == [(0, 50), (50, 100), (100, 117)]
+    np.testing.assert_array_equal(
+        output["observation.state"][:, 0], np.arange(0, 117, width)
+    )
+    pad = output["action_is_pad"]
+    valid = output["action"][~pad]
+    np.testing.assert_array_equal(valid, reader.controls[:117])
+    assert not output["action"][pad].any()
+    assert np.flatnonzero(valid[:, -1] > 0)[0] == 55
+
+
+def test_prefix_cannot_change_other_suites_or_cut_at_an_invalid_tick():
+    with pytest.raises(ValueError, match="Cubes-Colors"):
+        EpisodeDataset("colors_matched", trim_hold=True)
+    with pytest.raises(ValueError, match="boolean"):
+        EpisodeDataset("CUBES-COLORS", trim_hold=1)
+    with pytest.raises(ValueError, match="dense cameras"):
+        chunks(Sparse(200), stop=110)
+    for invalid in (0, 201, -1, False, 55.5):
+        with pytest.raises(ValueError, match="stop"):
+            chunks(Reader(200), stop=invalid)
+
+
+def test_trim_hold_uses_the_one_second_sampling_rule(monkeypatch, tmp_path):
+    from colors.sampling import grasp_stop
+
+    reader = Reader(200)
+    with pytest.raises(ValueError, match="Cubes-Colors"):
+        grasp_stop(reader)
+    reader.language = colors.load("CUBES-COLORS", split="train")[0].language
+    pose = np.zeros((200, 6))
+    pose[97:, 2] = 0.1
+    proprio = np.zeros((200, 18))
+    proprio[:, 7:9] = [0.02, -0.02]
+    reader.trajectory = lambda: {
+        "actions": reader.controls,
+        "obs": {"proprio": proprio, "ee_states": pose},
+    }
+    assert grasp_stop(reader) == 117
+    path = tmp_path / "one.hdf5"
+    path.write_bytes(b"fixture")
+    suite = SimpleNamespace(
+        get_task_demonstration=lambda *a, **kw: path,
+        get_demo_task=lambda *a, **kw: reader,
+    )
+    dataset = EpisodeDataset("CUBES-COLORS", task_ids=[0], demo_ids=[0], trim_hold=True)
+
+    @contextmanager
+    def opened(*args):
+        yield reader
+
+    monkeypatch.setattr("examples.action_chunks._suite", lambda name: suite)
+    monkeypatch.setattr(dataset, "_open", opened)
+    assert (~dataset[0]["action_is_pad"]).sum() == 117
+    proprio[:, 7:9] = 0
+    assert (~dataset[0]["action_is_pad"]).sum() == 200
+
+
 def test_invalid_inputs_and_duplicate_references():
     with pytest.raises(ValueError):
         EpisodeDataset("colors_questions")

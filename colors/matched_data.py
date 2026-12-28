@@ -7,12 +7,10 @@ rendered from the stored simulator state using the sim extra.
 from contextlib import ExitStack
 from functools import lru_cache
 
-from .demo_reader import DemoReader, _integer
+from .demo_reader import IMAGE, VIEWS, DemoReader, _integer
 from .protocol import require
 from .station import HORIZON, HZ
 
-IMAGE = (224, 224, 3)
-VIEWS = ("agentview_rgb", "eye_in_hand_rgb")
 STRIDE = HZ
 TICKS = tuple(range(0, HORIZON + 1, STRIDE))
 
@@ -241,54 +239,15 @@ class MatchedReader(DemoReader):
         )
         self.camera_steps = tuple(range(HORIZON + 1)) if self.dense else TICKS
 
-    def _robot(self, first, stop, wrist):
+    def _decision_frames(self, field):
         import numpy as np
 
-        require(bool(self._group), "Demonstration is closed")
-        require(0 <= first < stop <= len(self), "Window outside the demonstration")
-        fields = ("proprio", "ee_states") if wrist else ("proprio",)
-        sample = {
-            "actions": self._actions[first:stop].copy(),
-            "time": self._time[first:stop].copy(),
-        }
-        for name, sl in (("obs", slice(first, stop)), ("terminal", Ellipsis)):
-            if name == "terminal" and stop < len(self):
-                continue
-            part = self._group[name]
-            values = {k: part[k][sl] for k in fields}
-            require(
-                all(np.isfinite(v).all() for v in values.values()),
-                "Invalid proprioception",
-            )
-            sample[name] = values
-        sample["obs"]["language"] = self.language
-        return sample
-
-    def trajectory(self):
-        """All 200 expert controls and proprioception, without rendering."""
-        return self._robot(0, len(self), True)
-
-    def decisions(self, *, wrist=False):
-        """Ten one-second action chunks. Each input is the pre-action pair at its start."""
-        import numpy as np
-
-        sample = self._robot(0, len(self), wrist)
-        sample["time"] = sample["time"][::STRIDE].copy()
-        sample["actions"] = sample["actions"].reshape(-1, STRIDE, 7)
-        obs = sample["obs"]
-        for k in ("proprio", "ee_states"):
-            if k in obs:
-                obs[k] = obs[k][::STRIDE].copy()
-        for key, name in zip(("rgb", "wrist_rgb"), VIEWS, strict=True):
-            if key == "wrist_rgb" and not wrist:
-                continue
-            frames = self._group["cameras"][name][:]
-            require(
-                frames.shape == (len(TICKS), *IMAGE) and frames.dtype == np.uint8,
-                "Invalid paired camera stream",
-            )
-            obs[key], sample["terminal"][key] = frames[:-1], frames[-1]
-        return sample
+        frames = self._group["cameras"][field][:]
+        require(
+            frames.shape == (len(TICKS), *IMAGE) and frames.dtype == np.uint8,
+            "Invalid paired camera stream",
+        )
+        return frames
 
     def read(self, start=0, stop=None, *, wrist=False):
         """Read any pre-action interval at 20 Hz. Missing camera ticks require sim."""

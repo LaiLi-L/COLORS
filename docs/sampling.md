@@ -46,6 +46,8 @@ Use `root=...` in `read_windows` and `grasp` for a custom data directory. Each r
 
 For Cubes-Colors, try `refs = sampler.grasp(window=32, epoch=0)` to reduce repeated holds. After a close command, the gripper must rise at least 8 cm with an aperture between 2 and 6 cm. The sampler keeps one second of continuous closing commands with position and aperture within 1 mm of the start of that interval. If no such interval exists, it keeps the entire recording. The first call checks the complete suite and computes each endpoint from robot states. Reusing the sampler avoids recomputing them. Report this training choice separately. Evaluation uses the original horizon and success criteria.
 
+To work with a single downloaded task, use `from colors.sampling import grasp_stop` in the current source tree and pass an open Cubes-Colors demonstration to `grasp_stop(episode)`. The result is the exclusive action index. [Use the same endpoint in a PyTorch dataset](action-chunks.md#shorten-the-hold-in-cubes-colors).
+
 ## Balance training exposure
 
 For fixed settings, advance `epoch` from zero. The sampler cycles through tasks, then through each task’s demonstrations before reusing one. It rotates noninitial windows within disjoint time intervals. Default visits per suite equal the largest selected task count. If counts divide unevenly, task visits within a suite differ by at most one. A balanced epoch can cover only part of the corpus. Setting `windows_per_demo=1` selects the initial window alone.
@@ -84,7 +86,7 @@ The reader checks the initial camera frames and states of all four samples befor
 
 `coverage` 逐条完整覆盖，`balanced` 为各套件分配相同的访问次数，每次访问同样多的窗口，并保留第 0 帧。后一种方式默认按所选套件中最大的训练任务数分配访问次数，可以用 `visits_per_suite` 调整。以连续的 `epoch=0, 1, ...` 轮转任务和示教。例如 Cubes-Colors 每次访问每题一条示教，默认 50 轮访问全部 1,000 条。完整覆盖模式一轮即可访问全部示教。
 
-以下训练配方只适用于 Cubes-Colors，需预先下载全套数据。首次调用按夹爪指令和实际末端状态确定每条示教的采样终点，后续轮次复用轻量索引。
+以下训练配方只适用于 Cubes-Colors。仅下载一题时，用当前源码的 [PyTorch 示例](action-chunks.md#中文说明)或 `from colors.sampling import grasp_stop`，向 `grasp_stop(episode)` 传入已经打开的示教，即可取得训练片段的右开端点。下面的整套采样器需要全部 20 个分片，首次调用按夹爪指令和末端状态计算每条示教的采样终点，后续轮次复用索引。
 
 ```python
 from colors.sampling import TrainingSampler, read_windows

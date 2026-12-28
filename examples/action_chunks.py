@@ -36,14 +36,22 @@ def _size(width):
         raise ValueError("chunk_size must be a positive integer")
 
 
-def chunks(reader, chunk_size=20, *, wrist=True, render=False):
-    """One pre-action observation per non-overlapping action chunk."""
+def chunks(reader, chunk_size=20, *, wrist=True, render=False, stop=None):
+    """One pre-action observation per chunk, up to the exclusive dense stop."""
     _size(chunk_size)
-    n = len(reader)
+    n = len(reader) if stop is None else stop
+    if type(n) is not int or not 0 < n <= len(reader):
+        raise ValueError("Choose an exclusive stop within the demonstration")
+    if n < len(reader) and not getattr(reader, "dense", True):
+        raise ValueError("A shortened training prefix requires dense cameras")
     starts = range(0, n, chunk_size)
     keys = ["rgb", "proprio"] + (["wrist_rgb"] if wrist else [])
-    if hasattr(reader, "decisions") and (chunk_size % 20 == 0 or chunk_size >= n):
-        # Every matched episode has these exact pre-action pairs on disk.
+    if (
+        n == len(reader)
+        and hasattr(reader, "decisions")
+        and (chunk_size % 20 == 0 or chunk_size >= n)
+    ):
+        # These exact pre-action pairs are on disk for both camera clocks.
         data = reader.decisions(wrist=wrist)
         obs = {k: data["obs"][k][:: max(1, chunk_size // 20)] for k in keys}
         actions = data["actions"].reshape(n, 7)
@@ -63,7 +71,10 @@ def chunks(reader, chunk_size=20, *, wrist=True, render=False):
         obs = {}
         spans = []
         pos = filled = 0
-        for part in reader.windows(50, wrist=wrist):
+        while pos < n:
+            part = reader.read(pos, min(pos + 50, n), wrist=wrist)
+            if len(part["actions"]) != min(50, n - pos):
+                raise ValueError("Incomplete action block")
             offset = (-pos) % chunk_size
             for key in keys:
                 x = part["obs"][key][offset::chunk_size]
@@ -109,10 +120,16 @@ class EpisodeDataset:
         chunk_size=20,
         wrist=True,
         render=False,
+        trim_hold=False,
     ):
         _size(chunk_size)
         if name not in colors.list_suites(category="benchmark", series="all"):
             raise ValueError("Choose a benchmark with training demonstrations")
+        if type(trim_hold) is not bool:
+            raise ValueError("trim_hold must be a boolean")
+        if trim_hold and name != "CUBES-COLORS":
+            raise ValueError("trim_hold applies only to Cubes-Colors")
+        self.trim_hold = trim_hold
         self.name = name
         self.root = Path(root).expanduser().resolve() if root is not None else None
         self._archive = False
@@ -182,10 +199,19 @@ class EpisodeDataset:
             )
         check = stamp is None or self._verified.get(path) != stamp
         with self._open(suite, task_id, demo_id, path, check) as reader:
-            item = chunks(reader, self.chunk_size, wrist=self.wrist, render=self.render)
             task = suite.get_demo_task(task_id, demo_id)
             if reader.language != task.language:
                 raise ValueError("Recording and training instruction disagree")
+            stop = None
+            if self.trim_hold:
+                from colors import sampling
+
+                if not hasattr(sampling, "grasp_stop"):
+                    raise ValueError("Install the current source tree to use trim_hold")
+                stop = sampling.grasp_stop(reader)
+            item = chunks(
+                reader, self.chunk_size, wrist=self.wrist, render=self.render, stop=stop
+            )
         if check and stamp is not None:
             self._verified[path] = stamp
         return item
@@ -220,6 +246,11 @@ def main():
     p.add_argument("--workers", type=int, default=0)
     p.add_argument("--wrist", action=BooleanOptionalAction, default=True)
     p.add_argument(
+        "--trim-hold",
+        action="store_true",
+        help="Cubes-Colors only. Keep the grasp through one second of stable holding.",
+    )
+    p.add_argument(
         "--render",
         action="store_true",
         help="Reconstruct missing RGB using the sim extra",
@@ -235,6 +266,7 @@ def main():
         chunk_size=args.chunk_size,
         wrist=args.wrist,
         render=args.render,
+        trim_hold=args.trim_hold,
     )
     loader = DataLoader(
         dataset, batch_size=1, collate_fn=collate_chunks, num_workers=args.workers

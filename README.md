@@ -176,6 +176,8 @@ Use each demonstration's instruction. A single cube scene contains demonstration
 
 The [PyTorch example](docs/action-chunks.md) reads all six suites from the original HDF5 files. It pairs each image with the next action chunk and marks padding on the final chunk.
 
+With the current source tree, [inspect robot states without decoding images](docs/action-chunks.md#read-controls-or-decisions-without-pytorch) or [train through one second of steady holding](docs/action-chunks.md#shorten-the-hold-in-cubes-colors) on Cubes-Colors.
+
 Before mixing training suites, check whether another suite exposes held-out combinations.
 
 ```sh

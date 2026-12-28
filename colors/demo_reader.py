@@ -5,6 +5,9 @@ from operator import index
 from .protocol import require
 from .station import HZ
 
+IMAGE = (224, 224, 3)
+VIEWS = ("agentview_rgb", "eye_in_hand_rgb")
+
 
 def _integer(value):
     try:
@@ -34,51 +37,99 @@ class DemoReader:
         require(
             np.array_equal(self._time, np.arange(length) / HZ), "Invalid control clock"
         )
+        self.dense = True
+        self.camera_steps = tuple(range(length + 1))
 
     def __len__(self):
         return len(self._actions)
 
-    def read(self, start=0, stop=None, *, wrist=False):
-        """Read [start, stop), retaining original times and the real terminal frame only at the end."""
+    def _robot(self, start, stop, wrist):
         import numpy as np
 
-        start = _integer(start)
-        stop = len(self) if stop is None else _integer(stop)
-        require(0 <= start < stop <= len(self), "Window outside the demonstration")
         require(bool(self._group), "Demonstration is closed")
-        interval = slice(start, stop)
+        require(0 <= start < stop <= len(self), "Window outside the demonstration")
         sample = dict(
-            actions=self._actions[interval].copy(),
-            time=self._time[interval].copy(),
+            actions=self._actions[start:stop].copy(),
+            time=self._time[start:stop].copy(),
         )
-        keys = dict(rgb="agentview_rgb", proprio="proprio")
+        fields = {"proprio": 18}
         if wrist:
-            keys.update(wrist_rgb="eye_in_hand_rgb", ee_states="ee_states")
-        for name in ("obs", "terminal"):
+            fields["ee_states"] = 6
+        for name, sl in (("obs", slice(start, stop)), ("terminal", Ellipsis)):
             if name == "terminal" and stop < len(self):
                 continue
+            part = self._group[name]
             prefix = (len(self),) if name == "obs" else ()
-            selection = interval if name == "obs" else Ellipsis
             values = {}
-            for key, field in keys.items():
-                dataset = self._group[name][field]
-                if key in ("proprio", "ee_states"):
-                    width = 18 if key == "proprio" else 6
-                    require(
-                        dataset.shape == prefix + (width,), "Invalid proprioception"
-                    )
-                    arr = dataset[selection]
-                    require(np.isfinite(arr).all(), "Invalid proprioception")
-                else:
-                    require(
-                        dataset.shape == prefix + (224, 224, 3)
-                        and dataset.dtype == np.uint8,
-                        "Invalid RGB camera",
-                    )
-                    arr = dataset[selection]
-                values[key] = arr
+            for field, width in fields.items():
+                dataset = part[field]
+                require(dataset.shape == prefix + (width,), "Invalid proprioception")
+                arr = dataset[sl]
+                require(np.isfinite(arr).all(), "Invalid proprioception")
+                values[field] = arr
             sample[name] = values
         sample["obs"]["language"] = self.language
+        return sample
+
+    def trajectory(self, start=0, stop=None):
+        """Read controls, times and robot state in [start, stop) without opening RGB."""
+        start = _integer(start)
+        stop = len(self) if stop is None else _integer(stop)
+        return self._robot(start, stop, True)
+
+    def _camera(self, section, field):
+        import numpy as np
+
+        dataset = self._group[section][field]
+        prefix = (len(self),) if section == "obs" else ()
+        require(
+            dataset.shape == prefix + IMAGE and dataset.dtype == np.uint8,
+            "Invalid RGB camera",
+        )
+        return dataset
+
+    def _decision_frames(self, field):
+        import numpy as np
+
+        dataset = self._camera("obs", field)
+        frames = np.empty((len(self) // HZ + 1, *IMAGE), np.uint8)
+        # The release compresses tiles across 50 ticks. Read each block once,
+        # keeping the global clock when a tile starts between two decisions.
+        for first in range(0, len(self), 50):
+            stop = min(first + 50, len(self))
+            lo, hi = (first + HZ - 1) // HZ, (stop + HZ - 1) // HZ
+            frames[lo:hi] = dataset[first:stop][(-first) % HZ :: HZ]
+        frames[-1] = self._camera("terminal", field)[...]
+        return frames
+
+    def decisions(self, *, wrist=False):
+        """One recorded input per second followed by its 20 expert actions."""
+        require(len(self) % HZ == 0, "Expected whole seconds of controls")
+        sample = self._robot(0, len(self), wrist)
+        sample["time"] = sample["time"][::HZ].copy()
+        sample["actions"] = sample["actions"].reshape(-1, HZ, 7)
+        obs = sample["obs"]
+        for key in ("proprio", "ee_states"):
+            if key in obs:
+                obs[key] = obs[key][::HZ].copy()
+        for key, field in zip(("rgb", "wrist_rgb"), VIEWS, strict=True):
+            if key == "wrist_rgb" and not wrist:
+                continue
+            frames = self._decision_frames(field)
+            obs[key], sample["terminal"][key] = frames[:-1], frames[-1]
+        return sample
+
+    def read(self, start=0, stop=None, *, wrist=False):
+        """Read [start, stop), retaining original times and the real terminal frame only at the end."""
+        start = _integer(start)
+        stop = len(self) if stop is None else _integer(stop)
+        sample = self._robot(start, stop, wrist)
+        for key, field in zip(("rgb", "wrist_rgb"), VIEWS, strict=True):
+            if key == "wrist_rgb" and not wrist:
+                continue
+            sample["obs"][key] = self._camera("obs", field)[start:stop]
+            if "terminal" in sample:
+                sample["terminal"][key] = self._camera("terminal", field)[...]
         return sample
 
     def windows(self, size, *, wrist=False):

@@ -16,6 +16,45 @@ python -m examples.action_chunks --suite colors_matched --task-id 0 --demo-id 1 
 
 Expect 200 valid actions and an action tensor of shape `(10, 20, 7)`. To use a separate environment with the [1.0 wheel](installation.md#install-from-the-release), install its `data` extra and PyTorch, then run the [example file](../examples/action_chunks.py) directly.
 
+## Read controls or decisions without PyTorch
+
+With the current source tree and the `data` extra, the same two calls work across all six training suites. Each start is a recorded observation. Both calls keep the true terminal state separate.
+
+```python
+import colors
+
+suite = colors.load("colors_matched", split="train")
+with suite.open_demo(0, 1, root="data") as demo:
+    trace = demo.trajectory()
+    batch = demo.decisions(wrist=True)
+    print(trace["actions"].shape)        # (200, 7)
+    print(batch["actions"].shape)        # (10, 20, 7)
+    print(batch["obs"]["rgb"].shape)    # (10, 224, 224, 3)
+```
+
+`trajectory(start, stop)` reads the half-open interval in control steps. It returns actions, original times, language, nine joint positions, nine joint velocities and the six values of the end-effector pose without decoding images. `decisions()` pairs the observation at steps 0, 20, 40, … with the following 20 commands. It takes one recorded frame per second on each selected camera. Episodes of 200, 400 and 800 steps yield 10, 20 and 40 chunks. The final image has no action.
+
+## Shorten the hold in Cubes-Colors
+
+To train through one second of steady grasping, use `trim_hold=True` on the current source tree. The option works with a single downloaded task. Compare the two modes on the same demonstration.
+
+```sh
+colors-bench fetch --suite CUBES-COLORS --task-id 0 --root data
+python -m examples.read_demos --suite CUBES-COLORS --root data --controls-only
+python -m examples.action_chunks --suite CUBES-COLORS --root data --chunk-size 32 --trim-hold
+```
+
+```python
+from examples.action_chunks import EpisodeDataset
+
+data = EpisodeDataset("CUBES-COLORS", root="data", task_ids=[0], chunk_size=32, trim_hold=True)
+item = data[0]
+valid = item["action"][~item["action_is_pad"]]
+print(len(valid))
+```
+
+In the released Cubes-Colors recordings, the first close command occurs at index 55 (2.75 s). The [steady-grasp rule](sampling.md#read-a-training-window) measures the lift and finger aperture before choosing the last training action. The first observation and every intervening action stay in order. Mask padding in the loss. Across 1,000 demonstrations this selects 115,519 of 200,000 actions, with 108–118 valid actions per episode. Report the sampler and chunk width with results. The default keeps all actions. Evaluation uses the full 200 steps.
+
 ## Combine demonstrations
 
 ```python
@@ -95,6 +134,10 @@ Put your model in evaluation mode. Pass its prediction function to `make_policy`
 The execution stride is an experimental setting. For example, with 20-step training chunks and a five-step stride, the policy sees intermediate camera times during evaluation. Use validation data to choose the stride and record it with the prediction width and checkpoint.
 
 ## 中文说明
+
+使用当前源码和 `data` 依赖，六套训练数据均可用 `demo.trajectory()` 读取动作、时间和机器人状态，跳过图像解码。用 `demo.decisions(wrist=True)` 则每秒取一对真实画面，附随后 20 个动作。200、400、800 步的示教分别得到 10、20、40 个动作块。末帧单独返回。
+
+Cubes-Colors 训练可选 `trim_hold=True`。只下载一题也能使用。原始示教在下标 55（2.75 秒）发出首次闭爪指令，采样保留初态、接近、闭爪、抬升和稳定夹持的一秒。1,000 条示教各保留 108–118 步，共 115,519 个有效动作。用 `action_is_pad` 屏蔽补齐位置，报告时注明采样方式和动作块长度。默认读取完整回合，评测仍为 200 步。[运行示例](#shorten-the-hold-in-cubes-colors)
 
 在主分支源码目录执行上方命令，下载第 0 题即可跑通两个示例。六套基准都能直接读原始 HDF5。用 `task_ids` 和 `demo_ids` 选择本地已有的示教。每个索引对应一整条示教，`batch_size` 按示教条数计。两个 200 步回合按 20 步切分，共得到 20 个动作块。
 

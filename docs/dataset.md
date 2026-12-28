@@ -63,6 +63,16 @@ print(d["obs"]["rgb"].shape, d["actions"].shape)
 
 ## 按时间窗口读取
 
+主分支源码提供三种读取方式。六套训练数据共用相同的时间定义，所有下标从 0 开始。
+
+| 用途 | 调用 | 返回内容 |
+| --- | --- | --- |
+| 只看动作与机器人状态 | `episode.trajectory(0, 80)` | 前 80 个动作、时间戳、本体和末端位姿，跳过图像解码 |
+| 每秒一次决策 | `episode.decisions(wrist=True)` | 每秒起点的双机位实帧、对应状态和随后 20 个动作 |
+| 逐步查看画面 | `episode.read(0, 8, wrist=True)` | 前 8 个控制时刻的状态、双机位画面和动作。配对系列缺失的画面由 `sim` 重建 |
+
+在命令行使用 `python -m examples.read_demos --suite colors_pairs --task-id 21 --controls-only` 查看首次闭爪指令的时刻。将最后一个参数换为 `--decisions --wrist` 可查看双机位动作块。[Python 示例](action-chunks.md#read-controls-or-decisions-without-pytorch)
+
 按控制步读取 `[start, stop)`，第 0 步就是发出第一个动作前的观测。打开时校验分片一次，随后按需解码选中的图像。时间沿用原回合的秒数，返回的动作保持原值。可用同一个句柄读若干段，也可顺序读完整回合。
 
 ```python
@@ -83,6 +93,8 @@ with s.open_demo(21, 0) as episode:
 主分支的同一脚本可读取六套示教。运行 `python -m examples.read_demos --suite colors_matched --task-id 0 --demo-id 1` 读取原始相机时刻与后续 20 步动作。安装仿真依赖后，加 `--render --window 32` 可读取逐帧观测并保留末尾 8 步。另见 [PyTorch 动作块与策略接入](action-chunks.md#中文说明)。
 
 ## HDF5 字段
+
+下表列出经典系列的稠密图像和各套件共用的控制、时间与机器人状态。Primitives-Contrasts 使用 [单独的相机时间表](matched.md)，可通过 `episode.camera_steps` 查询实帧对应的控制步，最后一个编号为末态。
 
 每个分片包含若干 `/data/demo_i` 组。组号相对于文件，使用 `suite.demo_groups(task_id)` 查询对应关系。组属性 `language`、`episode_id`、`num_samples` 分别给出英文指令、回合 ID 和控制步数 T。
 

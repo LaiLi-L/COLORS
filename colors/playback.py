@@ -89,8 +89,8 @@ def replay_demo(
 
             chunks = (
                 (episode.trajectory(),)
-                if suite.name == "colors_matched" and (paired or not checks)
-                else episode.windows(50, wrist=bool(checks))
+                if paired or not checks
+                else episode.windows(50, wrist=True)
             )
             for chunk in chunks:
                 for offset, action in enumerate(chunk["actions"]):
