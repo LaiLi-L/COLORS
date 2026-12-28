@@ -1,0 +1,226 @@
+{
+  "dataset": "cubes-easy-50-v1",
+  "plan_digest": "3cff23640546e18d0e24195a416854d706aabb0cf103b2a111f4a7da33545952",
+  "files": [
+    {
+      "task_id": 0,
+      "file": "cubes_00_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "e4b6e660f985df09642091f7ba90da6ccf4007771f009ecb3c6ed2d6c89a0bb3",
+      "bytes": 194425489,
+      "verified": "2a805be4e045a1e9a217bfa2a01abda3354b52286aef80793d077f0bbabcbb7d",
+      "source_sha256": "5a09a718ba9f076961612ea15814e81e533340290347bf2c3ddf89839a483105",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 1,
+      "file": "cubes_01_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "7a01df3cd6dba02944028118692390789d1d810d8c098833a65a4ccaa547dab2",
+      "bytes": 194820372,
+      "verified": "2fa4844917344439e3f8a599748c12a88124efcbab5ed38e5d9cb6165ad8bed3",
+      "source_sha256": "274884a2e430f6e619b760dbb7faeb860528f3d4b4f5e922d84e45c7050d3aca",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 2,
+      "file": "cubes_02_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "558a82aecc6f233793628e11043db9a4c21b451d7820ccd1906f76ecf49b311e",
+      "bytes": 193033211,
+      "verified": "bd4c62ee6fdcfa9dffe2115dce5b8109c710b827b625fecca8ef81c3c5cfc7d6",
+      "source_sha256": "42ff5ef64bc866b0fe8d6dd466e6248ea076dd0474acc5af4a1efb35b62016fc",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 3,
+      "file": "cubes_03_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "d2c4958b1dd70203532b1bbea970cd445ecb4dcecf30b7553332b70c832b2413",
+      "bytes": 193293356,
+      "verified": "dcb4d6b0d2e41d081f9eb9d66ba1828dea25edc599df15b9a8b3fb2b4d5cd849",
+      "source_sha256": "43075841542c39f64a319449ad241859fadc9a41233e231eb42ff6e869950f5e",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 4,
+      "file": "cubes_04_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "e44e186d3d4d6e7019f5959414e54e3afa7d66cab456c8c69f8c9f02894865de",
+      "bytes": 192813344,
+      "verified": "ce600dfba08a9c4fb0ef152a8ea3e1efd126b8caa3dd73e1532126ed92c84a19",
+      "source_sha256": "57d23a2edad6f529a8969d759b5e0857ce12875e3e91a83d6a900377643fa3dc",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 5,
+      "file": "cubes_05_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "1d5f9d62bc7ae0d57533f5693c73bf5134693af430a107c1df6638abd6f80b7c",
+      "bytes": 194075979,
+      "verified": "57e20e74d8304b9508bfce9f8a18112751cf8ecb4916e9e64c5e9aa433fee655",
+      "source_sha256": "c76a11c151742a89df7cee8cfb3910a93c5d0c5c1742a5507049d62bbbed3afd",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 6,
+      "file": "cubes_06_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "27e574961e22602de12d6761942754397c32952c592b6fd07eb1b8745d6ceabc",
+      "bytes": 193415754,
+      "verified": "e116b85b95ac5f74a7d51a4b9bf0283ab77a7f9acae2edf51248405a634bcce6",
+      "source_sha256": "f53f1bc86db1a2b195659d8bbaaf17627eb4e39e8416290703ea74bfc9afa119",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 7,
+      "file": "cubes_07_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "56424c48b31a7d98f62eb76060642eea7eef101bf3737f2ff718bae8ecdfa4e7",
+      "bytes": 194329899,
+      "verified": "140819c03ac6abfb22fc4eea01d8f151656642072f59999b293e5034ee09d2a2",
+      "source_sha256": "c071a078ba0da960fde4d159a99d5750fbd8f5ec0b66b7ac37c92a78d995038a",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 8,
+      "file": "cubes_08_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "68dd710c35ed66d9628059bdaf87a9e20cb490e32591ed2ad8f3fe33a26d5d3c",
+      "bytes": 193080201,
+      "verified": "b5952f2b7c55c65c35a0d86c10568d360a40758f2fe73090821064afcfc0e622",
+      "source_sha256": "c6510a942862a0995ffd231044d9a14514e23f2726d4ea794b24a0c14fe2278a",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 9,
+      "file": "cubes_09_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "180fc05ec9b8e4bdb7b5dc76e8ccda8b07bf637d8a42a3e57dfd763cae6595c7",
+      "bytes": 194737383,
+      "verified": "a0ba319161bb765e7631f5670618773a1918aed9db9632afc3fc7e2e977255d8",
+      "source_sha256": "a24ddd2d3736069d09cd6968024e4a7ace43cb70fae0c8ba096daa44d7af68b4",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 10,
+      "file": "cubes_10_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "fd8cb78251b7493c152d7d80aa3527d866b6009496e1340f9443d8871b9c80ec",
+      "bytes": 193854598,
+      "verified": "a1ca2a020bfd64761e37a8aabdc0ac78bdd66ae1edbf4c860db0e1a9d9eabe58",
+      "source_sha256": "7d60bf8282e7b19f2ace4e38a4abb7efa0902cdc8317a8ccefb711c3a804fb82",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 11,
+      "file": "cubes_11_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "914c24b0c14a5adcd6f16df39b72c7e201a47aceeee0ec776a2d75b3e669f41a",
+      "bytes": 194668053,
+      "verified": "adf5687ae90d07d48cdd4035c2cf63642c3f2070680291720097d5dcef0d3c86",
+      "source_sha256": "4d7f099acb37a534716c94905f7a6e2e5b6a7ef91b7bc090603dbfca0bcdeb1f",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 12,
+      "file": "cubes_12_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "96d0a842f43739b878d1e1abe4312c5ea94fb856976472e27cccd59b706b5819",
+      "bytes": 194085711,
+      "verified": "2060f8e9fd8c3273ca892fa82f4ec2bec9de8da2fda7175b548866dacdca3b6a",
+      "source_sha256": "39a34b203f8d0e58a70092515c104c97f432db84e961f36961b3de7dab05acb5",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 13,
+      "file": "cubes_13_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "2f87e9f557e454761ee31df38213d8b888b847c14be142675718d7b1318e9a49",
+      "bytes": 194677095,
+      "verified": "1d7620be3820d2bcfc63275b82b094035db6253cf2a4508db05e2ff0029bde5f",
+      "source_sha256": "757daf9170a55b1377889da4bca78d1d8904adefc5fc0eea39d4d4f8954e0445",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 14,
+      "file": "cubes_14_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "b1b81bfa06b8b6ff4403789040de2bd3e4363c719756f119496dec6d13e57ad6",
+      "bytes": 193515945,
+      "verified": "99d4f1a7543a253ee8541f0c9d76aaa026966ea079cf30dcd3dea71f62e728c4",
+      "source_sha256": "b160c13781827ade4fbd06ab6ad47483c6e8e38763e8f6c3f75cf111aa1a0ec2",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 15,
+      "file": "cubes_15_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "98413e20c540da8b4d775f52f4834d650ea039395b151a02312bbce8a2e921f1",
+      "bytes": 193405519,
+      "verified": "2b7171eda401d7aae173363004348426da167f703c513ae6b46292d002aae2ad",
+      "source_sha256": "cd8742393af36c91e0289bae92f8735950e840bd9dc2ad60955ddfa2c3936fa1",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 16,
+      "file": "cubes_16_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "58168bd72cd9f42e7ba5abaf7da44401bb43058c53a53936934a735eb97b04ca",
+      "bytes": 194683795,
+      "verified": "5868cd77178c9a430a4d12dcce43b2ec1f70af72cc6a93bceb9a0ce35fbdf128",
+      "source_sha256": "abf0afccae18d736bb9ce6840ee2cda8f711bae9f1e2163b1c8f13d7984a85e3",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 17,
+      "file": "cubes_17_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "e0d678b58444057e0c2dcd63e72498b7600ee008abf1941dc3482035310907d6",
+      "bytes": 194153237,
+      "verified": "b40ca4092bc80ff8b6da9d7eb957e11745febd8d0f66f4ca054f82ce692d56e1",
+      "source_sha256": "d27014c3689a8a0945b818d087449edbdd44f9e2a26f69dc026c9eeda7599c73",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 18,
+      "file": "cubes_18_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "85d3c06fd8179db1200674139ffff28a6634c0ac511ede0420b8ae014c00543d",
+      "bytes": 193565400,
+      "verified": "5ddc9b10ebfc0f579f86c3ae0e07944d2c72176339bc498247fc8c95f7f73554",
+      "source_sha256": "95051e365f107fcdc93e3146e267842e414170e3c44d60def557ad4c8673cf00",
+      "storage": "hdf5-gzip-tiles-v1"
+    },
+    {
+      "task_id": 19,
+      "file": "cubes_19_demo.hdf5",
+      "episodes": 50,
+      "steps": 10000,
+      "sha256": "8c8bd513561143d16188e5b2260afb1149338a9e50e1f8426d23e656c31e627e",
+      "bytes": 193450045,
+      "verified": "b98827cbe7ba7087efefffbc117b404b6da38cb8260fbad8151210b7b4b09f9f",
+      "source_sha256": "b6c0741610f09c7e5b4ed99c4ee6cce3d61cd029489729b266a7a07ffd6acbff",
+      "storage": "hdf5-gzip-tiles-v1"
+    }
+  ]
+}

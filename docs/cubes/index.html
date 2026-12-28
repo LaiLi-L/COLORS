@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <link rel="icon" href="../mark.svg">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Cubes-Colors · 颜色辨识基准</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="data.js" defer></script>
+  <script src="viewer.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="#replays" aria-label="COLORS 首页"><img width="28" height="28" src="../mark.svg" alt="">COLORS</a>
+  <nav aria-label="页面导航"><a href="#replays">回放</a><a href="#method">判分</a><a href="#run">复现</a></nav>
+</header>
+<main>
+  <section id="replays">
+    <div class="intro">
+      <div><div class="kicker">BENCHMARK</div><h1>Cubes-Colors <img src="../easy.svg" width="76" height="18" alt="1.2 easy"></h1></div>
+      <div id="catalog">
+        <label for="scene">任务</label>
+        <button id="prev" aria-label="上一组颜色">←</button>
+        <select id="scene" aria-label="选择任务"></select>
+        <button id="next" aria-label="下一组颜色">→</button>
+      </div>
+    </div>
+    <p id="lead">桌上有三个等大的方块。每次只抓起指定颜色的那一块，并保持到结束。</p>
+    <div class="toolbar">
+      <div class="modes" role="group" aria-label="对照条件">
+        <button id="prompt" aria-pressed="true">同图换指令</button>
+        <button id="swap" aria-pressed="false">同指令换位置</button>
+      </div>
+      <button id="input" aria-pressed="false">查看策略首帧</button>
+    </div>
+    <div id="stage" class="pair"></div>
+    <div class="transport" id="transport">
+      <button id="play" aria-label="播放或暂停">播放</button>
+      <button id="back" aria-label="回到开头">重播</button>
+      <input type="range" id="seek" aria-label="回放帧" min="0" max="200" step="1" value="0">
+      <output id="time" for="seek">0.00 / 10.00 s</output>
+      <select id="speed" aria-label="回放倍速">
+        <option value="0.5">0.5×</option><option value="1">1×</option>
+        <option value="2" selected>2×</option><option value="4">4×</option>
+      </select>
+    </div>
+    <p id="note" role="status"></p>
+    <noscript>本地对照需要启用 JavaScript。可直接在 README 查看三张回放截图。</noscript>
+  </section>
+  <section id="method">
+    <div class="kicker">01　/　PROTOCOL</div>
+    <h2>怎样算抓对了？</h2>
+    <div class="explain">
+      <p>每个任务从红、橙、黄、绿、蓝、紫中选三色，固定左右顺序。每次初始化可在水平和纵深方向各移动至多 10 毫米。同一组对照使用完全相同的坐标。</p>
+      <p>第一次稳定抓起的必须是目标，期间不能稳定抓起其他方块。最后 1 秒，夹爪双指需持续接触目标，目标比初态高至少 28 毫米，且没有其他支撑。</p>
+    </div>
+    <p class="muted">主测包含 20 个场景，每个场景依次指定三种颜色。换色对照保持指令和坐标不变，互换目标块与干扰块的颜色。</p>
+  </section>
+  <section id="run">
+    <div class="kicker">02　/　REPRODUCE</div>
+    <h2>在本地重现</h2>
+    <p>安装 COLORS 仿真依赖后，在项目根目录运行。同图换指令时运行左侧任务，交换颜色时运行换色后的任务。</p>
+    <div class="code"><code id="command"></code><button id="copy">复制命令</button></div>
+    <p class="muted">回放采用斜视镜头。点击“查看策略首帧”可切换到策略接收的桌面相机画面。</p>
+  </section>
+</main>
+<footer><span>COLORS　/　Cubes-Colors</span><span id="version"></span></footer>
+<template id="panel">
+  <article>
+    <div class="caption">
+      <span class="letter"></span><span class="title"></span>
+      <div class="targets" role="group"></div>
+    </div>
+    <div class="canvas">
+      <video playsinline muted preload="auto" tabindex="-1"></video>
+      <img class="still" alt="" hidden>
+    </div>
+    <p class="sentence" lang="en"></p>
+    <div class="events"></div>
+  </article>
+</template>
+</body>
+</html>

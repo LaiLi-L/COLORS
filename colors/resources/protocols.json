@@ -1,0 +1,167 @@
+{
+  "CUBES-COLORS": {
+    "protocol": "cubes-colors-0.1",
+    "counts": {
+      "train": 20,
+      "test": 20
+    },
+    "manifests": {
+      "train": "6aa83ff103724bc575c104c0a3955345ebffaa3085df2b6181069808d7fa402d",
+      "test": "d8e523517499b850730a6a78c8e507fda6c9cdb813c211a884ecf160d6962a26"
+    },
+    "checks": {
+      "palettes": 20,
+      "train_seeds": [
+        1001,
+        1050
+      ],
+      "test_seed": 43,
+      "main": 60,
+      "swaps": 20,
+      "demo_digest": "3cff23640546e18d0e24195a416854d706aabb0cf103b2a111f4a7da33545952",
+      "evaluation_digest": "ea6c27a8db02b2fcbb98ddebad54b148e077d265429c800955075ef77e41ca83"
+    }
+  },
+  "colors_pairs": {
+    "protocol": "pairs-visual-strict-0.1",
+    "counts": {
+      "train": 180,
+      "val": 60,
+      "id": 60,
+      "test": 60
+    },
+    "manifests": {
+      "train": "2ba4f95938f27807cef2ed798cf32540d7413812b203d99de211398c6a06e99d",
+      "val": "b7283bebfa952b752e616b57662ce6474fdaf8e8b958a28698915623dc449b8f",
+      "id": "172634999910f39774ff6a8fdaca7a251398c71d4fee60fa0e6e2af8ed76353a",
+      "test": "0accfecf9590e248001cd822d098f368c2dfe7f36974c2b66dc63b536a5e2e7b"
+    },
+    "checks": {
+      "target_pairs": {
+        "train": 18,
+        "val": 6,
+        "id": 6,
+        "test": 6
+      },
+      "heldout_visible_as_training_distractors": 0,
+      "heldout_target_count": 0
+    }
+  },
+  "colors_core": {
+    "protocol": "station-0.2",
+    "counts": {
+      "train": 180,
+      "val": 60,
+      "id": 540,
+      "test": 540
+    },
+    "manifests": {
+      "train": "334ade207042253c2e6cdbb815c8fce6ab0ddef5d60ea60adefa321364f15b76",
+      "val": "fc6067ffb6ebb273546d00055078d427653c0f5344e56189fa17dab0159cbf0b",
+      "id": "c6d6a6960f379e90e67b234b045c0bc293a09cf85a8729d49a5f87f9d206dc7f",
+      "test": "308cbc62af1b94b2db6c2fa14164e5daac544aa557577bea321e8a689212a4ba"
+    },
+    "checks": {
+      "unique_cells": {
+        "train": 180,
+        "val": 60,
+        "id": 60,
+        "test": 60
+      },
+      "pair_coverage": {
+        "01": 30,
+        "02": 60,
+        "12": 50
+      }
+    }
+  },
+  "colors_order_language": {
+    "protocol": "order-language-0.1",
+    "counts": {
+      "train": 12,
+      "val": 12,
+      "id": 36,
+      "test": 36
+    },
+    "manifests": {
+      "train": "8f2166e26d49806c82fade2976eb8b8c97ce4edb02fa32c4893b62d7f651b228",
+      "val": "7ea5f3a38c030b2220ec16daf481cdedbba027972cf3d65a8d8eacecc4bb252e",
+      "id": "4c1d910388e3203302a23f0c3eaf7c9c1e16f16affdf196068e79c7373cd1615",
+      "test": "3df49db4ea1890773a335a3ca6a324c2620377f35f5f7cfa3ac52b24163a015f"
+    },
+    "checks": {
+      "train_orders": 12,
+      "unseen_orders": 12,
+      "evaluation_layouts": 3,
+      "paraphrase_digest": "1a93760c35d0a35c3462fafbda325d5aa3e822f48e0ff0f6a178d124038cd52b",
+      "training_layouts": 10,
+      "episodes": 120,
+      "demo_digest": "8a8a28fd5849acf132b746a9875462cc0ea5aae28f7dee060634c3bad9d81be9"
+    }
+  },
+  "colors_length": {
+    "protocol": "length-0.1",
+    "counts": {
+      "train": 16,
+      "val": 16,
+      "id": 16,
+      "test": 48
+    },
+    "manifests": {
+      "train": "67b4329c45f890854cba75bd380c7c3971a817482d81f160e0c8450c35fa74cf",
+      "val": "a82002bc75c43fe65065de3ff0a127ffb24f1c77be5cdf52758186e333d209f1",
+      "id": "9a4fa81862832bd976cb38125302293bdfca8d6fef7cd477f2a00db03348f52b",
+      "test": "5a52052f9fe2685870649dd3bbd1c5673e2cd9f7ebd7a5efa17c0ea0fbd256c0"
+    },
+    "checks": {
+      "train_lengths": [
+        1,
+        2
+      ],
+      "test_lengths": [
+        3,
+        4
+      ],
+      "evaluation_layouts": 1,
+      "training_layouts": 10,
+      "episodes": 160,
+      "demo_digest": "fe941d1df0ee74b8854a7f1e1c7174a3f569d9fc5c4b5cb270408b7a65742893"
+    }
+  },
+  "colors_questions": {
+    "protocol": "colors_questions-0.1",
+    "counts": {
+      "diagnostic": 40
+    },
+    "manifests": {
+      "diagnostic": "4ee8a53c995b12e588370e2830b834386d27de201ca0ab450774dca139c84f51"
+    },
+    "checks": {
+      "scene_families": 10
+    }
+  },
+  "colors_compass": {
+    "protocol": "colors_compass-0.1",
+    "counts": {
+      "diagnostic": 10
+    },
+    "manifests": {
+      "diagnostic": "57146c75ae60e3c9eb67188d89faf08471d7a0338ad61329da2beca5d2eb026e"
+    },
+    "checks": {
+      "scene_families": 1
+    }
+  },
+  "colors_twins": {
+    "protocol": "colors_twins-0.1",
+    "counts": {
+      "diagnostic": 3
+    },
+    "manifests": {
+      "diagnostic": "a5793b71bbd25983d0c746fd8851308e28f688d590091b8db9344c7f7e5030bd"
+    },
+    "checks": {
+      "scene_families": 1
+    }
+  }
+}

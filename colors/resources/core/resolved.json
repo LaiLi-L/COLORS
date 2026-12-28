@@ -1,0 +1,1 @@
+{"config":{"fold":0,"layouts":3,"scope":"challenge","seed":43},"manifest_digest":"c19b3ae1be359b6da3e160357e2568ec68e0ef6f53f9dd52981b727ac5decbcf","n":1080,"policy":"frozen","protocol":"station-0.2","python":"3.11.14","system":"Windows","versions":{"mujoco":"3.2.3","numpy":"1.26.4","opencv-python":"4.11.0.86","robosuite":"1.5.1","scipy":"1.17.1"}}

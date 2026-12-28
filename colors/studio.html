@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="__MARK__">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>COLORS Studio · 选物与操作</title>
+<link rel="icon" href="data:,">
+<style>__CSS__</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="logo" aria-label="COLORS Studio"><img alt="" width="26" height="26" src="__MARK__">COLORS <span>Studio</span></div>
+<nav><span class="status"><i></i><span id="mode"></span></span><button id="jump-filters" hidden class="subtle">筛选</button><button id="how" class="subtle">使用说明</button></nav>
+</div></header>
+<main class="wrap">
+<aside class="filters">
+<div class="between"><h2 id="filter-title">筛选任务</h2><button id="reset" class="text">重置</button></div>
+<div class="field first"><label for="lower">总难度区间</label>
+<div class="bounds"><input id="lower" type="number" min="5" max="25" value="5" step="0.25" aria-label="最低总难度"><span>至</span>
+<input id="upper" type="number" min="5" max="25" value="25" step="0.25" aria-label="最高总难度"></div></div>
+<div id="axes">
+<div class="field"><div class="between"><label for="color">颜色近邻</label><label id="free-label" class="micro"><input type="checkbox" id="free" checked> 随机</label></div>
+<select id="band" aria-label="筛选颜色近邻"><option value="">全部近邻程度</option><option value="0">0.00 – 0.33</option><option value="1">0.33 – 0.67</option><option value="2">0.67 – 1.00</option></select>
+<div id="slider"><input type="range" id="color" min="0" max="1" step=".01" value=".50"><output id="color-readout">0.50</output></div></div>
+<div class="field"><label for="shape">形状干扰</label><select id="shape"></select></div>
+<div class="field"><label for="space">起始方位</label><select id="space"></select></div>
+<div class="field"><label for="operation">操作类型</label><select id="operation"></select></div>
+<div class="field"><label for="sequence">步骤与顺序</label><select id="sequence"></select></div>
+</div>
+<details id="more"><summary>颜色族与目的地</summary><div class="field"><label for="hue">目标颜色</label><select id="hue"></select></div><div class="field"><label for="goal">首步目标</label><select id="goal"></select></div></details>
+<div id="seed-row" class="field"><label for="seed">随机种子</label><div class="seed"><input id="seed" type="number" min="0" max="2147483647" value="43" step="1"><button id="reroll" aria-label="新种子" title="新种子">↻</button></div></div>
+<button id="generate" class="primary wide">换一题</button>
+<p class="muted" id="count" role="status"></p>
+</aside>
+<section class="workspace">
+<div class="between queue">
+<div class="group"><span id="qid">准备任务</span><span id="type" class="tag" hidden></span></div>
+<div class="group"><button id="prev" class="square" aria-label="上一题">←</button><button id="next" class="square" aria-label="下一题">→</button></div>
+</div>
+<div id="alert" role="alert" hidden></div>
+<div id="busy" role="status" hidden><span class="spinner"></span><span id="work-status">正在读取</span></div>
+<div id="empty" hidden><h1>没有符合条件的题目</h1><p>放宽一个条件，或重置筛选查看完整题库。</p><button id="clear-empty" class="primary">查看全部</button></div>
+<article id="task" hidden>
+<div class="instruction"><h1 id="heading"></h1><ol id="steps" hidden></ol>
+<details id="english"><summary>英文原始指令</summary><p lang="en" id="prompt"></p></details></div>
+<div class="experiment">
+<div class="board">
+<div class="between switches">
+<div class="group views"><button id="scene" aria-pressed="true">初始场景</button><button id="input" aria-pressed="false">策略输入</button><button id="last" aria-pressed="false">终态</button></div>
+<button id="play" class="secondary">▶　示教回放</button>
+</div>
+<div id="display" class="display">
+<img id="view" alt="真实仿真相机图像，点击物体选择第一步">
+<video id="video" muted playsinline controls preload="metadata" hidden></video>
+<div id="marks" aria-label="可选物体"></div>
+<span id="camera" aria-hidden="true">DESK</span>
+</div>
+<div class="answer">
+<div class="between choices"><strong>先抓哪个？</strong><div class="group" id="choices"></div><button class="text" id="reveal">查看答案</button></div>
+<p id="feedback" aria-live="polite">按画面从左到右编号。点击物体或按数字键 1–4。</p>
+</div>
+</div>
+<div class="readout">
+<section class="card">
+<div class="between"><h2>出题难度</h2><span class="score" id="total"></span></div>
+<div id="levels"></div>
+<div id="variants" hidden>
+<span>只改干扰方块的颜色</span>
+<div role="group" aria-label="保持当前布局，切换颜色近邻"><button data-mix="0">远</button><button data-mix="0.5">中</button><button data-mix="1">近</button></div>
+</div>
+<div class="measures"><div class="between"><span>实测 ΔE76</span><b id="de"></b></div><div class="between"><span>亮度差 ΔL*</span><b id="dl"></b></div><div class="between"><span>方位边界余量</span><b id="margin"></b></div></div>
+<p id="photo-status"></p>
+</section>
+<section class="card timeline"><div class="between"><h2>操作事件</h2><span id="duration"></span></div>
+<div id="events"></div><p id="verdict" class="muted"></p></section>
+</div>
+</div>
+<footer class="between"><span class="muted" id="foot"></span><div class="group"><button id="copy" class="text">复制复现命令</button><a id="download" href="#" download>导出任务 JSON ↓</a></div></footer>
+</article>
+</section>
+</main>
+<dialog id="guide"><div class="between"><h2>怎样使用 Studio</h2><button class="square" id="close" aria-label="关闭说明">×</button></div>
+<h3>先选，再看回放</h3><p>以桌边观察者为准，图像右方是右，靠近自己是前。灰色小方台是中央标记，左侧是高台，右侧是开口槽。所有指代绑定初态，后续移动不改变对象身份。</p>
+<p id="guide-mode"></p>
+<h3>出题筛选</h3><p>颜色近邻参数从 0 到 1，数值越高，干扰物材质越接近目标。形状、空间、操作和序列各取 1 至 5。筛选总分为 1 + 4 × 颜色近邻 + 其余四轴之和。ΔE76 与 ΔL* 从策略输入画面测量。</p>
+<h3>判分与复现</h3><p>“任意顺序”允许多种起手。严格通过要求最终目标和过程同时满足。点击物体练习选出第一步目标，再用专家回放核对答案。导出的 JSON 包含初态、答案和依赖关系，可用于复现。策略评测使用相机画面、本体状态和指令。</p>
+<p>键盘可使用左右方向键换题，数字键选择。单击事件可以跳转，按 Esc 关闭此窗口。</p>
+</dialog>
+<script>const BOOT=__BOOT__;</script>
+<script>__SCRIPT__</script>
+</body></html>

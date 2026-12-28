@@ -1,0 +1,23 @@
+# Edit selectors or goals, then run colors-bench demo --program recipes/my_first_stack.yaml
+format: colors-program-v1
+name: plum-tower
+seed: 43
+arena: station
+objects:
+  - {color: purple, shape: cube, xy: [-0.18, -0.114]}
+  - {color: purple, shape: cube, mix: 0.18, xy: [0.06, -0.115]}
+  - {color: purple, shape: cylinder, xy: [-0.06, -0.125]}
+  - {color: orange, shape: sphere, xy: [0.18, -0.110]}
+steps:
+  - id: base
+    select: {color: purple, shape: cube, shade: darker}
+    goal: right
+  - id: top
+    select: {color: purple, shape: cylinder}
+    goal: on
+    anchor: base
+  - id: store
+    select: {color: orange}
+    goal: inside
+order: BEFORE
+before: [[base, top]]

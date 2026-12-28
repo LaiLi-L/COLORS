@@ -1,0 +1,102 @@
+{
+  "accepted_families": 360,
+  "attempts": 368,
+  "rejected_families": 8,
+  "reasons": {
+    "ambiguous_second_pair": 5,
+    "shade_ambiguous": 3
+  },
+  "design": {
+    "test": {
+      "n": 540,
+      "cells": 60,
+      "slots": {
+        "1": 135,
+        "2": 135,
+        "3": 135,
+        "0": 135
+      },
+      "ids": {
+        "obj1": 135,
+        "obj0": 135,
+        "obj3": 135,
+        "obj2": 135
+      },
+      "marginals": [
+        {
+          "red": 90,
+          "orange": 90,
+          "yellow": 90,
+          "green": 90,
+          "blue": 90,
+          "purple": 90
+        },
+        {
+          "cube": 108,
+          "cuboid": 108,
+          "cylinder": 108,
+          "sphere": 108,
+          "triangular_prism": 108
+        },
+        {
+          "left": 54,
+          "front_right": 54,
+          "front_left": 54,
+          "inside": 54,
+          "behind": 54,
+          "on": 54,
+          "front": 54,
+          "back_right": 54,
+          "right": 54,
+          "back_left": 54
+        }
+      ]
+    },
+    "id": {
+      "n": 540,
+      "cells": 60,
+      "slots": {
+        "3": 135,
+        "0": 135,
+        "1": 135,
+        "2": 135
+      },
+      "ids": {
+        "obj2": 135,
+        "obj1": 135,
+        "obj0": 135,
+        "obj3": 135
+      },
+      "marginals": [
+        {
+          "red": 90,
+          "orange": 90,
+          "yellow": 90,
+          "green": 90,
+          "blue": 90,
+          "purple": 90
+        },
+        {
+          "cube": 108,
+          "cuboid": 108,
+          "cylinder": 108,
+          "sphere": 108,
+          "triangular_prism": 108
+        },
+        {
+          "front": 54,
+          "back_right": 54,
+          "right": 54,
+          "back_left": 54,
+          "left": 54,
+          "front_right": 54,
+          "front_left": 54,
+          "inside": 54,
+          "behind": 54,
+          "on": 54
+        }
+      ]
+    }
+  },
+  "manifest_digest": "c19b3ae1be359b6da3e160357e2568ec68e0ef6f53f9dd52981b727ac5decbcf"
+}

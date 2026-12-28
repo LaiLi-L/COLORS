@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "colors-bench"
+version = "0.3.0"
+description = "Language-guided tabletop manipulation with controlled compositional splits"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "DATA-LICENSE.md"]
+authors = [{name = "LaiLi-L"}]
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0.2,<7"]
+
+[project.optional-dependencies]
+data = ["numpy==1.26.4","h5py>=3.10","Pillow>=10"]
+sim = ["robosuite==1.5.1","mujoco==3.2.3","numpy==1.26.4","scipy>=1.11","h5py>=3.10","opencv-python<4.12","numba>=0.59","Pillow>=10"]
+test = ["pytest>=8"]
+
+[project.urls]
+Repository = "https://github.com/LaiLi-L/COLORS"
+Documentation = "https://github.com/LaiLi-L/COLORS/tree/main/docs"
+Releases = "https://github.com/LaiLi-L/COLORS/releases"
+
+[project.scripts]
+colors-bench = "colors.cli:main"
+
+[tool.setuptools]
+packages = ["colors", "protocols"]
+
+[tool.setuptools.package-data]
+colors = ["studio.html", "studio.css", "studio.js", "mark.svg", "workbench.html", "workbench.css", "workbench.js", "resources/*.json", "resources/core/*.json", "resources/core/*.jsonl"]
+protocols = ["cubes-colors-0.1.md", "generator-0.3.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

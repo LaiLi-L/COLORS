@@ -1,0 +1,28 @@
+name: atomic_only_180
+seed: 43
+catalog:
+  colors: [red, orange, yellow, green, blue, purple]
+  shapes: [cube, cuboid, cylinder, sphere, triangular_prism]
+  relations: [left, right, front, behind, front_left, front_right, back_left, back_right, on, inside]
+split:
+  kind: triple_pair_covered
+  fold: 0
+  holdout_scope: instructed_goal
+  group_by: scene_family_id
+  exclusions_apply_to: all_training_stages
+train:
+  budget: {unit: accepted_episodes, total: 180}
+  sampler: balanced_without_replacement
+  layouts_per_cell: 12
+  sources:
+    - {pool: color_only, weight: 1}
+    - {pool: shape_only, weight: 1}
+    - {pool: relation_only, weight: 1}
+  expert: scripted
+eval:
+  probes: [matched_id, heldout_test]
+  difficulty_axis: color
+  levels: [far, mid, near]
+  layouts_per_cell: 3
+  policy_seeds: [11]
+  freeze_manifest: true

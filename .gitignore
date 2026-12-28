@@ -1,0 +1,23 @@
+.venv/
+.venv-*/
+/weights/
+/outputs/
+.cache/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+runs/
+build/
+dist/
+# Local project files and credentials
+/COLORS.md
+/PROJECT_STATUS.md
+/temp_*
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db

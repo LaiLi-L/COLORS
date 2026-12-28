@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <link rel="icon" href="mark.svg">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>COLORS · Robot Manipulation Benchmark</title>
+  <link rel="stylesheet" href="cubes/style.css">
+  <link rel="stylesheet" href="home.css">
+  <script src="cubes/data.js" defer></script>
+  <script src="cubes/viewer.js" data-media="cubes/" defer></script>
+  <script src="catalog.js" defer></script>
+  <script src="home.js" defer></script>
+</head>
+<body>
+<header id="top">
+  <a class="brand" href="#introduction" aria-label="COLORS 首页"><img width="28" height="28" src="mark.svg" alt="">COLORS</a>
+  <nav aria-label="项目导航">
+    <a href="#introduction">Introduction</a><a href="#benchmark">Benchmark</a><a href="#studio">Studio</a>
+  </nav>
+  <a class="repository" href="https://github.com/LaiLi-L/COLORS" rel="noopener">GitHub <span>↗</span></a>
+</header>
+<main>
+  <section id="introduction" aria-label="COLORS Introduction">
+    <div class="headline">
+      <div class="kicker">01　/　COLORS INTRODUCTION</div>
+      <h1>Change one word.<br class="small"> <span>Pick another cube.</span></h1>
+      <p>同一个场景，只换指令里的颜色词。机器人能选对方块吗？</p>
+    </div>
+    <div class="intro">
+      <div class="example-name"><b>Cubes-Colors</b> <span>1.2 easy</span><span>脚本专家演示</span></div>
+      <div id="catalog">
+        <label for="scene">任务</label>
+        <button id="prev" aria-label="上一组颜色">←</button>
+        <select id="scene" aria-label="选择任务"></select>
+        <button id="next" aria-label="下一组颜色">→</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="modes" role="group" aria-label="对照条件">
+        <button id="prompt" aria-pressed="true">同图换指令</button>
+        <button id="swap" aria-pressed="false">同指令换位置</button>
+      </div>
+      <button id="input" aria-pressed="false">查看策略首帧</button>
+    </div>
+    <div id="stage" class="pair"></div>
+    <div class="transport" id="transport">
+      <button id="play" aria-label="播放或暂停">播放</button>
+      <button id="back" aria-label="回到开头">重播</button>
+      <input type="range" id="seek" aria-label="回放帧" min="0" max="200" step="1" value="0">
+      <output id="time" for="seek">0.00 / 10.00 s</output>
+      <select id="speed" aria-label="回放倍速">
+        <option value="0.5">0.5×</option><option value="1">1×</option>
+        <option value="2" selected>2×</option><option value="4">4×</option>
+      </select>
+    </div>
+    <p id="note" role="status"></p>
+    <noscript>请启用 JavaScript 查看对照回放。</noscript>
+    <details class="inspection">
+      <summary>在本地运行这组任务</summary>
+      <div class="code"><code id="command"></code><button id="copy">复制命令</button></div>
+      <p class="muted">命令跟随上方选择。同图换指令时运行左侧任务，交换颜色时运行换色后的任务。</p>
+    </details>
+  </section>
+
+  <section id="benchmark" aria-labelledby="bench-title">
+    <div class="kicker">02　/　TASK SUITES</div>
+    <h2 id="bench-title">COLORS Benchmark</h2>
+    <p class="deck">五套训练与评测任务，三套独立诊断。选择研究问题，查看任务划分、首帧和运行命令。</p>
+    <div class="suite-tabs" role="group" aria-label="切换任务套件" id="suites"></div>
+    <div class="suite-body">
+      <div class="suite-image"><img id="suite-img" alt=""><span id="scene-caption"></span></div>
+      <div class="suite-info">
+        <div class="example-name"><b id="suite-title"></b><img id="suite-tag" alt="" height="18" hidden></div>
+        <div id="suite-preview" hidden>
+          <a href="../protocols/generator-0.3.md#套件级评分" title="六轴难度评分说明"><img id="suite-axes" width="306" height="48" alt=""></a>
+          <a id="suite-video" href="#introduction"></a>
+        </div>
+        <span id="count"></span>
+        <p id="aim"></p>
+        <p id="partitions"></p>
+        <p id="example" lang="en"></p>
+        <div class="snippet"><div class="code-head">
+          <button id="shell-tab" aria-pressed="true">Terminal</button><button id="python-tab" aria-pressed="false">Python</button>
+          <button id="train-tab" aria-pressed="false">示教</button>
+          <button id="copy-snippet">复制</button>
+        </div><pre><code id="snippet"></code></pre></div>
+        <p class="hint" id="availability"></p>
+        <div class="resources"><a id="studio-task" href="downloads/COLORS-Studio-0.3.0.html">在 Studio 中打开 ↗</a><a href="benchmark-roadmap.md">套件与分区 ↗</a><a href="dataset.md">示教使用指南 ↗</a><a href="https://github.com/LaiLi-L/COLORS/releases/tag/v0.3.0">Release ↗</a></div>
+      </div>
+    </div>
+    <div id="cube-details">
+      <details open class="task-list">
+        <summary>20 个任务与训练示教</summary>
+        <p>每组从六种具名颜色中选三种。立方体边长 40 mm，三个位置的横向和纵深坐标分别扰动 ±10 mm。每回合只抓一个，最后 1 秒须稳定抬高至少 28 mm。</p>
+        <p>每组 50 条预采集示教，默认目标 16 条，另两种颜色各 17 条。每条使用不同的初始布局。训练时按回合读取英文指令。</p>
+        <div class="filter"><label for="hue">按颜色筛选</label><select id="hue"><option value="">全部颜色</option></select><span id="matches"></span></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>ID</th><th>左</th><th>中</th><th>右</th><th>默认目标</th><th>示教</th><th>预览</th></tr></thead>
+          <tbody id="table-body"></tbody>
+        </table></div>
+        <div id="data-links" class="resources">
+          <a id="guide" href="dataset.md">数据格式 ↗</a>
+          <a href="benchmark-roadmap.md">任务划分 ↗</a>
+          <a href="../protocols/cubes-colors-0.1.md">评测协议 ↗</a>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="studio" aria-labelledby="studio-title">
+    <div class="kicker">03　/　LOCAL TOOLS</div>
+    <h2 id="studio-title">COLORS Studio</h2>
+    <p class="deck">浏览套件、切换指令，将方块场景复制到编辑器中调整布局。</p>
+    <div class="studio-layout">
+      <div class="studio-copy">
+        <div class="example-name"><b>Studio 0.3.0</b><span>离线版</span></div>
+        <p>单文件离线版可直接打开。拖动 1 至 5 个方块，选颜色、边长与目标，用 JSON 保存或恢复场景。</p>
+        <div class="download-row">
+          <a class="download" id="studio-open" href="downloads/COLORS-Studio-0.3.0.html">打开 Studio <span>↗</span></a>
+          <a class="inline" id="studio-download" href="downloads/COLORS-Studio-0.3.0.html" download>下载离线版 ↓</a>
+        </div>
+        <p class="hint">本机版可渲染相机画面并运行物理仿真。安装 sim 依赖后运行以下命令。</p>
+        <div class="code"><code>colors-bench studio --open</code><button id="copy-studio">复制</button></div>
+      </div>
+      <img class="studio-preview" src="studio-preview.png" alt="COLORS Studio 离线题库与仿真回放预览" loading="lazy">
+    </div>
+    <details class="release">
+      <summary>Release　·　版本说明与校验</summary>
+      <p>Studio 0.3.0 与命令行共用套件和任务编号。离线画布展示物体布局，本机版可对照仿真画面、过程事件和判分。Cubes-Colors 使用 <code>cubes-colors-0.1</code> 协议。</p>
+      <p class="sha" id="studio-sha"></p>
+    </details>
+    <details class="release" open>
+      <summary>Config　·　配置与示例</summary>
+      <div class="config-grid">
+        <div><a href="downloads/cubes.json" download>cubes.json ↓</a><p>在 Studio 导入方块场景，或在本机执行。</p><code>colors-bench demo --config cubes.json</code></div>
+        <div><a href="downloads/my_first_stack.yaml" download>my_first_stack.yaml ↓</a><p>用命令行定义物体、目标和先后顺序。</p><code>colors-bench demo --program my_first_stack.yaml</code></div>
+      </div>
+      <p class="muted">在下载文件所在目录执行命令。YAML 由命令行加载，实时界面生成的任务可另存为 JSON。</p>
+    </details>
+  </section>
+</main>
+<footer><span>COLORS　/　Compositional Learning of Object Relations and Sequences</span><span id="version"></span></footer>
+<template id="panel">
+  <article>
+    <div class="caption">
+      <span class="letter"></span><span class="title"></span>
+      <div class="targets" role="group"></div>
+    </div>
+    <div class="canvas">
+      <video playsinline muted preload="auto" tabindex="-1"></video>
+      <img class="still" alt="" hidden>
+    </div>
+    <p class="sentence" lang="en"></p>
+    <div class="events"></div>
+  </article>
+</template>
+</body>
+</html>
