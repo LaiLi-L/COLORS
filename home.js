@@ -685,6 +685,10 @@
     toggle.lang = tr("zh-CN", "en");
     toggle.textContent = tr("中文", "English");
     $("readme").href = release + tr("#readme", "/blob/main/README.zh-CN.md");
+    const guides = location.protocol === "file:" ? "" : release + "/blob/main/docs/";
+    $("studio-guide").href = guides + "studio.md" + tr("", "#中文说明");
+    $("studio-install").href = guides + tr("installation.md#install-from-the-source-tree-with-uv",
+      "getting-started.md#从源码安装");
     preview.alt = tr(previewAlt, preview.dataset.altZh);
     text("studio-meta", tr("Data ", "数据 ") + tag + " · " + (studio.bytes / 1048576).toFixed(1) +
       tr(" MiB · Works offline", " MiB · 支持离线使用"));
