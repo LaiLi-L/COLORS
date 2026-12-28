@@ -585,8 +585,8 @@ def check_matched_simulation(page, folder):
     print("checked selected matched task and 20 Hz simulation", flush=True)
 
 
-def check_library(page, folder, recordings):
-    assert page.locator("[data-suite]").count() == 8
+def check_library(page, folder, recordings, classic_only):
+    assert page.locator("[data-suite]").count() == (8 if classic_only else 9)
     for node in page.locator("[data-suite]").all():
         node.click()
         check_suite(page, node)
@@ -966,7 +966,7 @@ def run(
                 check_comparisons(page, folder, classic_only)
                 if not classic_only:
                     check_training(page, folder, matched_recordings)
-                check_library(page, folder, recordings)
+                check_library(page, folder, recordings, classic_only)
             check_editor(page, folder)
             page.locator("#library").click()
             suites = ["CUBES-COLORS"]
@@ -976,6 +976,8 @@ def run(
                     "colors_order_language",
                     "colors_twins",
                 ] + suites
+                if not classic_only:
+                    suites.insert(0, "colors_matched")
             for width in (1080, 800, 450, 390, 381, 340, 320):
                 page.set_viewport_size(dict(width=width, height=820))
                 for name in suites:
@@ -987,6 +989,8 @@ def run(
                         == "true"
                     )
                     no_overflow(page)
+                # Resume the one-cube edit after checking every library view.
+                assert page.locator("#title").inner_text() == "Cubes-Colors"
                 page.locator("#edit").click()
                 check_editor_layout(page, 1)
                 page.locator("#library").click()

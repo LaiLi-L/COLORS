@@ -52,7 +52,7 @@ assert moved.language == task.language
 assert moved.objects != task.objects
 ```
 
-Use `color`, `shape`, `space` or `position` as the comparison axis. In Studio, **Compare** opens the two views together. **Training data** selects a recorded scene and its four or eight prompts. Export A or B as JSON and pass the file to `colors.load_task`.
+Use `color`, `shape`, `space` or `position` as the comparison axis. In [Studio Beta](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library), select **Primitives-Contrasts** and the same split and task ID as in Python. **Seen** corresponds to `id` and **Held out** to `test`. Click **Compare** beside the instruction to open that task as A. Export A or B as JSON and pass the file to `colors.load_task`. For training recordings, **Compare → Training data** shows all four or eight prompts for the selected start.
 
 ```sh
 colors-bench list --series all

@@ -4,7 +4,9 @@
 
 ## Edit tasks across suites
 
-The [web editor](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html) and local Studio use the same task format. Start in **Task library**, choose a suite, split and task, then click **Edit a copy**. In **Compare**, activate A or B first. To edit a matched demonstration, open **Training data**, select its task and demo, then copy it.
+The [web editor](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html) and local Studio use the same task format. Start in **Task library**, choose any of the six benchmark suites or three diagnostics, select a split and task, then click **Edit a copy**. In **Compare**, activate A or B first.
+
+For **Primitives-Contrasts**, choose **Train**, **Validation**, **Seen** or **Held out**. Task IDs start at zero in each split, matching Python. In **Train**, select **Task definition** for the registered prompt or one of its 50 demonstrations for a specific start. Click **Compare** next to the instruction to see the other prompts at that start. For **Seen** and **Held out**, the same button opens the selected task as A.
 
 - Drag an object or use the arrow keys to move it by 1 mm. Hold Shift for 10 mm.
 - For a scene with different shapes, choose an object and set its shape and color. Edit the target and destination of each step. Check the English instruction as you work.
@@ -103,6 +105,8 @@ colors-bench demo --config tasks.json --task-id 2 --no-video
 ## 中文说明
 
 网页版、离线 HTML 和本机 Studio 共用同一编辑器。从「任务库」选套件、分区和题号，点「编辑副本」即可修改场景。混合形状任务可调整物体位置、形状、颜色与每一步的操作对象和目标位置。方向键每次移动 1 毫米，按住 Shift 每次移动 10 毫米。
+
+「任务库」列出全部 6 套评测和 3 套诊断。选择 Primitives-Contrasts 后，可直接按 Python 题号进入「训练」「验证」「已见」或「留出」，每个分区从 0 编号。训练题可选「任务定义」或指定 50 条示教中的一条。点指令旁的「对照」，可切换该初态下的其他训练指令。在「已见」和「留出」中，点「对照」会以当前题为 A 打开配对。
 
 1. 在「方块编辑器」拖动方块，或在右侧输入毫米坐标。轮廓表示当前编辑的方块，白色圆点表示抓取目标。目标颜色须唯一。
 2. 从画布下方选择目标，在上方选择动作，也可以直接点桌面、托盘或平台。再次点选同一落点会恢复抓起保持。点「生成四动作对照」可从同一初态出四道题。

@@ -35,7 +35,13 @@ function fromRow(name,row,key=row.variant,recording=null){
     return d;
   }
   const v=recording||row.variants[key];
-  return fromObjects(name,v.objects||row.objects,v.plan,v.language);
+  return draftFromPrompt(name,v.objects||row.objects,v);
+}
+function draftFromPrompt(name,objects,{plan,cell,language}){
+  if(plan)return fromObjects(name,objects,plan,language);
+  const [color,shape,goal]=cell;
+  const target=objects.find(o=>o.color===color&&o.shape===shape);
+  return fromObjects(name,objects,[[target.id,goal,""]],language);
 }
 // Resolve an already validated reference without changing the displayed task.
 function fromReference(ref){
@@ -45,11 +51,8 @@ function fromReference(ref){
     const row=suite.sections[demo?"train":ref.split][ref.task_id];
     return fromRow(suite.name,row,ref.variant,demo?row.demos[ref.demo_id]:null);
   }
-  const {objects,plan,cell,language}=extension.lookup(ref);
-  if(plan)return fromObjects(catalog.name,objects,plan,language);
-  const [color,shape,goal]=cell;
-  const target=objects.find(o=>o.color===color&&o.shape===shape);
-  return fromObjects(catalog.name,objects,[[target.id,goal,""]],language);
+  const prompt=extension.lookup(ref);
+  return draftFromPrompt(catalog.name,prompt.objects,prompt);
 }
 function fromSelection(){return fromReference(config());}
 function sceneShade(d,i){
@@ -320,23 +323,22 @@ function renderSceneEditor(){
 // Start from a single catalog task or a contiguous range. Every copy has its
 // own reset point. Source tasks and saved links never change in place.
 function openTemplate(fromLibrary=false){
-  const options=suites.map(s=>[s.name,sceneTitle(s.name)]);
-  if(catalog.name)options.push([catalog.name,catalog.title]);
+  const options=librarySuites().map(s=>[s.name,sceneTitle(s.name)]);
   fillOptions("sceneTemplate",options,fromLibrary?spec.name:editing?editableName(draft):comparison?selectedCase().ref.suite||catalog.name:sceneName());
   templateSplits(fromLibrary);
   $("newScene").showModal();
 }
 function templateSplits(fromLibrary){
-  const s=suites.find(s=>s.name===$("sceneTemplate").value);
-  const options=s?Object.keys(s.sections).map(g=>[g,labels[g]+" · "+s.splits[g]]):
-    [["control",L("Control","对照")],["crossed",L("Crossed","交叉")]];
-  fillOptions("sourceSplit",options,fromLibrary?split:s?s.splits.test?"test":"diagnostic":"control");
+  const s=librarySuites().find(s=>s.name===$("sceneTemplate").value);
+  const options=Object.keys(s.splits).map(g=>[g,labels[g]+" · "+s.splits[g]]);
+  if(s===extension.library)options.push(["control",L("Control scenes","对照场景")],["crossed",L("Crossed scenes","交叉场景")]);
+  fillOptions("sourceSplit",options,fromLibrary?split:s===extension.library?"control":s.splits.test?"test":"diagnostic");
   templateRange(fromLibrary);
 }
 function templateSource(){
   const name=$("sceneTemplate").value,group=$("sourceSplit").value;
-  const s=suites.find(s=>s.name===name);
-  if(s){
+  const s=librarySuites().find(s=>s.name===name);
+  if(Object.hasOwn(s.sections,group)){
     const rows=s.sections[group];
     return {count:rows.length,get:i=>fromRow(name,rows[i])};
   }
@@ -353,7 +355,7 @@ function templateRange(fromLibrary){
   $("firstTask").max=$("lastTask").max=total-1;
   $("firstTask").value=start;
   $("lastTask").value=fromLibrary?Math.min(total-1,start+quota-1):start;
-  const pairs=catalog.name===$("sceneTemplate").value;
+  const pairs=["control","crossed"].includes($("sourceSplit").value);
   text("sourceRange",(pairs?L("Scene IDs 0–","场景编号 0–"):L("IDs 0–","编号 0–"))+(total-1)+L(" · "+quota+" slots available"," · 可加入 "+quota+" 题"));
   countSelection();
 }

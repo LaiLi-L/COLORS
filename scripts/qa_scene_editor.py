@@ -58,6 +58,9 @@ def check_linked_set(page, address, classic):
         if spec.demonstrations:
             refs.append(task_reference(name, 0, demo_id=spec.demos_per_task - 1))
     refs.append(task_reference("CUBES-COLORS", 0, split="test", variant="swap"))
+    if not classic:
+        for split in ("train", "val", "id"):
+            refs.append(task_reference("colors_matched", 119, split=split))
     rows = (refs * 32)[:256]
     source = dict(version="colors-task-set-1", kind="task_set", tasks=rows)
     originals = load_task_set(source)
@@ -108,7 +111,98 @@ def check_linked_set(page, address, classic):
     )
 
 
-def run_page(page, address, classic):
+def check_study_library(page, address):
+    name = "colors_matched"
+    page.goto(address + "#library")
+    page.reload()
+    page.locator(f'[data-suite="{name}"]').click()
+    assert page.inner_text("#suiteCount") == "6"
+    assert page.inner_text("#diagnosticCount") == "3"
+    for i, split in enumerate(("train", "val", "id", "test")):
+        page.locator("#splits button").nth(i).click()
+        last = describe(name).splits[split] - 1
+        page.fill("#number", str(last))
+        page.locator("#number").press("Enter")
+        if split == "train":
+            page.select_option("#demoSelect", "49")
+            selected = task_reference(name, last, demo_id=49)
+            assert json.loads(download(page, "#save")) == selected
+            page.locator("#openCompare").click()
+            assert json.loads(download(page, "#save")) == selected
+            page.locator("#library").click()
+            page.select_option("#demoSelect", "")
+        ref = task_reference(name, last, split=split)
+        assert json.loads(download(page, "#save")) == ref
+        original = load_task(ref)
+        assert page.text_content("#language") == original.language
+        if split in ("id", "test"):
+            page.locator("#openCompare").click()
+            assert json.loads(download(page, "#save")) == ref
+            page.locator("#library").click()
+            page.locator("#editSplit").click()
+            assert page.input_value("#sourceSplit") == split
+            assert page.input_value("#firstTask") == str(last)
+            page.locator("#createScenes").click()
+        else:
+            page.locator("#copyTask").click()
+        assert read_scene(page)[0] == draft(name, original)
+        page.locator("#library").click()
+    assert page.inner_text("#setCount") == "4"
+    print("Checked registered train, validation, seen and held-out IDs", flush=True)
+
+
+def check_all_prompts(page, address):
+    """Round-trip every study entry through actual file import and batch editing."""
+    name = "colors_matched"
+    spec = describe(name)
+    refs = [
+        task_reference(name, i, split=split)
+        for split, count in spec.splits.items()
+        for i in range(count)
+    ]
+    refs.extend(
+        task_reference(name, i, demo_id=j)
+        for i in range(spec.splits["train"])
+        for j in range(spec.demos_per_task)
+    )
+    page.goto(address + "#library")
+    page.reload()
+    for offset in range(0, len(refs), 256):
+        group = refs[offset : offset + 256]
+        source = dict(version="colors-task-set-1", kind="task_set", tasks=group)
+        filename = f"set-{offset}.json"
+        if offset:
+            page.once("dialog", lambda dialog: dialog.accept())
+        page.locator("#upload").set_input_files(
+            dict(
+                name=filename,
+                mimeType="application/json",
+                buffer=json.dumps(source).encode(),
+            )
+        )
+        page.wait_for_function(
+            "file => document.querySelector('#message').textContent === 'Imported ' + file",
+            arg=filename,
+        )
+        assert json.loads(download(page, "#saveSet")) == source
+        page.locator("#manageSet").click()
+        assert page.locator("#taskRows input:checked").count() == len(group)
+        page.locator("#applyBatch").click()
+        saved = json.loads(download(page, "#saveSet"))
+        originals = load_task_set(source)
+        assert saved["tasks"] == [draft(name, task) for task in originals]
+        for copy, original in zip(load_task_set(saved), originals, strict=True):
+            assert copy.language == original.language and copy.steps == original.steps
+        page.locator("#manageSet").click()
+        page.select_option("#batchOperation", "restore")
+        page.locator("#selectAll").check()
+        page.locator("#applyBatch").click()
+        assert json.loads(download(page, "#saveSet")) == source
+        if offset % 2048 == 0 or offset + len(group) == len(refs):
+            print("Matched entries", offset + len(group), "/", len(refs), flush=True)
+
+
+def run_page(page, address, classic, all_prompts=False):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto(address)
@@ -118,7 +212,8 @@ def run_page(page, address, classic):
     keys = page.locator("[data-suite]").evaluate_all(
         "nodes=>nodes.map(x=>x.dataset.suite)"
     )
-    assert len(keys) == 8
+    assert len(keys) == (8 if classic else 9)
+    assert ("colors_matched" in keys) == (not classic)
     for key in keys[1:]:
         page.locator(f'[data-suite="{key}"]').click()
         original = load_task(json.loads(download(page, "#save")))
@@ -263,6 +358,10 @@ def run_page(page, address, classic):
         )
         assert download(page, "#saveSet") == raw
     check_linked_set(page, address, classic)
+    if not classic:
+        check_study_library(page, address)
+        if all_prompts:
+            check_all_prompts(page, address)
     assert not errors, errors
     print(
         "Checked mixed set, invalid import, both comparison sides and responsive layouts",
@@ -274,8 +373,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("studio")
     parser.add_argument("--classic-only", action="store_true")
+    parser.add_argument("--all-prompts", action="store_true")
     parser.add_argument("--channel", default="msedge")
     args = parser.parse_args()
+    if args.classic_only and args.all_prompts:
+        parser.error("--all-prompts requires the full Studio catalog")
     with sync_playwright() as api:
         browser = api.chromium.launch(channel=args.channel, headless=True)
         page = browser.new_page(
@@ -286,6 +388,6 @@ if __name__ == "__main__":
             page.context.set_offline(True)
             address = Path(address).resolve().as_uri()
         try:
-            run_page(page, address, args.classic_only)
+            run_page(page, address, args.classic_only, args.all_prompts)
         finally:
             browser.close()

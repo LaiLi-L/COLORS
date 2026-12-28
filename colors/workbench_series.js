@@ -39,6 +39,48 @@ extension.icons=glyphs=>{
   glyphs.prevPrompt=glyphs.back;
   glyphs.nextPrompt=glyphs.next;
 };
+extension.definition=()=>({
+  desc:L("Matched comparisons","同场景对照"),
+  question:L("Change the color, shape or destination in one scene. Compare also lets you move the objects and keep the instruction fixed.","在同一场景中切换颜色、形状或落点。在「对照」中也可保持指令不变，只移动物体。"),
+  path:"M3 3h8v8H3z M16 4a4 4 0 1 0 .1 0 M3 16h8v5H3z M14 18h7 M17.5 14v8"
+});
+
+// Both views share the same prompts, object coordinates and canonical IDs.
+// Keep the 6,000 recorded layouts lazy when browsing the evaluation tasks.
+function studyLibrary(source, trainingData){
+  const [count,repeats]=source.training;
+  const row=entry=>({
+    objects:entry.objects,steps:1,variant:"main",variants:{main:entry}
+  });
+  const sections={
+    get train(){
+      const data=trainingData();
+      const tasks=data.prompts.map((prompt,id)=>{
+        const recording=i=>{
+          const item=data.select(id,i);
+          return {...prompt,objects:item.objects,episode_id:item.ref.episode_id,camera_hz:i===0?20:1};
+        };
+        const task=row(recording(0));
+        let demos;
+        Object.defineProperty(task,"demos",{get(){
+          return demos??=Array.from({length:repeats},(_,i)=>recording(i));
+        }});
+        return task;
+      });
+      Object.defineProperty(this,"train",{value:tasks});
+      return tasks;
+    },
+    val:source.validation.map(row),id:[],test:[]
+  };
+  for(const scene of source.scenes)for(const layout of scene.layouts){
+    for(const prompt of layout.prompts){
+      sections[prompt.split].push(row({...prompt,episode_id:prompt.ref.episode_id,objects:layout.objects}));
+    }
+  }
+  const splits={train:count,val:sections.val.length,id:sections.id.length,test:sections.test.length};
+  return {name:source.name,title:source.title,category:"benchmark",difficulty:source.difficulty,
+    demonstrations:count*repeats,demos_per_task:repeats,sections,splits};
+}
 extension.install=()=>{
   let trainingIndex=null,lastTraining=null,resumeTraining=false;
   const matchedLocations=new Map();
@@ -76,11 +118,22 @@ extension.install=()=>{
       ...p,objects:layout.objects,scene:index
     })));
     const position=study.scenes.length;
-    rows.forEach((row,a)=>matchedLocations.set(row.ref.episode_id,{study,position,a}));
+    rows.forEach((row,a)=>{
+      const location={study,position,a};
+      matchedLocations.set(row.ref.episode_id,location);
+      libraryLocations.set(row.ref.episode_id,location);
+    });
     study.scenes.push({rows,family:group.family});
   }
   extension.initial=studies.get("crossed");
+  extension.library=studyLibrary(catalog,trainingData);
+  extension.library.compareTraining=openTraining;
+  extension.library.demoCode=demoCode;
+  extension.library.overlay=targetOverlay;
   extension.referenceLabel=ref=>{
+    if(ref.kind==="registered"&&ref.suite===catalog.name){
+      return targetLabel(...extension.lookup(ref).cell)+" · "+labels[ref.split]+" #"+ref.task_id;
+    }
     if(ref.kind==="demonstration"&&ref.suite===catalog.name){
       const cell=trainingData().prompts[ref.task_id].cell;
       return targetLabel(...cell)+" · #"+ref.task_id+L(" demo "," 示教 ")+ref.demo_id;
@@ -112,6 +165,7 @@ extension.install=()=>{
   extension.acceptsLink=ref=>ref?.kind==="matched";
   extension.lookup=ref=>{
     if(ref.kind==="demonstration")return trainingData().select(ref.task_id,ref.demo_id);
+    if(ref.kind==="registered")return extension.library.sections[ref.split][ref.task_id].variants.main;
     const loc=matchedLocations.get(ref.episode_id);
     return loc.study.scenes[loc.position].rows[loc.a];
   };
@@ -190,20 +244,24 @@ extension.install=()=>{
     return rate===20?L("20 Hz camera pairs, previewed at 4 fps.","双相机实录为 20 Hz，预览每秒 4 帧。"):
       L("1 Hz camera pairs with 20 Hz actions.","双相机实录为 1 Hz，控制为 20 Hz。");
   }
+  function demoCode(taskId,demoId){
+    return "import colors\n\nsuite = colors.load("+JSON.stringify(catalog.name)+", split=\"train\")\n"+
+      "with suite.open_demo("+taskId+", "+demoId+") as episode:\n"+
+      "    sample = episode.read(wrist=True) if episode.dense else episode.decisions(wrist=True)\n    print(sample[\"actions\"].shape)";
+  }
+  function targetOverlay({objects,cell}){
+    const [color,shape,goal]=cell;
+    const focus=objects.findIndex(o=>o.color===color&&o.shape===shape);
+    return {focus,goal:catalog.goals[goal]};
+  }
   function openTraining(taskId=0,demoId=0){
     const entry=trainingData().select(taskId,demoId);
     ensure(entry,L("Unknown training demo.","这条示教不在训练集中。"));
     comparison=null;
     editing=false;
-    const [color,shape,goal]=entry.cell;
-    const focus=entry.objects.findIndex(o=>o.color===color&&o.shape===shape);
-    const {suite,task_id,demo_id}=entry.ref;
     preview={
-      ...entry, render:renderTraining, overlay:{focus,goal:catalog.goals[goal]},
-      hint:playbackHint,
-      code:"import colors\n\nsuite = colors.load("+JSON.stringify(suite)+", split=\"train\")\n"+
-        "with suite.open_demo("+task_id+", "+demo_id+") as episode:\n"+
-        "    sample = episode.read(wrist=True) if episode.dense else episode.decisions(wrist=True)\n    print(sample[\"actions\"].shape)"
+      ...entry, render:renderTraining, overlay:targetOverlay(entry),
+      hint:playbackHint,code:demoCode(taskId,demoId)
     };
     lastTraining=entry.ref;
     resumeTraining=true;

@@ -157,6 +157,20 @@ def comparisons_json(*, classic_only=False):
                 layouts=[layout(a), layout(b)],
             )
         )
+    # Studio indexes the same evaluation layouts by split in Task library
+    # and by intervention in Compare. Keep the Python task IDs in both views.
+    for split in ("id", "test"):
+        ordered = [
+            prompt["ref"]["episode_id"]
+            for entry in entries
+            for item in entry["layouts"]
+            for prompt in item["prompts"]
+            if prompt["split"] == split
+        ]
+        require(
+            ordered == [t.episode_id for t in partition(split)],
+            "Comparison order differs from the task registry",
+        )
     catalog = dict(
         name=NAME,
         title=TITLE,
@@ -165,7 +179,14 @@ def comparisons_json(*, classic_only=False):
         bits=BITS,
         scenes=entries,
         validation=[
-            dict(episode_id=t.episode_id, objects=_objects(t)) for t in partition("val")
+            dict(
+                episode_id=t.episode_id,
+                objects=_objects(t),
+                language=t.language,
+                cell=t.cell,
+                plan=t.steps,
+            )
+            for t in partition("val")
         ],
         goals=markers,
     )

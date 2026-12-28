@@ -319,6 +319,7 @@ for(const kind of ['pointerup','pointercancel','lostpointercapture'])$('board').
 
 const settings = JSON.parse($("settings").textContent);
 const suites = JSON.parse($("data").textContent);
+const librarySuites = () => extension.library ? suites.concat(extension.library) : suites;
 const catalog = JSON.parse($("pairedData").textContent);
 const {studies,libraryLocations,pair}=studioComparisons(suites,settings.version);
 const live = !!settings.token&&settings.physics;
@@ -375,6 +376,7 @@ details = {
   }
 };
 labels = {train:L("Train","训练"),val:L("Validation","验证"),id:L("Seen","已见"),test:L("Test","测试"),diagnostic:L("Diagnostic","诊断")};
+if(extension.definition)details[catalog.name]=extension.definition();
 shapes = {cube:L("Cube","方块"),cuboid:L("Block","长方体"),cylinder:L("Cylinder","圆柱"),sphere:L("Sphere","球体"),triangular_prism:L("Prism","三棱柱")};
 }
 updateLabels();
@@ -420,13 +422,13 @@ const objects = () => preview ? preview.objects : comparison ? selectedCase().ob
 const config = () => preview ? copy(preview.ref) : comparison ? copy(selectedCase().ref) : editing ? copy(draft) : isDemo() ? {
   version:settings.version,kind:"demonstration",suite:spec.name,
   task_id:index,demo_id:demo,episode_id:detail().episode_id
-} : {
+} : detail().ref ? copy(detail().ref) : {
   version:settings.version,kind:"registered",suite:spec.name,split,
   task_id:index,variant,episode_id:detail().episode_id
 };
 function buildMenu(){
   $("benchmarks").replaceChildren(); $("diagnostics").replaceChildren();
-  for (const s of suites){
+  for (const s of librarySuites()){
     const {title=s.title,desc,path}=details[s.name];
     const el=button("",()=>choose(s,s.splits.test?"test":"diagnostic",0),false,"entry");
     el.dataset.suite=s.name;el.title=desc;
@@ -683,14 +685,15 @@ function renderCatalog(){
     let name=key==="test"&&spec.splits.id?L("Held out","留出"):labels[key];
     $("splits").append(button(name+" "+spec.splits[key],()=>choose(spec,key,0),key===split));
   }
-  show("openCompare",!isDemo()&&libraryLocations.has(detail().episode_id));
+  show("openCompare",libraryLocations.has(detail().episode_id)||!!spec.compareTraining&&split==="train");
   show("demoTools",!!row.demos);
   if(row.demos){
     const list=$("demoSelect");
     list.replaceChildren(new Option(L("Task definition","任务定义"),""));
     row.demos.forEach((d,i)=>{
       const target=d.target?" · "+hues[d.target][0]+L("","色"):"";
-      list.add(new Option("ID "+i+target,i));
+      const rate=d.camera_hz?" · "+d.camera_hz+" Hz":"";
+      list.add(new Option("ID "+i+target+rate,i));
     });
     list.value=demo===null?"":String(demo);
   }
@@ -944,13 +947,14 @@ function draw(previewSize){
   $("fixtures").innerHTML=surface(preview?"train":"main");
   $("destinations").innerHTML=editing&&cube?projection.destinations(
     draft.operation,words,draft.positions_mm[draft.colors.indexOf(draft.target)]):"";
+  const overlay=preview?.overlay||(!editing&&spec.overlay?.(detail()));
   const scene=objects(), options={arena,editing,selected,dragging:!!drag,
-    target:editing&&cube?draft.colors.indexOf(draft.target):-1,description:names,...preview?.overlay,
+    target:editing&&cube?draft.colors.indexOf(draft.target):-1,description:names,...overlay,
     ...(editing&&!cube?{...sceneOverlay(draft),fixedParts:sceneRules.fixtures[arena]}:{})};
   if(editing&&Number.isFinite(previewSize))scene[selected].size=previewSize;
   $("blocks").innerHTML=projection.actors(illustrable(scene),options);
   text("viewNote",editing?(cube?L("Anchors · mm","锚点 · mm"):L("Start · mm","初态 · mm")):L("Fixed start","固定初态"));
-  if(preview)text("legend",L("Ring · Target     Dashed line · Destination","圆环 · 目标　虚线 · 落点"));
+  if(overlay)text("legend",L("Ring · Target     Dashed line · Destination","圆环 · 目标　虚线 · 落点"));
   else if(editing){
     const [x,y]=draft.positions_mm[selected];
     text("legend",pad(selected+1)+"     X "+x+"     Y "+y+" mm     ·     "+
@@ -1261,10 +1265,10 @@ function importConfig(data,checkOnly=false){
   }
   ensure(data&&data.kind==="registered"&&data.version===settings.version&&
     Object.keys(data).sort().join(" ")==="episode_id kind split suite task_id variant version",L("Choose a task or task set exported by Studio.","请选择 Studio 导出的任务或任务集 JSON。"));
-  const s=suites.find(x=>x.name===data.suite);
+  const s=librarySuites().find(x=>x.name===data.suite);
   ensure(s&&typeof data.split==="string"&&Object.hasOwn(s.sections,data.split)&&Number.isInteger(data.task_id),L("Unknown suite, split or task ID.","套件、划分或题号不存在。"));
   const t=s.sections[data.split][data.task_id];
-  ensure(t&&typeof data.variant==="string"&&Object.hasOwn(t.variants,data.variant)&&
+  ensure(t&&!t.variants.main?.ref&&typeof data.variant==="string"&&Object.hasOwn(t.variants,data.variant)&&
     t.variants[data.variant].episode_id===data.episode_id,L("Configuration does not match this task version.","配置与当前版本的任务摘要不符。"));
   if(!checkOnly)choose(s,data.split,data.task_id,data.variant);
 }
@@ -1321,6 +1325,9 @@ async function copyText(code,hint){
 }
 $("copyCode").onclick=()=>{
   if(preview){copyText(preview.code,L("Python code copied.","已复制 Python 代码。"));return;}
+  if(isDemo()&&spec.demoCode){
+    copyText(spec.demoCode(index,demo),L("Python code copied.","已复制 Python 代码。"));return;
+  }
   const code=isDemo()?"import colors\n\nsuite = colors.load("+JSON.stringify(spec.name)+", split=\"train\")\n"+
     "task = suite.get_demo_task("+index+", "+demo+")\nprint(task.language)\n"+
     "sample = suite.get_demo("+index+", "+demo+", wrist=True)\nprint(sample[\"actions\"].shape)":
@@ -1342,7 +1349,10 @@ $("compare").onclick=()=>{
   if(comparison||preview)return;
   if(!extension.resume?.())openPair(lastComparison||{study:extension.initial||studies.values().next().value});
 };
-$("openCompare").onclick=()=>openPair(libraryLocations.get(detail().episode_id));
+$("openCompare").onclick=()=>{
+  if(split==="train"&&spec.compareTraining)return spec.compareTraining(index,demo??0);
+  openPair(libraryLocations.get(detail().episode_id));
+};
 $("prevScene").onclick=()=>selectScene(comparison.position-1);
 $("nextScene").onclick=()=>selectScene(comparison.position+1);
 $("sceneSelect").onchange=e=>selectScene(Number(e.target.value));

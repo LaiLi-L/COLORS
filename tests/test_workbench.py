@@ -86,6 +86,35 @@ def test_compare_includes_both_rotations_and_exact_evaluation_references():
     assert received == expected
 
 
+def test_study_library_tracks_python_task_ids_in_all_four_splits():
+    source = json.loads(workbench.comparisons_json())
+    training = colors.load(source["name"], split="train")
+    assert source["training"][0] == len(training)
+    for i, task in enumerate(training):
+        assert task == training.get_demo_task(i, 0)
+    validation = colors.load(source["name"], split="val")
+    for row, task in zip(source["validation"], validation, strict=True):
+        assert row == {
+            "episode_id": task.episode_id,
+            "objects": workbench._objects(task),
+            "plan": [list(step) for step in task.steps],
+            "language": task.language,
+            "cell": list(task.cell),
+        }
+    for split in ("id", "test"):
+        rows = [
+            row["ref"]
+            for scene in source["scenes"]
+            for layout in scene["layouts"]
+            for row in layout["prompts"]
+            if row["split"] == split
+        ]
+        assert rows == [
+            colors.task_reference(source["name"], i, split=split)
+            for i in range(len(colors.load(source["name"], split=split)))
+        ]
+
+
 def test_workbench_embeds_the_homepage_font_with_its_license():
     html = workbench.document()
     directory = DOCS / "fonts"

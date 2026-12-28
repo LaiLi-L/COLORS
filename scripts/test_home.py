@@ -40,7 +40,7 @@ def capture_studio(browser):
     assert page.locator("#blocks [data-block]").count() == 3
     assert page.get_attribute("html", "lang") == "en"
     assert page.get_attribute("html", "data-theme") == "dark"
-    assert page.locator("[data-suite]").count() == 8
+    assert page.locator("[data-suite]").count() == 9
     screenshot = page.screenshot(animations="disabled")
     assert not errors, errors
     (DOCS / "studio-preview.png").write_bytes(screenshot)
@@ -527,7 +527,10 @@ def check(browser, width, height):
     page.locator("#library").click()
     assert page.locator("#title").inner_text() == "Cubes-Colors"
     assert page.title() == "COLORS Studio Web"
-    assert page.locator("[data-suite]").count() == 8
+    assert page.locator("[data-suite]").count() == 9
+    page.locator('[data-suite="colors_matched"]').click()
+    assert page.locator("#title").inner_text() == "Primitives-Contrasts"
+    assert page.locator("#splits button").count() == 4
     page.locator("#compare").click()
     assert page.get_attribute("#compare", "aria-pressed") == "true"
     page.locator('[data-study="colors_compass"]').click()
