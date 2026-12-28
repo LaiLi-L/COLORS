@@ -22,6 +22,7 @@
   <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
   <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
   <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm-9 5 9 5 9-5m-9 5v10"/></symbol>
   <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.2" ry="9.3"/><path d="M3 12h18"/></symbol>
   <symbol id="start" viewBox="0 0 24 24"><path d="M7 4.9a1 1 0 0 1 1.5-.9l12 7.1a1 1 0 0 1 0 1.8L8.5 20a1 1 0 0 1-1.5-.9Z" stroke="none" fill="currentColor"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
@@ -140,10 +141,11 @@
                 <a id="difficulty-guide" href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/protocols/generator-0.3.md#套件级评分" title="Difficulty scoring">
                   <img id="suite-axes" width="306" height="48" alt="">
                 </a>
-                <div class="suite-links">
-                  <a id="suite-video" href="#demo"></a>
-                  <button id="suite-download" aria-haspopup="dialog"><svg class="icon"><use href="#save"/></svg><span></span></button>
-                </div>
+                <a id="suite-video" href="#demo"></a>
+              </div>
+              <div class="suite-links">
+                <button id="suite-download" aria-haspopup="dialog"><svg class="icon"><use href="#save"/></svg><span></span></button>
+                <button id="suite-props" aria-haspopup="dialog" aria-controls="props-dialog" hidden><svg class="icon"><use href="#cube"/></svg><span data-zh="道具包 · STL / STEP">3D props · STL / STEP</span></button>
               </div>
             </div>
             <figure>
@@ -262,6 +264,40 @@
     <div class="events"></div>
   </article>
 </template>
+<dialog id="props-dialog" aria-labelledby="props-title">
+  <div class="dialog-head">
+    <h3 id="props-title" data-zh="下载 3D 道具包">Download 3D props</h3>
+    <button data-dismiss aria-label="Close" data-label-zh="关闭"><svg class="icon"><use href="#close"/></svg></button>
+  </div>
+  <p class="annotation" data-zh="3D 打印选 STL，导入时将单位设为毫米。用 CAD 编辑选 STEP。">For 3D printing, import STL files in millimeters. For CAD, choose STEP.</p>
+  <div class="prop-fields">
+    <label><span data-zh="套件">Suite</span><select id="props-suite" autofocus></select></label>
+    <div>
+      <span id="props-format-label" data-zh="文件格式">Format</span>
+      <div class="modes" id="props-format" role="group" aria-labelledby="props-format-label">
+        <button data-format="stl" aria-pressed="true">STL</button>
+        <button data-format="step" aria-pressed="false">STEP</button>
+      </div>
+    </div>
+  </div>
+  <div class="prop-download">
+    <div role="status" aria-atomic="true"><strong id="props-total"></strong><span id="props-size"></span></div>
+    <a class="pill primary" id="props-link" download><svg class="icon"><use href="#save"/></svg><span></span></a>
+  </div>
+  <p id="props-note" class="hint" data-zh="数量按颜色统计，备齐下表中的道具即可覆盖整套任务。几何相同的零件共用一份模型。">Quantities cover all colors across the suite. Parts with identical geometry share one model file.</p>
+  <div class="table-wrap" id="props-list" role="region" aria-label="Parts and dimensions" data-label-zh="零件与尺寸" tabindex="0">
+    <table aria-describedby="props-note">
+      <thead><tr><th scope="col" data-zh="零件">Part</th><th scope="col">X × Y × Z (mm)</th><th scope="col" data-zh="数量">Qty</th></tr></thead>
+      <tbody id="props-parts"></tbody>
+    </table>
+  </div>
+  <details class="expand" id="props-check">
+    <summary data-zh="压缩包内容与 SHA-256">ZIP contents and SHA-256</summary>
+    <p data-zh="压缩包内含零件清单和摆放点位，尺寸与坐标均以毫米为单位。">Each ZIP includes a parts list and placement coordinates. All dimensions and coordinates are in millimeters.</p>
+    <code id="props-file"></code>
+    <code id="props-sha"></code>
+  </details>
+</dialog>
 <dialog id="data-dialog" aria-labelledby="data-title">
   <div class="dialog-head">
     <h3 id="data-title" data-zh="下载训练数据">Download data</h3>

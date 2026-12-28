@@ -250,7 +250,8 @@
       " 套诊断，共 " + total + " 条双相机示教（" + volume + "）。"));
     $("suites").replaceChildren();
     $("choose-suite").replaceChildren();
-    let group;
+    $("props-suite").replaceChildren();
+    let group, propGroup;
     for (const [i, s] of suites.entries()) {
       if (s.category !== suites[i - 1]?.category) {
         const heading = document.createElement("div");
@@ -260,9 +261,12 @@
         group = document.createElement("optgroup");
         group.label = heading.textContent;
         $("choose-suite").append(group);
+        propGroup = group.cloneNode(false);
+        $("props-suite").append(propGroup);
       }
       $("suites").append(button(s.name, () => selectSuite(i)));
       group.append(new Option(s.name, i));
+      if (s.props) propGroup.append(new Option(s.name, s.id));
     }
   }
   $("choose-suite").onchange = e => selectSuite(Number(e.target.value));
@@ -277,9 +281,10 @@
     text("count", suite.demonstrations ? suite.demonstrations.toLocaleString("en-US") + tr(" demonstrations", " 条示教")
       : tr("Diagnostic set", "独立诊断"));
     const {preview} = suite, tag = $("suite-tag"), axes = $("suite-axes"), video = $("suite-video");
-    tag.hidden = $("suite-preview").hidden = !preview;
+    tag.hidden = $("suite-preview").hidden = $("suite-download").hidden = !preview;
+    $("suite-props").hidden = !suite.props;
     if (preview) {
-      $("suite-download").querySelector("span").textContent = tr("Suite files", "整套下载") + " · " + size(bytes(suite.files));
+      $("suite-download").querySelector("span").textContent = "HDF5 · " + size(bytes(suite.files));
       const {value, label, count, axes:levels} = preview.difficulty;
       tag.src = preview.tag;
       tag.alt = value + " " + label;
@@ -378,6 +383,54 @@
     const wheel = assets + "colors_bench-" + version + "-py3-none-any.whl";
     return 'python -m pip install "colors-bench' + extras + " @ " + wheel + '"';
   }
+
+  // Prop kits include diagnostics and use site-relative archives in both online and offline builds.
+  const propSuite = $("props-suite"), formats = all("#props-format button");
+  let propFormat = "stl";
+  function propSelection() {
+    return suites.find(s => s.id === propSuite.value);
+  }
+  function showPropFile(format) {
+    propFormat = format;
+    const suite = propSelection(), file = suite.props.files[format];
+    for (const b of formats) b.setAttribute("aria-pressed", b.dataset.format === format);
+    const type = format.toUpperCase(), link = $("props-link");
+    const volume = file.bytes >= 1e6 ? size(file.bytes) : file.bytes >= 1000 ?
+      (file.bytes / 1000).toFixed(1) + " kB" : file.bytes + " B";
+    link.href = file.file;
+    link.download = file.file.split("/").pop();
+    link.querySelector("span").textContent = tr("Download ", "下载 ") + type;
+    link.setAttribute("aria-label", [link.textContent, suite.name, "ZIP", volume].join(" · "));
+    text("props-size", type + " · ZIP · " + volume);
+    text("props-file", link.download);
+    text("props-sha", file.sha256);
+  }
+  function showProps() {
+    const {parts} = propSelection().props;
+    const count = parts.reduce((n, part) => n + part.qty, 0);
+    text("props-total", count + tr(count === 1 ? " part" : " parts", " 件道具"));
+    const body = $("props-parts");
+    body.replaceChildren();
+    for (const part of parts) {
+      const row = body.insertRow();
+      row.insertCell().textContent = tr(part.name, part.zh);
+      row.insertCell().textContent = part.size_mm.join(" × ");
+      row.insertCell().textContent = part.qty;
+    }
+    $("props-list").scrollTop = 0;
+    showPropFile(propFormat);
+    if ($("props-dialog").open) reveal(body, 3);
+  }
+  propSuite.onchange = showProps;
+  for (const b of formats) b.onclick = () => showPropFile(b.dataset.format);
+  $("suite-props").onclick = () => {
+    pause();
+    propSuite.value = suites[active].id;
+    $("props-check").open = false;
+    showProps();
+    $("props-dialog").showModal();
+    $("props-dialog").scrollTop = 0;
+  };
 
   // GitHub serves individual HDF5 files. Batch downloads use the resumable CLI
   // or a URL list, so the browser never needs to buffer a dataset in memory.
