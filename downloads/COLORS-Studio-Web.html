@@ -462,8 +462,30 @@ input[type=range] { accent-color: var(--marker); width: 100%; margin: 12px 0; }
 .editing .tools { display: none; }
 .editing .title { flex-wrap: nowrap; padding: 6px 0; }
 .editing .title h1 { font-size: 14px; letter-spacing: -.015em; }
-.editing .eyebrow { display: inline; font-size: 12px; color: var(--muted); }
-.editing .eyebrow::after { content: "/"; margin-left: 12px; opacity: .55; }
+.editing .eyebrow { display: none; }
+.editing .title .identity { flex-shrink: 0; }
+#operation { font-size: 13px; font-weight: 535; min-height: 29px; padding-block: 3px; margin-right: auto; }
+#destinations [data-goal] { cursor: pointer; }
+#destinations .dropArea { stroke: transparent; stroke-width: 2; }
+#destinations [data-goal=place] .dropArea { stroke: var(--hint); stroke-width: 1; stroke-dasharray: 5 4; }
+#destinations [data-goal]:is(:hover,:focus-visible) .dropArea { fill: var(--highlight); fill-opacity: .48; stroke: var(--marker); }
+#destinations [data-goal][aria-pressed=true] .dropArea { stroke: var(--marker); stroke-width: 2.2; stroke-dasharray: none; fill: var(--marker); fill-opacity: .10; }
+#destinations .targetRoute { stroke: var(--marker); stroke-width: 1.6; stroke-dasharray: 5 5; pointer-events: none; }
+.catalog #taskSet { padding: 9px 0 12px; }
+.setHeading, .setActions { display: flex; align-items: center; gap: 5px; }
+.setHeading { margin: 0 2px 6px; font-size: 13px; font-weight: 600; }
+.setHeading #manageSet { color: var(--fg); font-weight: 610; margin-left: -4px; }
+#manageSet:hover { color: var(--action); }
+#setCount { color: var(--muted); font-size: 12px; }
+#taskSet button { font-size: 12px; padding: 5px 6px; gap: 4px; min-height: 29px; }
+#taskSet button svg { width: 14px; height: 14px; }
+#saveSet { margin-left: auto; color: var(--action); }
+#taskSelect { width: 100%; padding-block: 5px; font-size: 13px; font-weight: 530; }
+.setActions { margin-top: 6px; }
+.setActions button { flex: auto; }
+.setActions #deleteTask { color: var(--muted); flex: 0 0 30px; }
+.setActions #deleteTask:enabled:hover { color: var(--danger); }
+#addSplit, #expandActions { margin-top: 6px; color: var(--muted); }
 .editing .canvas { margin-top: 0; }
 .editing .boardbar { background: var(--rail); }
 .editing .canvasFoot { font: 12px/1.4 var(--mono); }
@@ -514,6 +536,26 @@ dialog::backdrop { background: #15171c65; backdrop-filter: blur(4px); }
 dialog h2 { font-size: 20px; font-weight: 590; }
 dialog p { margin-top: 16px; }
 dialog button { font-size: 19px; padding: 5px; width: 34px; min-height: 34px; border-radius: 50%; }
+#taskManager { width: min(620px,95vw); border-radius: 10px; padding: 18px; }
+#taskManager[open] { display: grid; gap: 12px; grid-template-rows: auto auto minmax(0,1fr) auto; max-height: min(80dvh,740px); }
+#taskManager h2 { font-size: 17px; }
+#taskManager button:not(#closeManager) { font-size: 13px; width: auto; border-radius: 5px; padding: 5px 11px; }
+.batchBar,.batchFoot,.batchBar label,.sceneSwatches { display: flex; align-items: center; gap: 8px; }
+.batchBar,.batchFoot { flex-wrap: wrap; font-size: 13px; }
+.batchBar label { gap: 6px; cursor: pointer; }
+.batchBar select { margin-left: auto; font-size: 13px; max-width: 100%; }
+.batchFoot { justify-content: space-between; }
+#taskManager output, .taskLine > span { color: var(--muted); font-size: 12px; }
+#taskManager output.warn { color: var(--danger); }
+#taskManager input { width: 16px; height: 16px; margin: 0; cursor: pointer; }
+#taskRows { position: relative; overflow: auto; overscroll-behavior: contain; border-block: 1px solid var(--line); }
+.taskLine { display: grid; grid-template-columns: 20px minmax(0,1fr) 91px auto; align-items: center; padding: 4px 7px; gap: 4px; }
+.taskLine + .taskLine { border-top: 1px solid var(--line); }
+.taskLine.current { background: var(--highlight); }
+.taskLine:has(input:checked):not(.current) { background: var(--well); }
+#taskManager .openTask { justify-content: flex-start; text-align: left; overflow-wrap: anywhere; color: var(--fg); white-space: normal; }
+.sceneSwatches { gap: 4px; }
+.sceneSwatches .swatch { height: 13px; width: 13px; border-radius: 3px; }
 pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 8px; background: var(--well); font: 13px/1.6 var(--mono); }
 :lang(zh-CN) :is(.entry, nav button, nav a, h2, button, select, p) { letter-spacing: 0; }
 @media (prefers-reduced-motion: no-preference) {
@@ -562,13 +604,18 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
   .pair:has(.long) .board { max-height: 24dvh; }
 }
 @media (max-height: 785px) and (min-width: 1024px) {
+  .catalog #taskSet { padding-block: 4px 8px; }
+  #objectList:has(.entry:nth-child(4)) .entry:not([aria-pressed=true]) small { display: none; }
+  #objectList:has(.entry:nth-child(4)) .entry { min-height: 31px; padding-block: 4px; }
+  #sceneTools #add { min-height: 30px; margin-top: 5px; }
+  #initialization { margin-top: 8px; }
   #comparisons button.entry { min-height: 30px; padding-block: 5px; }
   #comparisons .sectionTitle.second { margin-top: 12px; }
   #sceneIndex { padding-block: 10px 8px; }
   #sceneTools .hint, #sceneTools .sectionTitle.second { display: none; }
-  #sceneTools .fields { margin-block: 13px; }
+  #sceneTools .fields { margin-block: 6px; }
   #sceneTools .sectionTitle { margin-bottom: 5px; }
-  #sceneTools input[type=range] { margin-block: 7px; }
+  #sceneTools input[type=range] { margin-block: 4px; }
   #runHint { font-size: 12px; }
   .inspector .second { padding-top: 8px; }
   .inspector > section, .runBox { padding-block: 10px; }
@@ -635,6 +682,15 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
   .bar nav button, .bar nav a { padding-inline: 6px; font-size: 12px; }
 }
 @media (max-width: 780px) {
+  .catalog #taskSet { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 5px; align-items: center; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  .setActions, .setHeading { margin: 0; }
+  #taskSelect { grid-area: 1 / 1; max-width: 100%; }
+  .setActions { grid-area: 1 / 2; }
+  .setHeading { grid-area: 2 / 1; font-size: 12px; }
+  #addSplit, #expandActions { margin: 0; grid-area: 2 / 2; }
+  #taskSet button { padding: 4px 6px; }
+  #saveSet svg { display: none; }
+  #operation { font-size: 12px; }
   :root { --gutter: 16px; --panel: 18px; }
   .bar { height: auto; display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 7px 4px; padding: 11px 13px 0; }
   .brandGroup { grid-row: 1; grid-column: 1; padding: 0; }
@@ -725,6 +781,16 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
   .board text.axis { font-size: 15px; }
 }
 @media (max-width: 580px) {
+  #taskManager { padding: 12px; }
+  .taskLine { grid-template-columns: 20px minmax(0,1fr) auto; padding-inline: 3px; }
+  .sceneSwatches { display: none; }
+  .batchBar { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .batchBar select { margin: 0; width: 100%; }
+  #taskManager .openTask { padding-inline: 5px; }
+  .editing .identity { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #taskSet button { padding-inline: 5px; }
+  .setHeading { gap: 3px; }
+  #operation { max-width: 48%; }
   .pair { grid-template-columns: 1fr; gap: 10px; }
   .pair .board { max-height: 27dvh; }
   .pair article { gap: 6px; }
@@ -757,6 +823,8 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
   .bar:has(#generator:not([hidden])) #locale { width: 74px; }
 }
 @media (max-width: 380px) {
+  .setActions button:not(#deleteTask) svg { display: none; }
+  .setHeading #manageSet > span:first-of-type { display: none; }
   .editing #variants:has(button:nth-of-type(5)) span { display: none; }
   .bar { padding-inline: 9px; }
   .wordmark { font-size: 15px; gap: 3px; }
@@ -805,6 +873,21 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
 
 <main class="frame">
 <aside id="sidebar" class="catalog" aria-label="任务导航">
+  <section id="taskSet" aria-label="我的任务集">
+    <div class="setHeading">
+      <button id="manageSet" class="minimal" aria-haspopup="dialog" title="查看清单与批量编辑"><span>任务清单</span><span id="setCount"></span></button>
+      <button id="saveSet" class="minimal" title="导出整套任务">导出整套</button>
+    </div>
+    <select id="taskSelect" aria-label="切换任务"></select>
+    <div class="setActions">
+      <button id="newTask" title="新建方块任务">新建</button>
+      <button id="duplicateTask" title="复制当前任务">复制任务</button>
+      <button id="addTask" title="将当前引用加入任务集" hidden>加入任务集</button>
+      <button id="deleteTask" aria-label="移除当前任务" title="移除当前任务"></button>
+    </div>
+    <button id="addSplit" class="wide dashed" hidden></button>
+    <button id="expandActions" class="wide dashed" title="复制同一场景，生成四种动作的对照任务" hidden>生成四动作对照</button>
+  </section>
   <section id="suites">
     <div class="sectionTitle"><h2>评测套件</h2><span id="suiteCount"></span></div>
     <div id="benchmarks"></div>
@@ -836,6 +919,12 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
 <section class="stage">
   <div class="row title">
     <div class="identity"><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><span id="track"></span></div>
+    <select id="operation" aria-label="任务动作" hidden>
+      <option value="hold">抓起并保持</option>
+      <option value="place">放在桌面上</option>
+      <option value="inside">放入托盘</option>
+      <option value="on">放在平台上</option>
+    </select>
     <div class="taskPicker" id="picker">
       <button id="back" aria-label="上一题">←</button>
       <label class="number" for="number">ID<input type="number" id="number" min="0" step="1" aria-label="分区内的任务 ID，从 0 开始"><span id="total"></span></label>
@@ -915,7 +1004,7 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
     </svg>
     <div id="table">
       <svg class="board" id="board" viewBox="0 0 660 400" role="group" aria-label="桌面坐标，横轴向右，纵轴向后，单位毫米">
-        <g id="fixtures"></g><g id="blocks"></g>
+        <g id="fixtures"></g><g id="destinations"></g><g id="blocks"></g>
       </svg>
     </div>
     <div id="pairView" hidden>
@@ -988,17 +1077,49 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
   </div>
 </aside>
 </main>
+<dialog id="taskManager" aria-labelledby="managerTitle">
+  <div class="row">
+    <h2 id="managerTitle">任务清单</h2>
+    <button id="closeManager" class="minimal" aria-label="关闭">×</button>
+  </div>
+  <div class="batchBar">
+    <label><input type="checkbox" id="selectAll">全选</label>
+    <output id="selectionCount"></output>
+    <select id="batchOperation" aria-label="批量编辑">
+      <option value="actions">补齐四种动作</option>
+      <option value="targets">轮换抓取目标</option>
+      <option value="grid">所有目标 × 四种动作</option>
+      <optgroup id="setAction" label="切换动作">
+        <option value="hold">抓起并保持</option>
+        <option value="place">放在桌面上</option>
+        <option value="inside">放入托盘</option>
+        <option value="on">放在平台上</option>
+      </optgroup>
+      <option value="remove">移除所选任务</option>
+    </select>
+    <button class="primary" id="applyBatch">应用</button>
+  </div>
+  <div id="taskRows"></div>
+  <div class="batchFoot"><output id="batchSummary" aria-live="polite"></output>
+    <button id="downloadSet">导出整套</button>
+  </div>
+</dialog>
 <footer class="frame"><span>COLORS Benchmark</span><span>Franka Panda　·　7D OSC　·　20 Hz</span></footer>
 <dialog id="guide">
   <div class="row"><h2>使用 COLORS Studio</h2><button id="dismiss" aria-label="关闭">×</button></div>
   <p>任务库使用冻结的初态和指令。任务 ID 和示教 ID 均从 0 开始，与命令行和 Python 一致。先选择分区，再输入任务 ID。换色和换位时保持方块坐标不变。</p>
   <p>在对照中选择一个场景和要改变的条件。点击 A 或 B，检查器、导出配置和仿真跟随当前选择。示意图中的圆环标注首个目标，虚线标注落点。仿真相机画面不含这些标注。</p>
   <p id="classicGuide">经典套件可复制取数命令，在启动 Studio 的目录中执行。本机版读取校验过的 HDF5，可切换桌面和腕部相机，按每秒 4 帧预览。原始动作和图像保留每秒 20 步。</p>
-  <p>在方块编辑器中调整数量、颜色、尺寸和位置。导出的 JSON 可导回 Studio，也可在 Python 中使用。</p>
+  <p>选择方块和动作，或直接点选桌面、托盘和平台。再次点击落点可恢复抓起保持。桌面落点在两件道具中间，允许方块中心偏离 20 mm。</p>
+  <p>从任务库复制一题或整个方块划分。打开任务清单，勾选场景，批量生成不同目标和动作。注册引用保留原题。导出整套可保存最多 256 题，关闭页面前请导出。</p>
   <pre>import colors
 task = colors.load_task("task.json")
 with colors.make(task) as env:
     obs, info = env.reset()</pre>
+  <p>本地 Studio 1.0 支持任务集和自定义放置任务。按清单顺序读取任务集：</p>
+  <pre>tasks = colors.load_task_set("tasks.json")
+for task in tasks:
+    print(task.language)</pre>
   <p>离线版支持浏览、编辑和导出。只需读取示教时可安装 data 依赖。仿真、脚本回放和原子生成器需要 sim 依赖。在源码目录运行以下命令。Windows 上可用 setup.ps1 安装。</p>
   <pre>python -m pip install ".[sim]"
 colors-bench studio --open</pre>
@@ -1326,6 +1447,30 @@ function studioScene(overhead) {
       shadow(base,12)+box(base,footprint(0,65,23,23,12),["#818892","#6b717b","#555b67"],1.8)+
       (id==="main"?label(center[0],base[0][1]-19,words.center):"");
   }
+  // The dashed outline denotes a placement on the bare table, not a fourth prop.
+  function destinations(active,words,from) {
+    const regions=[
+      ["inside",words.tray,-155,70,61,61],
+      ["place",words.table,0,38,34,0],
+      ["on",words.platform,155,45,45,27]
+    ];
+    return regions.map(([key,name,x,a,b,z])=>{
+      const y=-105, selected=key===active;
+      const p=project(x,y,z);
+      const bounds=footprint(x,y,a,b,z);
+      let route="";
+      if(selected){
+        const [u,v]=project(...from);
+        const dx=p[0]-u,dy=p[1]-v;
+        const length=Math.hypot(dx,dy);
+        const stops=[Math.min(.4,35/length),1-Math.min(.48,(overhead?b+9:b*.62+7)/length)];
+        route=line(stops.map(t=>[u+t*dx,v+t*dy]),'class="targetRoute"');
+      }
+      return route+'<g role="button" tabindex="0" aria-pressed="'+selected+'" aria-label="'+name+
+        '" data-goal="'+key+'">'+face(bounds,"transparent",5,'class="dropArea"')+
+        (key==="place"?label(p[0],p[1]+5,name):"")+'</g>';
+    }).join("");
+  }
   function color(rgb,amount=0) {
     return "rgb("+rgb.map(channel=>Math.round(
       amount<0?channel*(1+amount):channel+(255-channel)*amount
@@ -1474,7 +1619,7 @@ function studioScene(overhead) {
     }
     return out+captions(ordered,options);
   }
-  return {ground,grid,fixtures,actors};
+  return {ground,grid,fixtures,actors,destinations};
 }
 </script>
 <script>(() => {
@@ -1490,6 +1635,34 @@ function preference(key, value) {
 let chinese=preference("locale")==="zh";
 const L=(en,cn)=>chinese?cn:en;
 const translations={
+  "我的任务集":"Task set",
+  "导出整套任务":"Export all tasks as one JSON file",
+  "导出整套":"Export set",
+  "切换任务":"Switch task",
+  "新建方块任务":"New cube task",
+  "新建":"New",
+  "复制当前任务":"Duplicate current task",
+  "复制任务":"Duplicate",
+  "将当前引用加入任务集":"Add the current reference to the task set",
+  "加入任务集":"Add to set",
+  "移除当前任务":"Remove current task",
+  "任务动作":"Task action",
+  "抓起并保持":"Pick and hold",
+  "放在桌面上":"Place on table",
+  "放入托盘":"Place in tray",
+  "放在平台上":"Place on platform",
+  "复制同一场景，生成四种动作的对照任务":"Create all four actions for this scene",
+  "生成四动作对照":"Create 4 action variants",
+  "查看清单与批量编辑":"View and batch edit tasks",
+  "任务清单":"Task list",
+  "批量编辑":"Batch edit",
+  "全选":"All",
+  "补齐四种动作":"All four actions",
+  "轮换抓取目标":"All target colors",
+  "所有目标 × 四种动作":"All targets × 4 actions",
+  "切换动作":"Set action",
+  "移除所选任务":"Remove selected tasks",
+  "应用":"Apply",
   "切换任务导航": "Toggle navigation",
   "任务导航": "Task navigator",
   "工作区": "Workspace",
@@ -1572,7 +1745,9 @@ const translations={
   "关闭": "Close",
   "任务库使用冻结的初态和指令。任务 ID 和示教 ID 均从 0 开始，与命令行和 Python 一致。先选择分区，再输入任务 ID。换色和换位时保持方块坐标不变。": "Task IDs and demo IDs start at zero, just as in the CLI and Python API. Choose a split before entering a task ID. Changing the target or swapping colors keeps the cube positions fixed.",
   "经典套件可复制取数命令，在启动 Studio 的目录中执行。本机版读取校验过的 HDF5，可切换桌面和腕部相机，按每秒 4 帧预览。原始动作和图像保留每秒 20 步。": "For classic suites, run the copied fetch command from the Studio working directory. The local viewer reads verified HDF5 files and previews both cameras at 4 fps. Original images and actions are recorded at 20 Hz.",
-  "在方块编辑器中调整数量、颜色、尺寸和位置。导出的 JSON 可导回 Studio，也可在 Python 中使用。": "Change the number, color, size and position of cubes in the editor. Export a JSON file to load it in Studio or Python.",
+  "选择方块和动作，或直接点选桌面、托盘和平台。再次点击落点可恢复抓起保持。桌面落点在两件道具中间，允许方块中心偏离 20 mm。": "Select a cube and an action or click the table, tray or platform. Click the selected destination again to switch back to holding. The table goal is halfway between the fixtures, with a 20 mm tolerance for the cube center.",
+  "从任务库复制一题或整个方块划分。打开任务清单，勾选场景，批量生成不同目标和动作。注册引用保留原题。导出整套可保存最多 256 题，关闭页面前请导出。": "Copy one task or a whole cube split from the library. Open Task list, select scenes and generate combinations of targets and actions. Registered references keep their original IDs. Export up to 256 tasks before closing the page.",
+  "本地 Studio 1.0 支持任务集和自定义放置任务。按清单顺序读取任务集：": "Local Studio 1.0 supports task sets and custom placements. Load a set in its original order.",
   "离线版支持浏览、编辑和导出。只需读取示教时可安装 data 依赖。仿真、脚本回放和原子生成器需要 sim 依赖。在源码目录运行以下命令。Windows 上可用 setup.ps1 安装。": "You can browse, edit and export offline. Install the data extra to replay demonstrations, or the sim extra for simulation, action replay and the generator. Run these commands in the project directory. On Windows you can also use setup.ps1.",
   "在俯视图中调整物体布局，切换到仿真画面查看相机视角。运行脚本专家后，可按事件回放抓取和放置过程。专家根据仿真器提供的物体位置与身份控制机械臂。": "Arrange objects in Top view and switch to Simulation for the camera view. Run the scripted expert to replay grasps and placements by event. The expert uses object positions and identities from the simulator.",
   "复制代码或命令": "Copy code or command",
@@ -1596,6 +1771,7 @@ for(const el of document.querySelectorAll("[title],[aria-label],[alt]")){
 }
 function localize(){
   document.documentElement.lang=L("en","zh-CN");
+  $("setAction").label=L("Set action","切换动作");
   $("locale").value=L("en","zh");
   for(const [node,key] of bindings)node.nodeValue=L(translations[key],key);
   $("locale").setAttribute("aria-label",L("Interface language","界面语言"));
@@ -1636,6 +1812,9 @@ $("locale").onchange=()=>{
 
 const prefersStill=matchMedia('(prefers-reduced-motion: reduce)');
 const glyphs={
+ manageSet:'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1',
+ newTask:'M12 4v16M4 12h16',addTask:'M12 4v16M4 12h16',
+ deleteTask:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
  undo:'M8 5l-5 5 5 5M4 10h10a6 6 0 0 1 6 6v3',
  redo:'M16 5l5 5-5 5m4-5H10a6 6 0 0 0-6 6v3',
  leftPanel:'M3 4h18v16H3zM9 4v16',rightPanel:'M3 4h18v16H3zM15 4v16',
@@ -1653,6 +1832,8 @@ const glyphs={
 };
 glyphs.openCompare=glyphs.compare;
 glyphs.copyDraft=glyphs.copyCode;
+glyphs.duplicateTask=glyphs.copyCode;
+glyphs.saveSet=glyphs.save;
 glyphs.prevScene=glyphs.back;
 glyphs.nextScene=glyphs.next;
 extension.icons?.(glyphs);
@@ -1859,6 +2040,7 @@ function renderMode(){
   else if(comparison)renderPair();
   else if(editing)renderEditor();
   else renderCatalog();
+  renderTaskSet();
 }
 function instruction(el, language, alternative=""){
   // Preserve every byte of the registered English instruction, including
@@ -2128,10 +2310,21 @@ function renderCatalog(){
     }
   }
 }
+const operations={
+  hold:   c=>"Pick up the "+c+" cube and hold it.",
+  place:  c=>"Place the "+c+" cube on the table between the tray and the platform.",
+  inside: c=>"Place the "+c+" cube in the tray.",
+  on:     c=>"Place the "+c+" cube on the platform."
+};
+function setOperation(d,op){
+  if(op==="hold")delete d.operation;
+  else d.operation=op;
+}
 function validate(d){
   const expected="colors jitter_mm kind positions_mm seed sizes_mm target version";
-  ensure(d&&d.kind==="cubes"&&d.version===settings.version&&Object.keys(d).sort().join(" ")===expected,L("Incomplete or incompatible cube configuration.","方块配置字段不完整或版本不符。"));
-  const a=d.colors,n=a.length,j=d.jitter_mm;
+  ensure(d&&d.kind==="cubes"&&d.version===settings.version&&Object.keys(d).filter(k=>k!=="operation").sort().join(" ")===expected,L("Incomplete or incompatible cube configuration.","方块配置字段不完整或版本不符。"));
+  ensure(!Object.hasOwn(d,"operation")||(typeof d.operation==="string"&&Object.hasOwn(operations,d.operation)),L("Unknown cube action.","未知方块动作。"));
+  const a=d.colors,n=a?.length,j=d.jitter_mm;
   ensure(Array.isArray(a)&&n>=1&&n<=5&&a.every(c=>typeof c==="string"&&Object.hasOwn(hues,c)),L("Choose one to five cubes from the six available colors.","颜色必须来自六色池，物体数量为 1 到 5 个。"));
   ensure(a.filter(c=>c===d.target).length===1,L("Choose a unique target color or change the target first.","目标颜色必须唯一。请更换颜色或先指定其他目标。"));
   ensure(Number.isInteger(d.seed)&&d.seed>=0&&d.seed<2147483648,L("Enter an integer from 0 to 2147483647.","请输入 0 到 2147483647 的整数种子。"));
@@ -2148,19 +2341,274 @@ function validate(d){
     }
   }
 }
-function begin(d){
-  validate(d);
-  comparison=null;
-  preview=null;
-  draft=copy(d); original=copy(d); selected=d.colors.indexOf(d.target);
-  undo=[]; redo=[]; enterEditor();
+// Each editable task owns its selection, reset point and undo/redo stacks.
+// Catalog entries retain the exact reference the registry can resolve.
+const maxTasks=256, setVersion="colors-task-set-1";
+let taskSet=[], editorEntry=null, activeEntry=null, starter=null;
+function taskEntry(row){
+  if(row.kind!=="cubes")return {ref:copy(row)};
+  validate(row);
+  return {draft:copy(row),original:copy(row),selected:row.colors.indexOf(row.target),undo:[],redo:[]};
 }
-function enterEditor(){
-  editing=true;
-  overhead=true;
-  projection=studioScene(true);
+function activateTask(entry){
+  if(!entry)return;
+  activeEntry=entry;
+  if(entry.ref){importConfig(entry.ref);return;}
+  editorEntry=entry;
+  ({draft,original,selected,undo,redo}=entry);
+  if(!editing){overhead=true; projection=studioScene(true);}
+  comparison=null; preview=null; editing=true;
   paint();
 }
+function begin(d){
+  if(!roomFor(1))return;
+  const entry=taskEntry(d);
+  taskSet.push(entry);
+  activateTask(entry);
+}
+function roomFor(n){
+  const ok=taskSet.length+n<=maxTasks;
+  if(!ok)msg(L("A set can contain up to 256 tasks.","一个任务集最多可包含 256 题。"),true);
+  return ok;
+}
+function entryLabel(entry,i){
+  const prefix=pad(i+1)+" · ", r=entry.ref;
+  if(!r){
+    const d=entry.draft;
+    const goal={hold:L("Hold","保持"),inside:L("Tray","托盘"),on:L("Platform","平台"),place:L("Table","桌面")};
+    return prefix+colorLabel(d.target)+" → "+goal[d.operation||"hold"];
+  }
+  const special=extension.referenceLabel?.(r);
+  if(special)return prefix+special;
+  const title=details[r.suite]?.title||suites.find(s=>s.name===r.suite)?.title||r.suite;
+  if(r.kind==="demonstration")return prefix+title+" #"+r.task_id+L(" demo "," 示教 ")+r.demo_id;
+  const variant=r.variant&&r.variant!=="main"?" · "+(hues[r.variant]?.[0]||r.variant):"";
+  return prefix+title+" · "+(labels[r.split]||r.split)+" #"+r.task_id+variant;
+}
+function renderTaskSet(){
+  const picker=$("taskSelect"), n=taskSet.length;
+  const here=editing?editorEntry:activeEntry?.ref?.episode_id===config().episode_id?activeEntry:null;
+  const at=taskSet.indexOf(here);
+  const items=taskSet.map((e,i)=>new Option(entryLabel(e,i),String(i)));
+  if(at<0){
+    const placeholder=new Option(n?L("Switch task…","切换任务…"):L("No tasks yet","还未添加任务"),"");
+    placeholder.disabled=true;
+    items.unshift(placeholder);
+  }
+  picker.replaceChildren(...items);
+  picker.value=at<0?"":String(at);
+  picker.title=picker.selectedOptions[0].text;
+  picker.disabled=!n;
+  text("setCount",String(n));
+  $("manageSet").disabled=!n;
+  show("duplicateTask",editing);
+  show("expandActions",editing);
+  if(editing){
+    const extra=batchPlan([editorEntry],"actions").count;
+    $("expandActions").disabled=!extra||n+extra>maxTasks;
+    text("expandActions",extra?L("Create 4 action variants","生成四动作对照"):L("All 4 actions in set","四种动作已齐全"));
+  }
+  show("addTask",!editing);
+  $("deleteTask").disabled=n<2||at<0;
+  $("saveSet").disabled=!n;
+  for(const id of ["newTask","duplicateTask","addTask","copyTask"])$(id).disabled=n>=maxTasks;
+  const library=!editing&&!comparison&&!preview;
+  const count=spec.splits[split];
+  const cubes=spec.name==="CUBES-COLORS";
+  show("addSplit",library&&count<=maxTasks);
+  if(library){
+    text("addSplit",cubes?L("Edit all "+count+" tasks","编辑全部 "+count+" 题"):L("Add all "+count+" tasks","加入全部 "+count+" 题"));
+    $("addSplit").title=cubes?L("Copy this split as editable cube tasks","将整个划分复制为可编辑的方块任务"):L("Add this split with its registered IDs","保留注册编号，加入此划分的全部任务");
+    $("addSplit").disabled=count+n-(freshStart()?1:0)>maxTasks;
+  }
+}
+function freshStart(){
+  return taskSet.length===1&&taskSet[0]===starter&&!starter.undo.length&&!starter.redo.length;
+}
+$("taskSelect").onchange=e=>activateTask(taskSet[Number(e.target.value)]);
+$("newTask").onclick=()=>begin(suites[0].sections.test[0].draft);
+$("duplicateTask").onclick=()=>begin(draft);
+$("deleteTask").onclick=()=>{
+  const at=taskSet.indexOf(activeEntry);
+  if(at<0||taskSet.length<2)return;
+  if(!window.confirm(L("Remove task ","移除任务 ")+pad(at+1)+L(" from this set?","？")))return;
+  taskSet.splice(at,1);
+  if(editorEntry===activeEntry)editorEntry=taskSet.find(e=>e.draft)||null;
+  activateTask(taskSet[Math.min(at,taskSet.length-1)]);
+};
+$("addTask").onclick=()=>{
+  if(!roomFor(1))return;
+  activeEntry=taskEntry(config());
+  taskSet.push(activeEntry);
+  renderTaskSet();
+  msg(L("Added task ","已加入第 ")+taskSet.length+L(" to the set."," 题。"));
+};
+$("addSplit").onclick=()=>{
+  const entries=spec.sections[split].map((row,task_id)=>taskEntry(row.draft||{
+    kind:"registered",version:settings.version,suite:spec.name,split,task_id,
+    variant:row.variant,episode_id:row.variants[row.variant].episode_id
+  }));
+  if(!roomFor(entries.length-(freshStart()?1:0)))return;
+  if(freshStart()){taskSet=[]; editorEntry=null;}
+  taskSet.push(...entries);
+  activateTask(entries[0]);
+  msg(L("Added "+entries.length+" tasks.","已加入 "+entries.length+" 题。"));
+};
+$("operation").onchange=e=>change(d=>setOperation(d,e.target.value));
+function identity(d){
+  return JSON.stringify([d.colors,d.positions_mm,d.sizes_mm,d.seed,d.jitter_mm,d.target,d.operation||"hold"]);
+}
+// Preserve explicit duplicates and order. Only new combinations are deduplicated.
+function batchPlan(entries,mode){
+  const existing=new Set(taskSet.filter(e=>e.draft).map(e=>identity(e.draft)));
+  const insert=new Map(), replace=new Map();
+  let count=0;
+  for(const entry of entries){
+    const d=entry.draft;
+    if(!d)continue;
+    if(Object.hasOwn(operations,mode)){
+      if((d.operation||"hold")!==mode){
+        const row=copy(d);
+        setOperation(row,mode);
+        replace.set(entry,row);
+      }
+      continue;
+    }
+    const targets=mode==="actions"?[d.target]:d.colors.filter(c=>d.colors.indexOf(c)===d.colors.lastIndexOf(c));
+    const actions=mode==="targets"?[d.operation||"hold"]:Object.keys(operations);
+    const more=[];
+    for(const target of targets)for(const op of actions){
+      const row={...d,target};setOperation(row,op);
+      const key=identity(row);
+      if(existing.has(key))continue;
+      more.push(row);existing.add(key);
+    }
+    if(more.length)insert.set(entry,more);
+    count+=more.length;
+  }
+  return {insert,replace,count};
+}
+function commitPlan(plan){
+  if(!roomFor(plan.count))return;
+  const result=[];
+  for(const entry of taskSet){
+    result.push(entry);
+    for(const d of plan.insert.get(entry)||[])result.push(taskEntry(d));
+  }
+  for(const [entry,next] of plan.replace){
+    rememberEntry(entry,entry.draft,entry.selected);
+    entry.draft=next;
+  }
+  taskSet=result;
+  if(editing)activateTask(editorEntry);
+  else renderTaskSet();
+  msg(plan.count?L("Added "+plan.count+" tasks with matching starts.","已追加 "+plan.count+" 道相同初态的任务。"):
+    L("Updated "+plan.replace.size+" tasks.","已更新 "+plan.replace.size+" 道任务。"));
+}
+$("expandActions").onclick=()=>commitPlan(batchPlan([editorEntry],"actions"));
+function checkedEntries(){
+  return Array.from($("taskRows").querySelectorAll("input:checked"),el=>taskSet[Number(el.value)]);
+}
+function describeBatch(){
+  const mode=$("batchOperation").value;
+  const remove=mode==="remove";
+  for(const box of $("taskRows").querySelectorAll("input")){
+    box.disabled=!remove&&!taskSet[Number(box.value)].draft;
+    if(box.disabled)box.checked=false;
+  }
+  const checked=checkedEntries();
+  const count=remove?taskSet.length:taskSet.filter(e=>e.draft).length;
+  const all=$("selectAll");
+  all.checked=count>0&&count===checked.length;
+  all.indeterminate=checked.length>0&&checked.length<count;
+  all.disabled=!count;
+  text("selectionCount",checked.length+" / "+count);
+  if(remove){
+    $("applyBatch").disabled=!checked.length;
+    $("batchSummary").classList.toggle("warn",!!checked.length);
+    text("batchSummary",L("Remove "+checked.length+" tasks","移除 "+checked.length+" 题"));
+    return;
+  }
+  const plan=batchPlan(checked,mode);
+  const total=taskSet.length+plan.count, over=total>maxTasks;
+  $("applyBatch").disabled=over||!(plan.count||plan.replace.size);
+  $("batchSummary").classList.toggle("warn",over);
+  let note;
+  if(over)note=L(total+" tasks exceed the limit of 256. Select fewer scenes.",total+" 题超过上限 256，请减少所选场景。");
+  else if(!count)note=L("Registered references keep their original IDs.","注册引用保留原始编号。");
+  else if(!checked.length)note=L("Select editable scenes to get started.","选择要编辑的场景。");
+  else if(Object.hasOwn(operations,mode))note=L("Change "+plan.replace.size+" tasks · "+total+" total","修改 "+plan.replace.size+" 题 · 共 "+total+" 题");
+  else note=L("Add "+plan.count+" tasks · "+total+" total","新增 "+plan.count+" 题 · 共 "+total+" 题");
+  text("batchSummary",note);
+}
+function renderManager(){
+  const rows=$("taskRows");
+  rows.replaceChildren(...taskSet.map((entry,i)=>{
+    const name=entryLabel(entry,i);
+    const line=document.createElement("div");
+    line.className="taskLine";
+    line.classList.toggle("current",entry===activeEntry);
+    const select=document.createElement("input");
+    select.type="checkbox";select.value=String(i);
+    select.disabled=!entry.draft;
+    select.checked=!!entry.draft&&entry===activeEntry;
+    select.setAttribute("aria-label",name);
+    const go=button(name,()=>{$("taskManager").close();activateTask(entry);},null,"minimal openTask");
+    go.dataset.index=i;
+    const scene=document.createElement("span");
+    scene.className="sceneSwatches";
+    const note=document.createElement("span");
+    if(entry.draft){
+      const d=entry.draft;
+      scene.append(...d.colors.map(c=>dot(c)));
+      scene.title=d.colors.map(colorLabel).join(" · ");
+      note.textContent=L("Seed ","种子 ")+d.seed;
+      go.title=operations[d.operation||"hold"](d.target);
+    }else{
+      note.textContent=L("Linked","注册引用");go.title=entry.ref.episode_id;
+    }
+    line.append(select,go,scene,note);
+    return line;
+  }));
+  describeBatch();
+}
+$("manageSet").onclick=()=>{
+  renderManager();
+  $("taskManager").showModal();
+  const row=$("taskRows").querySelector(".current");
+  $("taskRows").scrollTop=row?row.offsetTop:0;
+};
+$("taskRows").onchange=describeBatch;
+$("batchOperation").onchange=describeBatch;
+$("selectAll").onchange=e=>{
+  for(const box of $("taskRows").querySelectorAll("input:enabled"))box.checked=e.target.checked;
+  describeBatch();
+};
+$("applyBatch").onclick=()=>{
+  if($("batchOperation").value==="remove"){
+    const removed=new Set(checkedEntries());
+    if(!removed.size||!window.confirm(L("Remove "+removed.size+" tasks from the list?","从清单移除 "+removed.size+" 题？")))return;
+    $("taskManager").close();
+    const at=taskSet.indexOf(activeEntry);
+    taskSet=taskSet.filter(e=>!removed.has(e));
+    if(removed.has(editorEntry))editorEntry=taskSet.find(e=>e.draft)||null;
+    if(!taskSet.length){
+      begin(suites[0].sections.test[0].draft);
+      starter=editorEntry;
+    }else if(removed.has(activeEntry))activateTask(taskSet[Math.min(at,taskSet.length-1)]);
+    else if(editing)paint();
+    else renderTaskSet();
+    $("batchOperation").value="actions";
+    return;
+  }
+  const plan=batchPlan(checkedEntries(),$("batchOperation").value);
+  if(taskSet.length+plan.count>maxTasks)return;
+  $("taskManager").close();
+  commitPlan(plan);
+};
+$("closeManager").onclick=()=>$("taskManager").close();
+$("downloadSet").onclick=()=>$("saveSet").click();
+
 function copyTask(){
   const row=current(), d=copy(row.draft);
   if(isDemo()){d.seed=detail().seed;d.target=detail().target;}
@@ -2170,10 +2618,13 @@ function copyTask(){
   }else d.target=variant;
   begin(d);
 }
+function rememberEntry(entry,previous,slot){
+  entry.redo.length=0;
+  entry.undo.push({draft:copy(previous),selected:slot});
+  if(entry.undo.length>60)entry.undo.shift();
+}
 function remember(previous,slot){
-  redo.length=0;
-  undo.push({draft:copy(previous),selected:slot});
-  if(undo.length>60)undo.shift();
+  rememberEntry(editorEntry,previous,slot);
 }
 function restoreEdit(from,to){
   const saved=from.pop();
@@ -2238,6 +2689,9 @@ function setHue(color){
   });
 }
 function renderEditor(){
+  Object.assign(editorEntry,{draft,selected,undo,redo});
+  const op=draft.operation||"hold";
+  $("operation").value=op;
   const n=draft.colors.length, active=draft.colors[selected];
   text("eyebrow",L("Custom","自定义")); text("title",L("Cube editor","方块编辑器"));
   text("count",n+" / 5");
@@ -2277,8 +2731,9 @@ function renderEditor(){
   $("target").disabled=!unique(active);
   $("target").title=unique(active)?"":needsUnique;
   if(!unique(active))text("target",L("Duplicate color","颜色重复，无法作为目标"));
-  instruction($("language"),"Pick up the "+draft.target+" cube and hold it.");
-  text("queryKind",L("Custom · Pick and hold","自定义 · 抓起并保持")); $("variants").replaceChildren();
+  instruction($("language"),operations[op](draft.target));
+  text("queryKind",L("Task ","任务 ")+pad(taskSet.indexOf(editorEntry)+1)+" · "+$("operation").selectedOptions[0].text);
+  $("variants").replaceChildren();
   const label=document.createElement("span");
   label.textContent=L("Target","抓取目标");
   $("variants").setAttribute("role","group");
@@ -2303,7 +2758,7 @@ function draw(previewSize){
   const cube=isCubeScene();
   const pads=["colors_length","colors_order_language"].includes(sceneName())&&!editing;
   const arena=cube?"cubes":pads?"pads":"station";
-  const words={tray:L("Tray","框"),platform:L("Platform","平台"),center:L("Center","中心标记")};
+  const words={tray:L("Tray","托盘"),platform:L("Platform","平台"),center:L("Center","中心标记"),table:L("Table","桌面")};
   const names=(o,i,accessible)=>{
     const c=colorLabel(o.color);
     if(accessible)return L("Cube ","方块 ")+(i+1)+L(", ","，")+c;
@@ -2334,6 +2789,8 @@ function draw(previewSize){
     return;
   }
   $("fixtures").innerHTML=surface(preview?"train":"main");
+  $("destinations").innerHTML=editing?projection.destinations(
+    draft.operation,words,draft.positions_mm[draft.colors.indexOf(draft.target)]):"";
   const scene=objects(), options={arena,editing,selected,dragging:!!drag,
     target:editing?draft.colors.indexOf(draft.target):-1,description:names,...preview?.overlay};
   if(editing&&Number.isFinite(previewSize))scene[selected].size=previewSize;
@@ -2346,6 +2803,17 @@ function draw(previewSize){
   }
   else text("legend",cube?L("Pick up and hold","抓起并保持"):L("Scene layout · Schematic","布局示意图"));
 }
+function chooseGoal(e){
+  const goal=e.target.closest("[data-goal]");
+  if(!editing||!goal||drag)return;
+  if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ")return;
+  e.preventDefault();
+  e.stopPropagation();
+  const op=goal.dataset.goal;
+  change(d=>setOperation(d,op===d.operation?"hold":op));
+  if(e.type==="keydown")$("destinations").querySelector('[data-goal="'+op+'"]')?.focus({preventScroll:true});
+}
+for(const event of ["click","keydown"])$("destinations").addEventListener(event,chooseGoal);
 function cursor(event){
   const point=new DOMPoint(event.clientX,event.clientY).matrixTransform($("board").getScreenCTM().inverse());
   return projection.ground(point.x,point.y);
@@ -2418,7 +2886,7 @@ function paint(){
   show("protocol",!editing);
   show("prompt",!paired);
   show("track",!editing);
-  ["sceneTools","objectEditor","editHistory","editMode"].forEach(id=>show(id,editing));
+  ["sceneTools","objectEditor","editHistory","editMode","operation"].forEach(id=>show(id,editing));
   ["copyTask","openCompare","demoTools","streams"].forEach(id=>show(id,false));
   pressed($("edit"),editing);pressed($("library"),library);pressed($("compare"),inCompare);
   extension.paint?.();
@@ -2443,7 +2911,8 @@ function controls(){
   text("run",work?L("Running…","正在运行…"):(live?L("Run expert","运行脚本专家")+suffix+"  ▶":L("Simulation setup","本机仿真指南")));
   text("render",L("Render initial state","渲染初态")+suffix);
   if(editing){
-    text("runHint",live?L("Run the grasp with this seed and jitter.","按当前种子和扰动执行抓取。"):L("Run the exported task in local Studio.","可在本地 Studio 运行导出的任务。"));
+    text("runHint",live?L("Run this task with the selected seed and jitter.","按当前种子和扰动执行此任务。"):
+      draft.operation&&draft.operation!=="hold"?L("Placement tasks run in local Studio 1.0.","放置任务可在本地 Studio 1.0 运行。"):L("Run the exported task in local Studio.","可在本地 Studio 运行导出的任务。"));
     return;
   }
   if(preview){text("runHint",preview.hint());return;}
@@ -2522,41 +2991,78 @@ async function run(play,recording=false){
   finally{if(work===stamp){work=null;controls();}}
 }
 
-function importConfig(data){
-  if(extension.restore?.(data))return;
-  if(data?.kind==="cubes"){begin(data);return;}
+function importConfig(data,checkOnly=false){
+  if(extension.restore?.(data,checkOnly))return;
+  if(data?.kind==="cubes"){
+    validate(data);
+    if(!checkOnly){
+      ensure(taskSet.length<maxTasks,L("This task set is full.","任务集已满。"));
+      begin(data);
+    }
+    return;
+  }
   if(data?.kind==="demonstration"){
     const s=suites.find(x=>x.name===data.suite);
     const d=s?.sections.train?.[data.task_id]?.demos?.[data.demo_id];
     ensure(data.version===settings.version&&Object.keys(data).sort().join(" ")==="demo_id episode_id kind suite task_id version"&&
       Number.isInteger(data.task_id)&&Number.isInteger(data.demo_id)&&d&&typeof data.episode_id==="string"&&d.episode_id===data.episode_id,
       L("Demo reference does not match the training catalog.","示教引用与当前训练清单不符。"));
-    choose(s,"train",data.task_id,null,data.demo_id);return;
+    if(!checkOnly)choose(s,"train",data.task_id,null,data.demo_id);
+    return;
   }
   ensure(data&&data.kind==="registered"&&data.version===settings.version&&
-    Object.keys(data).sort().join(" ")==="episode_id kind split suite task_id variant version",L("Choose one task JSON exported by Studio.","请选择 Studio 导出的单题 JSON。"));
+    Object.keys(data).sort().join(" ")==="episode_id kind split suite task_id variant version",L("Choose a task or task set exported by Studio.","请选择 Studio 导出的任务或任务集 JSON。"));
   const s=suites.find(x=>x.name===data.suite);
   ensure(s&&typeof data.split==="string"&&Object.hasOwn(s.sections,data.split)&&Number.isInteger(data.task_id),L("Unknown suite, split or task ID.","套件、划分或题号不存在。"));
   const t=s.sections[data.split][data.task_id];
   ensure(t&&typeof data.variant==="string"&&Object.hasOwn(t.variants,data.variant)&&
     t.variants[data.variant].episode_id===data.episode_id,L("Configuration does not match this task version.","配置与当前版本的任务摘要不符。"));
-  choose(s,data.split,data.task_id,data.variant);
+  if(!checkOnly)choose(s,data.split,data.task_id,data.variant);
+}
+function importSet(data){
+  ensure(data.version===setVersion&&Object.keys(data).sort().join(" ")==="kind tasks version"&&
+    Array.isArray(data.tasks)&&data.tasks.length>=1&&data.tasks.length<=maxTasks,
+    L("Expected a set of 1–256 tasks.","任务集须含 1 到 256 题。"));
+  const entries=data.tasks.map((row,i)=>{
+    try{
+      ensure(new Blob([JSON.stringify(row)]).size<=4096,L("Task exceeds 4 KiB.","单题超过 4 KiB。"));
+      importConfig(row,true);
+      return taskEntry(row);
+    }catch(err){throw new Error(L("Task ","任务 ")+(i+1)+" · "+err.message);}
+  });
+  if(taskSet.length&&!freshStart()&&!window.confirm(L("Replace the current task set? Unsaved changes will be lost.","替换当前任务集？尚未导出的更改会丢失。")))return false;
+  taskSet=entries;
+  starter=null;
+  editorEntry=entries.find(e=>e.draft)||null;
+  activateTask(entries[0]);
+  return true;
 }
 $("load").onclick=()=>$("upload").click();
 $("upload").onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
   try{
-    ensure(file.size<=4096,L("Configuration exceeds 4 KiB.","配置大小不能超过 4 KiB。"));
-    importConfig(JSON.parse(await file.text()));msg(L("Imported ","已导入 ")+file.name);
+    ensure(file.size<=1048576,L("Task set exceeds 1 MiB.","任务集超过 1 MiB。"));
+    const data=JSON.parse(await file.text());
+    if(data?.kind==="task_set"){
+      if(!importSet(data))return;
+    }else{
+      ensure(file.size<=4096,L("Configuration exceeds 4 KiB.","配置大小不能超过 4 KiB。"));
+      importConfig(data);
+    }
+    msg(L("Imported ","已导入 ")+file.name);
   }catch(err){msg(L("Import failed.","导入失败。")+err.message,true);}
   finally{e.target.value="";}
 };
-$("save").onclick=()=>{
-  const blob=new Blob([JSON.stringify(config(),null,2)+"\n"],{type:"application/json"});
+function exportJson(data,name){
+  const blob=new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="task.json";document.body.append(a);a.click();a.remove();
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1500);
-};
+}
+$("save").onclick=()=>exportJson(config(),"task.json");
+$("saveSet").onclick=()=>exportJson({
+  version:setVersion,kind:"task_set",tasks:taskSet.map(e=>e.draft||e.ref)
+},"tasks.json");
 async function copyText(code,hint){
   try{await navigator.clipboard.writeText(code);msg(hint);}
   catch{ text("code",code);$("codeDialog").showModal(); }
@@ -2593,14 +3099,11 @@ $("edit").onclick=()=>{
   if(editing)return;
   comparison=null;
   preview=null;
-  if(draft)enterEditor();
+  if(editorEntry)activateTask(editorEntry);
   else if(spec.name==="CUBES-COLORS")copyTask();
   else begin(suites[0].sections.test[0].draft);
 };
-$("copyTask").onclick=()=>{
-  if(draft&&JSON.stringify(original)!==JSON.stringify(draft)&&!window.confirm(L("Replace the unsaved cube scene with this task?","用当前任务替换尚未导出的方块草稿？")))return;
-  copyTask();
-};
+$("copyTask").onclick=copyTask;
 $("back").onclick=()=>{if(index>0)choose(spec,split,index-1);};
 $("next").onclick=()=>{if(index+1<spec.splits[split])choose(spec,split,index+1);};
 $("number").onchange=e=>{
@@ -2641,7 +3144,10 @@ for(const id of ["seed","x","y","sizeNumber"]){
 }
 $("undo").onclick=()=>restoreEdit(undo,redo);
 $("redo").onclick=()=>restoreEdit(redo,undo);
-$("reset").onclick=()=>change(d=>Object.assign(d,copy(original)),original?.colors?.indexOf(original.target)??0);
+$("reset").onclick=()=>change(d=>{
+  delete d.operation;
+  Object.assign(d,copy(original));
+},original.colors.indexOf(original.target));
 $("layout").onclick=()=>selectView(true);
 $("camera").onclick=()=>movie?switchView(true):run(false);
 $("run").onclick=()=>run(true);
@@ -2656,7 +3162,7 @@ $("help").onclick=()=>$("guide").showModal();
 $("dismiss").onclick=()=>$("guide").close();
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
 document.addEventListener("keydown",e=>{
-  if(!editing||e.altKey||e.isComposing||e.target.closest("select, textarea, dialog, [contenteditable]"))return;
+  if(!editing||e.altKey||e.isComposing||e.target.closest("select, textarea, dialog, [contenteditable], [data-goal]"))return;
   if(drag){
     if(e.key==="Escape"){e.preventDefault();endDrag({type:"pointercancel",pointerId:drag.pointer});}
     return;
@@ -2697,7 +3203,7 @@ function followLink(){
 }
 if(location.hash.startsWith("#task="))followLink();
 else if(location.hash==="#compare")$("compare").click();
-else if(location.hash!=="#library")$("edit").click();
+else if(location.hash!=="#library"){$("edit").click();starter=editorEntry;}
 window.addEventListener("hashchange",followLink);
 })();
 </script>

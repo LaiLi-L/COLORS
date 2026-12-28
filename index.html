@@ -199,7 +199,7 @@
       <div class="studio-layout">
         <div class="studio-copy">
           <h2 id="studio-title">COLORS Studio Web</h2>
-          <p class="deck" data-zh="拖动方块，调整颜色和边长，选定抓取目标。导出 JSON 在本机仿真，或进入「对照」查看同一场景中的不同任务。">Drag up to five cubes into place, set their colors and sizes, and choose a target. Export the scene as JSON for simulation or open Compare to explore two tasks side by side.</p>
+          <p class="deck" data-zh="拖动最多五个方块，选择目标和落点。把同一初态扩展为四种动作，或在任务清单里批量组合颜色与动作。整套任务可保存为一个 JSON 文件。">Arrange up to five cubes and pick a destination. Try four actions from the same start, or combine targets and actions across multiple scenes. Save the whole set as one JSON file.</p>
           <div class="actions">
             <a class="pill primary" id="studio-open" href="downloads/COLORS-Studio-Web.html"><span data-zh="打开 Studio Web">Open Studio Web</span><svg class="icon"><use href="#external"/></svg></a>
             <a class="download" id="studio-download" href="downloads/COLORS-Studio-Web.html" download><svg class="icon"><use href="#save"/></svg><span data-zh="下载离线版">Download HTML</span></a>
@@ -213,7 +213,7 @@
       </div>
       <details class="expand release">
         <summary data-zh="在本机运行仿真">Run the simulator locally</summary>
-        <p data-zh="安装仿真依赖后，可在 Studio 中渲染相机画面、回放示教和检查判分。">Install the simulation package to render camera views, replay downloaded demonstrations and inspect task outcomes in Studio.</p>
+        <p data-zh="本地 v0.3 支持经典任务的相机渲染、示教回放和判分。网页可独立编辑任务集，任务集的 Python 接口和自定义放置仿真需要 1.0 版。">Local v0.3 renders camera views, replays demonstrations and scores classic tasks. Edit task sets in the browser. The Python task set API and custom placement simulation require 1.0.</p>
         <div class="code"><code id="studio-command">colors-bench studio --open</code><button id="copy-studio" data-zh="复制">Copy</button></div>
         <a href="https://github.com/LaiLi-L/COLORS/blob/v0.3.0/docs/getting-started.md" data-guide="docs/getting-started.md" data-zh="安装指南 ↗">Installation guide ↗</a>
       </details>
