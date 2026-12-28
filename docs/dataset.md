@@ -123,6 +123,8 @@ print(demo["prompt"], demo["observation/state"].shape)  # (200, 8)
 
 ## 回放与校验
 
+[示教核对方法与分套统计](replay-checks.md#中文说明)包含同一初态的双机位画面、抓取阶段的控制命令以及验证和评测布局的交叉检查。
+
 安装 `sim` 后，运行以下命令从示教初态重放全部动作。
 
 ```sh

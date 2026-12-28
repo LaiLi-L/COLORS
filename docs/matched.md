@@ -10,6 +10,8 @@ What does the robot do when only *red* becomes *blue*? Both demonstrations below
 
 ### Reproduce the scene
 
+Extract the [offline kit · 7.7 MB](https://laili-l.github.io/COLORS/downloads/COLORS-One-Scene.zip) and open `index.html` in a desktop browser. It includes Studio Beta, the comparison player, the eight demonstrations and printable layouts. [Check the initial images and grasp commands](replay-checks.md#change-the-destination) from the source tree.
+
 [Download the scene · 7.2 MB](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-control-8.zip) for eight HDF5 episodes, videos, a Studio task set and a [standalone reader](scene-sample.md). For batches from full training shards, see [PyTorch action chunks](action-chunks.md).
 
 The eight prompts use a fully crossed training layout. All eight combinations occur in training. The ID and held-out evaluation scenes use the split defined in the [protocol](../protocols/matched-1.0.md). The player renders the intervening 20 Hz frames from simulator states between the recorded 1 Hz camera pairs.
@@ -132,6 +134,8 @@ A scene spans several task files. `decision_batch` checks the shared initial ima
 Every shard has a `data` group with `demo_0` through `demo_49`. Each demo stores `actions`, `time`, `dones`, `rewards`, `robot_states`, `states`, `obs`, `terminal` and `cameras`. `cameras/step` gives the exact integer control indices for `agentview_rgb` and `eye_in_hand_rgb`. Only demo 0 also has the dense image datasets under `obs` and `terminal`. `states` contains simulator time, 37 positions and 33 velocities. Keep it, group metadata and episode IDs outside the policy. Only images, language and the selected robot observations belong in policy inputs.
 
 ## 中文说明
+
+[下载离线体验包](https://laili-l.github.io/COLORS/downloads/COLORS-One-Scene.zip)，解压后用桌面浏览器打开 `index.html`。也可从当前源码运行[初态与抓取检查](replay-checks.md#中文说明)，验证八题样例或完整训练集。
 
 [打开八条训练指令的对照回放](https://laili-l.github.io/COLORS/recordings.html#study=control)。首次闭爪时，A 抓红色方块，B 抓蓝色方块。点「形状」可单独改抓长方体，点「放置目标」可单独更换落点。按 ← 和 → 逐帧查看，下载「双轨迹 CSV」比较两个末端在同一控制步的位置。点「用 Studio 打开全部八题」可[批量编辑](studio.md#同步编辑一组对照题)，点「八题 JSON」可下载原始示教引用。这八条均来自训练集，正式评测另用独立布局。
 

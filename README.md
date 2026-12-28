@@ -88,21 +88,19 @@ Train on one or two actions and evaluate on sequences of three or four. This dem
 
 ## Quickstart
 
-[**Download the v1.0.0 quickstart kit**](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip) for the release edition of Studio Beta, four task sets and a complete training demonstration with a Python reader. For the latest editor on your computer, [download the current HTML](https://laili-l.github.io/COLORS/#studio) or [install from source](docs/installation.md#install-from-the-source-tree-with-uv) to run physics.
+[**Compare two instructions**](https://laili-l.github.io/COLORS/recordings.html#study=control) at the first grasp. Both runs start from the same image. Choose **Color**, **Shape** or **Destination** to change one part of the instruction. Switch to the wrist camera or step through the controls with ← and →.
 
-**Try eight prompts on one scene.** [Open the comparison](https://laili-l.github.io/COLORS/recordings.html#study=control) or [download the offline kit](https://laili-l.github.io/COLORS/downloads/COLORS-One-Scene.zip) (7.7 MB). Unzip it and open `index.html` in a desktop browser. Vary just the color, shape or destination, edit the tasks in Studio Beta or use the STL, STEP and full-scale layout sheets to set up a tabletop.
+| Get started | What to open |
+| --- | --- |
+| Try it offline | [One scene, eight prompts · 7.7 MB](https://laili-l.github.io/COLORS/downloads/COLORS-One-Scene.zip). Unzip and open `index.html` for the player, Studio Beta, demonstrations and printable props. |
+| Read the data | [One episode](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-sample.zip) or [all eight · 7.2 MB](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-control-8.zip). Each download includes HDF5 and a Python reader. [Read the arrays](docs/scene-sample.md) · [Check the inputs](docs/replay-checks.md) |
+| Explore more tasks | [188 recordings](https://laili-l.github.io/COLORS/recordings.html) with desk and wrist cameras, 20 Hz controls and CSV export. |
+| Edit tasks | [Studio Beta](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library). Select a suite, choose **Edit a copy** and export JSON. [Download HTML](https://laili-l.github.io/COLORS/#studio) · [Run the simulator from source](docs/installation.md#install-from-the-source-tree-with-uv) |
+| Reproduce the release | [v1.0.0 quickstart kit](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip) with the release edition of Studio Beta, four task sets and a complete training episode. |
 
-**Watch a run.** Open the [recording library](https://laili-l.github.io/COLORS/recordings.html) to explore 188 demonstrations. Switch between desk and wrist cameras, step through the 20 Hz control trace and download a complete [HDF5 example with a Python reader](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-sample.zip).
+**Edit a set.** In the comparison player, choose **Open all 8 in Studio** and then [**Task list → Make editable**](docs/studio.md#edit-a-pair-or-a-whole-scene). To build 240 custom tasks from 20 cube layouts, start a new session and choose **Cubes-Colors → Edit all 20 tasks**. In **Task list**, select **All → All targets × 4 actions → Apply**, then **Export set**.
 
-**Change one word.** [Open the eight-prompt training scene](https://laili-l.github.io/COLORS/recordings.html#study=control). Start with the red and blue cubes. Choose **Color**, **Shape** or **Destination** to change one factor at the current frame. Download an aligned **Paired CSV** or import **All 8 tasks** into Studio.
-
-[Download the scene · 7.2 MB](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-control-8.zip) · [Read the eight demonstrations with NumPy and h5py](docs/scene-sample.md)
-
-**Try Studio Beta.** Open [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html) or select [Download HTML](https://laili-l.github.io/COLORS/#studio) for the same editor offline. In **Task library**, select a suite and choose **Edit a copy**. Move objects, edit colors and shapes, and change the requested actions. To edit several tasks together, [open all eight prompts](https://laili-l.github.io/COLORS/recordings.html#study=control) in Studio and choose [**Task list → Make editable**](docs/studio.md#edit-a-pair-or-a-whole-scene). Export a JSON task set to run locally.
-
-**Print a scene.** In [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html), choose **Download props** for a scene, task set or full suite. To place the parts, select **Current scene → 1:1 sheet** and print on A4 or US Letter at 100%. Check the 100 mm ruler on page one. [Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [Setup and dimensions](docs/studio.md#printable-props)
-
-**Build a task set.** In a new session, open **Task library → Cubes-Colors → Edit all 20 tasks**. Choose **Task list → All → All targets × 4 actions → Apply**, then **Export set**. The 240 custom tasks share 20 initial scenes. Each scene has three targets and four actions per target. The original benchmark IDs stay fixed. [Task set guide](docs/studio.md)
+**Print a scene.** In Studio, select **Download props → Current scene → 1:1 sheet**. Print at 100% on A4 or US Letter and check the 100 mm ruler. [Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [Dimensions and setup](docs/studio.md#printable-props)
 
 **Explore the catalog.** Use Python 3.11 in a fresh environment. The base package includes the task registry and Studio. [Installation guide](docs/installation.md) · [Source package](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Source-1.0.0.zip)
 
@@ -150,6 +148,8 @@ The three diagnostic suites test target selection in one scene (`colors_question
 The six colored cells describe color, shape, space, operation, sequence and the number of distinct objects manipulated. The [difficulty score](protocols/generator-0.3.md#综合难度系数) is one plus the root mean square of the six levels above 1, rounded to one decimal place.
 
 ## Demonstrations
+
+[Replay checks](docs/replay-checks.md) cover 7,640 scripted demonstrations. Start with two different destinations for the same red cube, then check camera pairs and grasp commands across the training set.
 
 **Matched series.** [Primitives-Contrasts](https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0) provides 50 scripted demonstrations per instruction. All 6,000 have 20 Hz controls and states, 1 Hz paired camera frames and a terminal observation. Demo 0 for every instruction also stores both cameras at 20 Hz. Render additional frames from saved simulation states with the `sim` extra. [Reading and export](docs/matched.md) · [Same-scene batches](docs/sampling.md)
 

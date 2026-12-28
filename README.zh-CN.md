@@ -85,21 +85,19 @@
 
 ## 快速开始
 
-[**下载 v1.0.0 入门包**](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip)，内含发布时的 Studio Beta、四份可导入的任务集、一条完整训练示教和 Python 读取脚本。想在电脑上使用最新编辑器，可从[官网下载离线版](https://laili-l.github.io/COLORS/#studio)。需要仿真时请[从源码安装](docs/getting-started.md#从源码安装)。
+[**对照两条指令**](https://laili-l.github.io/COLORS/recordings.html#study=control)。两次抓取从同一画面开始。选择「颜色」「形状」或「放置目标」可单独改变一个因素。切到腕部相机，用 ← 和 → 逐步观察抓取。
 
-**一个场景，八条指令**　[在线对照](https://laili-l.github.io/COLORS/recordings.html#study=control)或下载 [7.7 MB 离线体验包](https://laili-l.github.io/COLORS/downloads/COLORS-One-Scene.zip)，解压后用桌面浏览器打开 `index.html`。每次只改颜色、形状或放置目标中的一项，在 Studio Beta 中编辑任务，或用 STL、STEP 和 1:1 摆放图布置实物场景。
+| 想做什么 | 从这里开始 |
+| --- | --- |
+| 离线体验 | 下载[一个场景，八条指令 · 7.7 MB](https://laili-l.github.io/COLORS/downloads/COLORS-One-Scene.zip)，解压后打开 `index.html`。包含播放器、Studio Beta、示教和可打印道具。 |
+| 读取数据 | 下载[一条示教](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-sample.zip)或[全部八条 · 7.2 MB](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-control-8.zip)，均附 HDF5 和 Python 脚本。[读取数组](docs/scene-sample.md#中文说明) · [检查初态](docs/replay-checks.md#中文说明) |
+| 浏览更多任务 | [188 条实录](https://laili-l.github.io/COLORS/recordings.html)提供桌面和腕部画面、20 Hz 控制轨迹及 CSV 导出。 |
+| 编辑任务 | 在 [Studio Beta 任务库](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library)选择套件，点「编辑副本」，修改后导出 JSON。[下载离线版](https://laili-l.github.io/COLORS/#studio) · [从源码运行仿真](docs/getting-started.md#从源码安装) |
+| 复现发布版本 | [v1.0.0 入门包](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip)包含发布时的 Studio Beta、四份任务集和一条完整训练示教。 |
 
-**查看实录**　[实录库](https://laili-l.github.io/COLORS/recordings.html)收录 188 条双机位示教。可同步查看桌面与腕部画面、逐步检查 20 Hz 控制轨迹，或下载一条带 Python 读取脚本的 [HDF5 完整示例](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-sample.zip)。
+**批量编辑**　在对照播放器中点「用 Studio 打开全部八题」，选择[「任务清单 → 转为可编辑副本」](docs/studio.md#中文说明)。如需从 20 个布局生成 240 道自定义题，在新会话中选择「Cubes-Colors → 编辑全部 20 题」，再点「任务清单 → 全选 → 所有目标 × 四种动作 → 应用」，最后点「导出整套」。
 
-**只换一个词**　[打开一景八问的训练场景](https://laili-l.github.io/COLORS/recordings.html#study=control)，从红蓝方块开始。选择「颜色」「形状」或「放置目标」即可在同一帧对照单个变化。可下载对齐的双轨迹 CSV，或将八题 JSON 直接导入 Studio。
-
-[下载完整场景 · 7.2 MB](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-control-8.zip) · [用 NumPy 和 h5py 读取八条示教](docs/scene-sample.md#中文说明)
-
-**Studio Beta**　打开[网页版](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html)或[下载离线版](https://laili-l.github.io/COLORS/#studio)。在「任务库」选择套件，点「编辑副本」即可移动物体、调整颜色和形状、修改动作。也可以从[同一场景的八条指令](https://laili-l.github.io/COLORS/recordings.html#study=control)点「用 Studio 打开全部八题」，选择[「任务清单 → 转为可编辑副本」](docs/studio.md#中文说明)。导出 JSON 后可在本机运行整套任务。
-
-**复现实物场景**　在 [Studio 网页版](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html)点「下载道具」，按当前场景、我的任务集或整套套件备料。选「当前场景 → 1:1 定位纸」，用 A4 或 Letter 纸按 100% 打印，先核对第一页的 100 毫米标尺。[Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [尺寸与摆放](docs/studio.md#实物道具)
-
-**批量出题**　从新会话进入「任务库 → Cubes-Colors → 编辑全部 20 题」，点击「任务清单 → 全选 → 所有目标 × 四种动作 → 应用」，再选「导出整套」。生成的 240 题共用 20 个初态，每个初态对应 3 个目标、4 种动作。注册任务的编号保持不变。[任务集使用说明](docs/studio.md#中文说明)
+**复现摆放**　在 Studio 选择「下载道具 → 当前场景 → 1:1 定位纸」。用 A4 或 Letter 纸按 100% 打印，先核对第一页的 100 毫米标尺。[Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [尺寸与摆放](docs/studio.md#实物道具)
 
 **浏览题库**　Cubes-Colors 的套件 ID 为 `CUBES-COLORS`。建议使用新的 Python 3.11 环境。[安装指南](docs/getting-started.md) · [源码包](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Source-1.0.0.zip)
 
@@ -150,6 +148,8 @@ colors-bench studio --open
 **独立诊断**　三个 `diagnostic` 分区分别测同图四问 `colors_questions`（40 题）、目标方位 `colors_compass`（10 题）和移动后指代堆叠 `colors_twins`（3 题）。
 
 ## 按需读取示教
+
+[示教回放与初态检查](docs/replay-checks.md#中文说明)覆盖六套基准的 7,640 条脚本示教。可以先对照红色方块的两个落点，再核对完整训练集的双相机画面和抓取动作。
 
 **配对系列**　从 [v1.0.0](https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0) 按题下载。120 条指令各有 50 条示教，均保存 20 Hz 控制和状态、1 Hz 双相机实帧和终帧。每条指令的第 0 条示教还自带 20 Hz 全帧。其他示教支持按原始状态重渲染。[读取与导出](docs/matched.md) · [同初态训练](docs/sampling.md)
 
