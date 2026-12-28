@@ -87,6 +87,8 @@
 
 [**下载 v1.0.0 入门包**](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip)，内含发布时的 Studio Beta、四份可导入的任务集、一条完整训练示教和 Python 读取脚本。想在电脑上使用最新编辑器，可从[官网下载离线版](https://laili-l.github.io/COLORS/#studio)。需要仿真时请[从源码安装](docs/getting-started.md#从源码安装)。
 
+**一个场景，八条指令**　[在线对照](https://laili-l.github.io/COLORS/recordings.html#study=control)或下载 [7.7 MB 离线体验包](https://laili-l.github.io/COLORS/downloads/COLORS-One-Scene.zip)，解压后用桌面浏览器打开 `index.html`。每次只改颜色、形状或放置目标中的一项，在 Studio Beta 中编辑任务，或用 STL、STEP 和 1:1 摆放图布置实物场景。
+
 **查看实录**　[实录库](https://laili-l.github.io/COLORS/recordings.html)收录 188 条双机位示教。可同步查看桌面与腕部画面、逐步检查 20 Hz 控制轨迹，或下载一条带 Python 读取脚本的 [HDF5 完整示例](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-sample.zip)。
 
 **只换一个词**　[打开一景八问的训练场景](https://laili-l.github.io/COLORS/recordings.html#study=control)，从红蓝方块开始。选择「颜色」「形状」或「放置目标」即可在同一帧对照单个变化。可下载对齐的双轨迹 CSV，或将八题 JSON 直接导入 Studio。

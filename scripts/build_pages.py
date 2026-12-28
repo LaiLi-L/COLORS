@@ -11,6 +11,8 @@ from urllib.parse import urlsplit
 
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
+SCENE_KIT = "downloads/COLORS-One-Scene.zip"
+SCENE_KIT_SHA256 = "69ba98963caaa1fa562b7f4469c0fbb24ac830cdfb5be88e59a5f338bb6a4dad"
 STUDIO_WEB = "downloads/COLORS-Studio-Web.html"
 STUDIO_RELEASE = "downloads/COLORS-Studio-0.3.0.html"
 STUDIO_RELEASE_SHA256 = (
@@ -103,6 +105,7 @@ def _assets(catalog):
         "cubes/viewer.js",
         "downloads/cubes.json",
         "downloads/my_first_stack.yaml",
+        SCENE_KIT,
         STUDIO_WEB,
         STUDIO_RELEASE,
     }
@@ -274,6 +277,8 @@ def stage(output, *, samples=None):
             ):
                 raise ValueError("Sample does not match manifest")
             contents["downloads/samples/" + file] = raw
+    if sha256(contents[SCENE_KIT]).hexdigest() != SCENE_KIT_SHA256:
+        raise ValueError("Offline scene kit differs from the published archive")
     validate_studio(contents[STUDIO_RELEASE], contents[STUDIO_WEB], catalog)
     for suite in catalog["suites"]:
         for fmt in ("stl", "step"):

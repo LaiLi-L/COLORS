@@ -2,14 +2,17 @@
 
 from copy import deepcopy
 from hashlib import sha256
+from io import BytesIO
 from itertools import product
+import json
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
 import colors
 from scripts.build_control_scene import validate
-from scripts.build_pages import _json
+from scripts.build_pages import DOCS, SCENE_KIT, SCENE_KIT_SHA256, _json
 
 
 @pytest.fixture(scope="module")
@@ -17,6 +20,38 @@ def study():
     data = _json("recordings-study.js", "CONTROL_SCENE")
     validate(data)
     return data
+
+
+def test_offline_kit(study):
+    raw = (DOCS / SCENE_KIT).read_bytes()
+    assert sha256(raw).hexdigest() == SCENE_KIT_SHA256
+    for page in ("index.html", "recordings.html"):
+        assert f'href="{SCENE_KIT}"' in (DOCS / page).read_text(encoding="utf8")
+    with ZipFile(BytesIO(raw)) as kit:
+        assert kit.testzip() is None
+        prefix = "One-Scene/"
+        checks = kit.read(prefix + "CHECKSUMS.txt").decode().splitlines()
+        paths = set()
+        for line in checks:
+            expected, name = line.split("  ", 1)
+            assert not name.startswith("/") and ".." not in name and "\\" not in name
+            assert sha256(kit.read(prefix + name)).hexdigest() == expected
+            paths.add(prefix + name)
+        assert len(paths) == len(checks) == len(kit.namelist()) - 1
+        assert set(kit.namelist()) == paths | {prefix + "CHECKSUMS.txt"}
+        tasks = json.loads(kit.read(prefix + "tasks.json"))["tasks"]
+        assert tasks == [row["ref"] for row in study["rows"]]
+        for row in study["rows"]:
+            video = kit.read(prefix + "videos/" + Path(row["video"]).name)
+            assert sha256(video).hexdigest() == row["sha256"]
+        for lang in ("en", "zh"):
+            base = prefix + "layout/" + lang
+            for fmt in ("STL", "STEP"):
+                with ZipFile(BytesIO(kit.read(base + "-" + fmt + ".zip"))) as props:
+                    assert props.testzip() is None
+                    assert props.read("layout.html") == kit.read(base + ".html")
+            for paper in ("Letter", "A4"):
+                assert kit.read(base + "-" + paper + ".pdf").startswith(b"%PDF-")
 
 
 def test_playable_training_scene(study):

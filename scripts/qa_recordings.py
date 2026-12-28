@@ -263,12 +263,20 @@ def scene(page, ctx, base):
     ]
     studio(ctx, base, archive)
     open_in_studio(page, "#edit-scene", archive)
-    path = page.locator("#scene-pack").evaluate("a => a.href")
-    assert path == page.locator("#sample").evaluate("a => a.href")
-    assert path.endswith("downloads/samples/colors_matched-control-8.zip")
+    from scripts.build_pages import SCENE_KIT, SCENE_KIT_SHA256
+
+    assert page.locator("#kit-note").is_visible()
+    assert page.get_attribute("#scene-pack", "href") == SCENE_KIT
+    assert (
+        page.locator("#sample")
+        .evaluate("a => a.href")
+        .endswith("downloads/samples/colors_matched-control-8.zip")
+    )
     assert "read_scene.py" in page.text_content("#sample-read")
     if not base.startswith("file:"):
-        sample = download(page, "#scene-pack")
+        kit = download(page, "#scene-pack")
+        assert sha256(kit).hexdigest() == SCENE_KIT_SHA256
+        sample = download(page, "#sample")
         assert sha256(sample).hexdigest() == page.evaluate(
             "CONTROL_SCENE.download.sha256"
         )
@@ -332,6 +340,7 @@ def scene(page, ctx, base):
     assert page.locator("#axes").is_hidden()
     assert page.locator("#reconstruction").is_hidden()
     assert page.locator("#scene-pack").is_hidden()
+    assert page.locator("#kit-note").is_hidden()
     assert "read_demo.py" in page.text_content("#sample-read")
     assert page.locator("#a").get_attribute("src").endswith(f"-{tid:03d}.mp4")
     print(

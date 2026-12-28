@@ -90,6 +90,8 @@ Train on one or two actions and evaluate on sequences of three or four. This dem
 
 [**Download the v1.0.0 quickstart kit**](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip) for the release edition of Studio Beta, four task sets and a complete training demonstration with a Python reader. For the latest editor on your computer, [download the current HTML](https://laili-l.github.io/COLORS/#studio) or [install from source](docs/installation.md#install-from-the-source-tree-with-uv) to run physics.
 
+**Try eight prompts on one scene.** [Open the comparison](https://laili-l.github.io/COLORS/recordings.html#study=control) or [download the offline kit](https://laili-l.github.io/COLORS/downloads/COLORS-One-Scene.zip) (7.7 MB). Unzip it and open `index.html` in a desktop browser. Vary just the color, shape or destination, edit the tasks in Studio Beta or use the STL, STEP and full-scale layout sheets to set up a tabletop.
+
 **Watch a run.** Open the [recording library](https://laili-l.github.io/COLORS/recordings.html) to explore 188 demonstrations. Switch between desk and wrist cameras, step through the 20 Hz control trace and download a complete [HDF5 example with a Python reader](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-sample.zip).
 
 **Change one word.** [Open the eight-prompt training scene](https://laili-l.github.io/COLORS/recordings.html#study=control). Start with the red and blue cubes. Choose **Color**, **Shape** or **Destination** to change one factor at the current frame. Download an aligned **Paired CSV** or import **All 8 tasks** into Studio.

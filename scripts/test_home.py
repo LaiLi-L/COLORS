@@ -398,14 +398,21 @@ def check_suites(page):
                 )
                 if suite["id"] == "colors_matched":
                     assert "04 + 44 · Demo 26" in page.inner_text("#media-title")
+                    assert page.locator("#media-title .media-ref").count() == 1
                     assert "red or blue" in page.inner_text("#media-caption")
                     assert (
                         page.get_attribute("#film-study", "href")
                         == "recordings.html#study=control"
                     )
                     assert page.locator("#film-study").is_visible()
+                    assert page.locator("#film-kit").is_visible()
+                    assert (
+                        page.get_attribute("#film-kit", "href")
+                        == "downloads/COLORS-One-Scene.zip"
+                    )
                 else:
                     assert page.locator("#film-study").is_hidden()
+                    assert page.locator("#film-kit").is_hidden()
                     assert page.inner_text("#media-caption") == suite["demo_language"]
                 fits(page)
                 page.locator("#media-dialog [data-dismiss]").click()

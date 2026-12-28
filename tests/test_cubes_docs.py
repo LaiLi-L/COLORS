@@ -170,7 +170,13 @@ def test_home_uses_registered_tasks_and_the_offline_release():
 
 
 def test_public_site_has_only_published_data_and_both_studios():
-    from scripts.build_pages import STUDIO_RELEASE, STUDIO_WEB, _assets, _json
+    from scripts.build_pages import (
+        SCENE_KIT,
+        STUDIO_RELEASE,
+        STUDIO_WEB,
+        _assets,
+        _json,
+    )
 
     catalog = _json("catalog.js", "PORTAL")
     assets = _assets(catalog)
@@ -182,6 +188,7 @@ def test_public_site_has_only_published_data_and_both_studios():
     assert len(kits) == 18
     assert {file for file in assets if file.startswith("downloads/")} == {
         *kits,
+        SCENE_KIT,
         STUDIO_WEB,
         STUDIO_RELEASE,
         "downloads/cubes.json",
