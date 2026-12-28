@@ -2,11 +2,13 @@
 
 import argparse
 import csv
-from io import StringIO
+from hashlib import sha256
+from io import BytesIO, StringIO
 import json
 from math import dist
 from pathlib import Path
 from time import monotonic
+from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -135,6 +137,18 @@ def scene(page, ctx, base):
         r["language"] for r in items
     ]
     studio(ctx, base, archive)
+    path = page.locator("#scene-pack").evaluate("a => a.href")
+    assert path == page.locator("#sample").evaluate("a => a.href")
+    assert path.endswith("downloads/samples/colors_matched-control-8.zip")
+    assert "read_scene.py" in page.text_content("#sample-read")
+    if not base.startswith("file:"):
+        sample = download(page, "#scene-pack")
+        assert sha256(sample).hexdigest() == page.evaluate(
+            "CONTROL_SCENE.download.sha256"
+        )
+        with ZipFile(BytesIO(sample)) as zip_file:
+            assert zip_file.testzip() is None
+            assert json.loads(zip_file.read("tasks.json")) == json.loads(archive)
     for language in ("zh-CN", "en"):
         page.locator("#locale").click()
         assert page.get_attribute("html", "lang") == language
@@ -191,6 +205,8 @@ def scene(page, ctx, base):
     expect(page.locator("#takes button")).to_have_count(120)
     assert page.locator("#axes").is_hidden()
     assert page.locator("#reconstruction").is_hidden()
+    assert page.locator("#scene-pack").is_hidden()
+    assert "read_demo.py" in page.text_content("#sample-read")
     assert page.locator("#a").get_attribute("src").endswith(f"-{tid:03d}.mp4")
     print(
         "8 prompts, 24 single-factor changes, exact demo references and share links passed",

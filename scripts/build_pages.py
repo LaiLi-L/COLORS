@@ -258,8 +258,12 @@ def stage(output, *, samples=None):
         raise ValueError("Sample list and benchmark catalog differ")
     if samples is not None:
         root = Path(samples).resolve()
+        scene = _json("recordings-study.js", "CONTROL_SCENE")["download"]
+        sample_index["colors_matched-control-8"] = scene
         for name, record in sample_index.items():
-            file = name + "-sample.zip"
+            file = name + (
+                ".zip" if name == "colors_matched-control-8" else "-sample.zip"
+            )
             path = root / file
             if record["file"] != file or path.resolve() != path or path.parent != root:
                 raise ValueError("Unexpected sample path")

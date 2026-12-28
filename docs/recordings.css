@@ -54,6 +54,8 @@
 #axes #all-tasks { color: var(--g-blue); margin-left: auto; border: 0; padding-inline: 0; font-weight: 540; }
 #axes #all-tasks:hover { text-decoration: underline; }
 #reconstruction { margin-top: 5px; }
+#scene-pack { display: inline-block; color: var(--g-blue); font-weight: 540; font-size: 14px; margin-top: 9px; }
+#scene-pack:hover { text-decoration: underline; text-underline-offset: 4px; }
 .viewchoice { flex: none; white-space: nowrap; background: #f0f1f4; padding: 3px; border-radius: 9px; gap: 3px; }
 .viewchoice button { border-radius: 6px; padding: 4px 13px; }
 .viewchoice [aria-pressed=true] { background: white; box-shadow: 0 1px 3px #171e311c; }

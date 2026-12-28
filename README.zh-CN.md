@@ -91,6 +91,8 @@
 
 **只换一个词**　[打开一景八问的训练场景](https://laili-l.github.io/COLORS/recordings.html#study=control)，从红蓝方块开始。选择「颜色」「形状」或「放置目标」即可在同一帧对照单个变化。可下载对齐的双轨迹 CSV，或将八题 JSON 直接导入 Studio。
 
+[下载完整场景 · 7.2 MB](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-control-8.zip) · [用 NumPy 和 h5py 读取八条示教](docs/scene-sample.md#中文说明)
+
 **Studio Beta**　打开[网页版](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html)或[下载离线版](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Studio-1.0.0.html)。在「任务库」选择套件，点「编辑副本」即可移动物体、调整颜色和形状、修改动作。配对系列可在「对照」中选中 A 或 B 再编辑。导出 JSON 后可在本机运行整套任务。
 
 **复现实物场景**　在 [Studio 网页版](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html)点「下载道具」，可以按当前场景、我的任务集或整套套件备料。[Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [尺寸与摆放](docs/studio.md#实物道具)
@@ -170,6 +172,8 @@ print(suite.get_demo_task(0, 49).language)
 ```
 
 按回合读取指令和初态。每个动作与执行前的观测配对，末帧单独保存。[数据格式](docs/dataset.md)和[读取示例](examples/read_demos.py)给出双相机与时间窗口的用法。安装 `sim` 后可用 `colors-bench replay-demo --suite CUBES-COLORS --task-id 0 --demo-id 49` 从记录的初态回放。
+
+[PyTorch 示例](docs/action-chunks.md#中文说明)可直接读取六套基准的 HDF5 文件，按动作块对齐起始画面，并标记末段的补齐位置。
 
 ## 接入评测
 

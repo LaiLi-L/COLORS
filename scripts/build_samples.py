@@ -116,11 +116,16 @@ The reader uses the MIT license.
             for key in ("DATA-LICENSE.md", "LICENSE")
         },
     }
+    return write_sample(parts, dest / (name + "-sample.zip"))
+
+
+def write_sample(parts, path):
+    """Write a checked, reproducible ZIP for one episode or a full training scene."""
+    parts = dict(parts)
     parts["SHA256SUMS.txt"] = "".join(
         f"{sha256(raw).hexdigest()}  {k}\n" for k, raw in sorted(parts.items())
     ).encode()
-    path = dest / (name + "-sample.zip")
-    with TemporaryDirectory(dir=dest) as tmp:
+    with TemporaryDirectory(dir=path.parent) as tmp:
         tmpfile = Path(tmp) / path.name
         with ZipFile(tmpfile, "w") as z:
             for key, raw in parts.items():

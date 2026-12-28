@@ -266,12 +266,22 @@
     if(jsonURL)URL.revokeObjectURL(jsonURL);
     jsonURL=URL.createObjectURL(new Blob([JSON.stringify(current.ref,null,2)+"\n"],{type:"application/json"}));
     $("json").href=jsonURL;$("json").download=key+"-"+pad(current.task)+(control?"-d"+current.ref.demo_id:"")+".json";
-    const card=SAMPLES[key];
-    set("sample-info",suites[key].title+" · "+L("Train 00 · Demo 0. Includes the original desk and wrist images, actions, final observation and a Python reader.",
+    const card=control?CONTROL_SCENE.download:SAMPLES[key];
+    set("sample-title",control?L("Get all eight demonstrations","下载八条完整示教"):L("Try one HDF5 episode","试读一条完整示教"));
+    set("sample-info",control?L(
+      "One HDF5 file with 1,600 actions and 88 recorded camera pairs, plus eight videos, the task set and a Python reader.",
+      "一个 HDF5 文件，包含 1,600 个动作和 88 对原始相机画面。另附八段视频、任务集和 Python 读取脚本。"):
+      suites[key].title+" · "+L("Train 00 · Demo 0. Includes the original desk and wrist images, actions, final observation and a Python reader.",
       "训练第 0 题的第 0 条示教。包含原始双相机画面、动作、末态及 Python 读取示例。"));
+    set("sample-read","python -m pip install h5py numpy\npython "+(control?"read_scene":"read_demo")+".py");
     const base=document.querySelector('meta[name="samples-base"]')?.content||"https://laili-l.github.io/COLORS/";
     $("sample").href=base+"downloads/samples/"+card.file;
-    set("sample",L("Sample ZIP","示例 ZIP")+" · "+(card.bytes/1e6).toFixed(1)+" MB ↓");
+    set("sample",(control?L("Scene ZIP","场景 ZIP"):L("Sample ZIP","示例 ZIP"))+" · "+(card.bytes/1e6).toFixed(1)+" MB ↓");
+    $("scene-pack").hidden=!control;
+    if(control){
+      $("scene-pack").href=$("sample").href;
+      set("scene-pack",L("Download this scene","下载完整场景")+" · "+(card.bytes/1e6).toFixed(1)+" MB ↓");
+    }
     set("checksum","SHA-256  "+card.sha256);
     set("fetch-code","colors-bench fetch --suite "+key+" --task-id "+current.task);
     set("example-code",[

@@ -10,6 +10,8 @@ What does the robot do when only *red* becomes *blue*? Both demonstrations below
 
 ### Reproduce the scene
 
+[Download the scene · 7.2 MB](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-control-8.zip) for eight HDF5 episodes, videos, a Studio task set and a [standalone reader](scene-sample.md). For batches from full training shards, see [PyTorch action chunks](action-chunks.md).
+
 The eight prompts use a fully crossed training layout. All eight combinations occur in training. The ID and held-out evaluation scenes use the split defined in the [protocol](../protocols/matched-1.0.md). The player renders the intervening 20 Hz frames from simulator states between the recorded 1 Hz camera pairs.
 
 | Object | Raised platform | Front right of the marker |

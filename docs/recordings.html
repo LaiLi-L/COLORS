@@ -102,6 +102,7 @@
       </div>
       <p class="note" id="clock-note"></p>
       <p class="note" id="reconstruction" hidden data-zh="训练场景的 20 Hz 回放。每秒保留一对原始画面，其余帧由 MuJoCo 根据保存的状态重建。">Training scene at 20 Hz. Each second starts with a recorded camera pair. MuJoCo renders the intervening frames from saved states.</p>
+      <a id="scene-pack" download hidden></a>
       <p role="status" id="feedback" hidden></p>
     </section>
   </div>
@@ -115,7 +116,7 @@
       </details>
     </div>
     <div>
-      <h2 data-zh="试读一条完整示教">Try one HDF5 episode</h2>
+      <h2 id="sample-title">Try one HDF5 episode</h2>
       <p class="note" id="sample-info"></p>
       <div class="asset-links"><a id="sample" download></a><a href="index.html#benchmark" data-zh="全部数据 ↗">All datasets ↗</a></div>
       <details><summary data-zh="解压后运行与校验">Read and verify the sample</summary>

@@ -94,6 +94,8 @@ Train on one or two actions and evaluate on sequences of three or four. This dem
 
 **Change one word.** [Open the eight-prompt training scene](https://laili-l.github.io/COLORS/recordings.html#study=control). Start with the red and blue cubes. Choose **Color**, **Shape** or **Destination** to change one factor at the current frame. Download an aligned **Paired CSV** or import **All 8 tasks** into Studio.
 
+[Download the scene · 7.2 MB](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-control-8.zip) · [Read the eight demonstrations with NumPy and h5py](docs/scene-sample.md)
+
 **Try Studio Beta.** Open [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html) or [download the offline editor](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Studio-1.0.0.html). In **Task library**, select a suite and choose **Edit a copy**. Move objects, edit colors and shapes, and change the requested actions. In **Compare**, choose either side of a pair to edit. Export a JSON task set to run locally.
 
 **Print a scene.** In [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html), choose **Download props** and select a scene, a task set or a full suite. [Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [Setup and dimensions](docs/studio.md#printable-props)
@@ -171,6 +173,8 @@ print(demo["actions"].shape)     # (200, 7)
 ```
 
 Use each demonstration's instruction. A single cube scene contains demonstrations for all three colors. The observation at step `t` precedes action `t`. The final observation is stored separately in `demo["terminal"]`. See [windowed reads](examples/read_demos.py) and the [HDF5 schema](docs/dataset.md#hdf5-字段).
+
+The [PyTorch example](docs/action-chunks.md) reads all six suites from the original HDF5 files. It pairs each image with the next action chunk and marks padding on the final chunk.
 
 Before mixing training suites, check whether another suite exposes held-out combinations.
 
