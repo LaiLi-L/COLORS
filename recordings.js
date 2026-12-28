@@ -267,7 +267,7 @@
     jsonURL=URL.createObjectURL(new Blob([JSON.stringify(current.ref,null,2)+"\n"],{type:"application/json"}));
     $("json").href=jsonURL;$("json").download=key+"-"+pad(current.task)+(control?"-d"+current.ref.demo_id:"")+".json";
     const card=control?CONTROL_SCENE.download:SAMPLES[key];
-    set("sample-title",control?L("Get all eight demonstrations","下载八条完整示教"):L("Try one HDF5 episode","试读一条完整示教"));
+    set("sample-title",control?L("Read all eight demonstrations","读取八条示教数据"):L("Try one HDF5 episode","试读一条完整示教"));
     set("sample-info",control?L(
       "One HDF5 file with 1,600 actions and 88 recorded camera pairs, plus eight videos, the task set and a Python reader.",
       "一个 HDF5 文件，包含 1,600 个动作和 88 对原始相机画面。另附八段视频、任务集和 Python 读取脚本。"):
@@ -277,12 +277,8 @@
     const base=document.querySelector('meta[name="samples-base"]')?.content||"https://laili-l.github.io/COLORS/";
     $("sample").href=base+"downloads/samples/"+card.file;
     set("sample",(control?L("Scene ZIP","场景 ZIP"):L("Sample ZIP","示例 ZIP"))+" · "+(card.bytes/1e6).toFixed(1)+" MB ↓");
-    $("scene-links").hidden=$("scene-pack").hidden=!control;
-    if(control){
-      $("edit-scene").href=studioLink(list());
-      $("scene-pack").href=$("sample").href;
-      set("scene-pack",L("Download this scene","下载完整场景")+" · "+(card.bytes/1e6).toFixed(1)+" MB ↓");
-    }
+    $("scene-links").hidden=$("kit-note").hidden=!control;
+    if(control)$("edit-scene").href=studioLink(list());
     set("checksum","SHA-256  "+card.sha256);
     set("fetch-code","colors-bench fetch --suite "+key+" --task-id "+current.task);
     set("example-code",[

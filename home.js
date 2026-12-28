@@ -628,16 +628,19 @@
     film.hidden = false;
     zoom.hidden = true;
     const paired = suite.id === "colors_matched";
-    text("media-title", suite.name + (paired ? tr(" · Train 04 + 44 · Demo 26", " · 训练任务 04 和 44 · 示教 26")
-      : tr(" · Train 00 · Demo 0", " · 训练任务 00 · 示教 0")));
+    const reference = document.createElement("span");
+    reference.className = "media-ref";
+    reference.textContent = paired ? tr("Train 04 + 44 · Demo 26", "训练任务 04 和 44 · 示教 26")
+      : tr("Train 00 · Demo 0", "训练任务 00 · 示教 0");
+    $("media-title").replaceChildren(suite.name, reference);
     text("media-caption", paired ? tr(
       "Only the color changes. Place the red or blue cube on the raised platform.",
-      "只改变颜色词，分别将红色或蓝色方块放在台子上。") : suite.demo_language);
+      "只换颜色词，把红色或蓝色方块放到台子上。") : suite.demo_language);
     film.setAttribute("aria-label", tr("Table and wrist cameras", "桌面与腕部相机"));
     film.poster = suite.preview.video.replace(".mp4", ".jpg");
     film.src = suite.preview.video;
     $("film-file").href = suite.preview.video;
-    $("film-study").hidden = !paired;
+    $("film-study").hidden = $("film-kit").hidden = !paired;
     $("film-file").hidden = false;
     media.showModal();
     film.play().catch(() => { /* Native play controls remain available. */ });
@@ -645,12 +648,12 @@
   document.querySelector(".screenshot").onclick = () => {
     pause();
     film.hidden = true;
-    $("film-study").hidden = true;
+    $("film-study").hidden = $("film-kit").hidden = true;
     $("film-file").hidden = true;
     zoom.hidden = false;
     zoom.src = preview.src;
     zoom.alt = preview.alt;
-    text("media-title", "COLORS Studio Web");
+    $("media-title").replaceChildren("COLORS Studio Web ", document.querySelector("#studio-title .studio-beta").cloneNode(true));
     text("media-caption", preview.alt);
     media.showModal();
   };
