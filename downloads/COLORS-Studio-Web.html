@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -49,12 +49,20 @@
   --cast: #1b253b;
   --shade: .35;
   --type: #535963;
-  --left: clamp(234px, 18vw, 294px);
-  --right: clamp(288px, 22vw, 346px);
-  --gutter: clamp(18px, 1.9vw, 40px);
-  --panel: clamp(18px, 1.6vw, 29px);
-  --head: 66px;
-  --foot: 30px;
+  --table: #f9fafb;
+  --platform: #dfe4e9;
+  --trayRail: #bcc4ce;
+  --trayFloor: #eef0f3;
+  --marker: #a2590a;
+  --highlight: #ffefdc;
+  --primary: #ffb967;
+  --primaryText: #2e200f;
+  --left: clamp(215px, 16.1vw, 266px);
+  --right: clamp(272px, 20vw, 324px);
+  --gutter: clamp(13px, 1.2vw, 22px);
+  --panel: clamp(14px, 1.15vw, 24px);
+  --head: 48px;
+  --foot: 26px;
   --ease: cubic-bezier(.2,.72,.22,1);
   font: 14px/1.5 var(--sans);
   font-variant-numeric: tabular-nums;
@@ -70,12 +78,12 @@
   --muted: #b1b6bf;
   --hint: #a9aeba;
   --paper: #1b1c20;
-  --rail: #202125;
-  --well: #292b30;
+  --rail: #27292e;
+  --well: #303238;
   --hover: #303237;
   --selected: #35383f;
   --lift: #3a3d44;
-  --line: #303238;
+  --line: #17181b;
   --border: #44464f;
   --focus: #80b0ff;
   --action: #91baff;
@@ -87,8 +95,14 @@
   --orange: #ffaf6a;
   --yellow: #f2ce56;
   --purple: #c6a1fa;
-  --desk: #24262c;
-  --dot: #40444e;
+  --desk: #202226;
+  --dot: #50535c;
+  --table: #30333a;
+  --platform: #454952;
+  --trayRail: #575c66;
+  --trayFloor: #272a30;
+  --marker: #ffc079;
+  --highlight: #483c31;
   --topFace: #b9bfca;
   --frontFace: #808896;
   --rightFace: #576170;
@@ -111,9 +125,9 @@ button, select, a {
 }
 button, nav a {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  padding: 7px 12px; min-height: 35px; font-size: 13px; line-height: 1.35; font-weight: 530;
+  padding: 6px 10px; min-height: 31px; font-size: 13px; line-height: 1.35; font-weight: 530;
   letter-spacing: -.012em; white-space: nowrap; text-decoration: none;
-  background: var(--paper); border: 1px solid var(--border); border-radius: 8px;
+  background: var(--lift); border: 1px solid var(--border); border-radius: 5px;
 }
 button:disabled { opacity: .43; cursor: default; }
 button:not(:disabled):hover, nav a:hover { background: var(--hover); }
@@ -123,8 +137,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 input, select { min-width: 0; accent-color: var(--action); }
 select, input[type=number] {
-  background: var(--paper); color: var(--fg); border: 1px solid var(--border);
-  border-radius: 8px; padding: 6px 9px; min-height: 34px; max-width: 100%; font-size: 13px;
+  background: var(--lift); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 5px; padding: 5px 8px; min-height: 32px; max-width: 100%; font-size: 13px;
 }
 select { text-overflow: ellipsis; }
 select option { background: var(--paper); color: var(--fg); }
@@ -139,8 +153,8 @@ button svg { pointer-events: none; }
 .minimal { color: var(--muted); padding: 6px 9px; min-height: 32px; }
 .wide { width: 100%; min-height: 38px; }
 #save, .runBox .primary {
-  font-weight: 555; border-radius: 24px; color: var(--paper); background: var(--fg);
-  border: 0; padding-inline: 17px;
+  font-weight: 600; color: var(--primaryText); background: var(--primary);
+  border: 0; padding-inline: 13px;
 }
 #save:hover, .runBox .primary:not(:disabled):hover { opacity: .83; }
 .row, .actions, .bar, .brandGroup, .wordmark, nav, .sectionTitle, .segments, .number,
@@ -151,23 +165,21 @@ button svg { pointer-events: none; }
 /* Workspace controls */
 header { border-bottom: 1px solid var(--line); background: var(--paper); }
 .bar { height: calc(var(--head) - 1px); padding-right: 16px; }
-.brandGroup { width: var(--left); padding: 0 12px 0 21px; flex: none; }
-.wordmark { gap: 5px; line-height: 1; font-size: 19px; letter-spacing: -.045em; }
+.brandGroup { width: var(--left); padding: 0 10px 0 15px; flex: none; }
+.wordmark { gap: 5px; line-height: 1; font-size: 17px; letter-spacing: -.04em; }
 .wordmark strong { font-weight: 680; }
 .wordmark span { color: var(--muted); font-weight: 455; }
-.wordmark img { width: 29px; height: 29px; margin-right: 5px; }
+.wordmark img { width: 26px; height: 26px; margin-right: 4px; }
 .panelSwitch[aria-expanded=false] { opacity: .62; }
-nav { margin-right: auto; height: 100%; gap: 8px; }
+nav { margin-right: auto; height: 100%; gap: 3px; }
 nav button, nav a {
-  border: 0; border-radius: 0; height: 100%; padding: 6px 12px; background: transparent;
-  color: var(--muted); font-size: 14px; position: relative; letter-spacing: -.02em;
+  border: 0; padding: 6px 10px; background: transparent;
+  color: var(--muted); font-size: 13px; font-weight: 510;
 }
-nav button::after {
-  content: ""; position: absolute; bottom: -1px; left: 10px; right: 10px;
-  height: 2px; background: currentColor; transform: scaleX(0); transition: transform .23s var(--ease);
+nav button[aria-pressed=true], nav button:not(:disabled):hover, nav a:hover {
+  color: var(--fg); background: var(--well);
 }
-nav button[aria-pressed=true], nav button:not(:disabled):hover, nav a:hover { color: var(--fg); background: transparent; }
-nav button[aria-pressed=true]::after { transform: scaleX(1); }
+nav button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--border); }
 header .actions { gap: 10px; }
 #mode { font-size: 12px; color: var(--muted); white-space: nowrap; }
 #mode::before { content: ""; display: inline-block; border-radius: 50%; background: var(--hint); width: 6px; height: 6px; vertical-align: 2px; margin-right: 6px; }
@@ -190,7 +202,7 @@ header .actions { gap: 10px; }
 #rightPanel { margin-left: 5px; }
 footer {
   min-height: var(--foot); padding: 0 20px; font-size: 11px; color: var(--muted);
-  background: var(--rail); border-top: 1px solid var(--line); letter-spacing: -.01em;
+  background: var(--paper); border-top: 1px solid var(--line); letter-spacing: -.01em;
 }
 footer span:last-child { font-family: var(--mono); }
 
@@ -207,11 +219,11 @@ main.frame {
 .catalog, .inspector { overflow-x: clip; overflow-wrap: anywhere; transition: opacity .18s var(--ease); }
 .catalog {
   background: var(--rail); box-shadow: inset -1px 0 var(--line);
-  display: flex; flex-direction: column; padding: 0 13px;
+  display: flex; flex-direction: column; padding: 0 9px;
 }
-.inspector { box-shadow: inset 1px 0 var(--line); }
-.catalog > section { padding: 22px 0 17px; }
-.inspector > section, .runBox { padding: 22px var(--panel); }
+.inspector { background: var(--rail); box-shadow: inset 1px 0 var(--line); }
+.catalog > section { padding: 15px 0 12px; }
+.inspector > section, .runBox { padding: 15px var(--panel); }
 .sectionTitle { margin-bottom: 12px; color: var(--fg); }
 h2 { font-size: 15px; line-height: 1.4; font-weight: 600; letter-spacing: -.025em; }
 .sectionTitle span { font-size: 12px; color: var(--muted); }
@@ -220,19 +232,19 @@ h2 { font-size: 15px; line-height: 1.4; font-weight: 600; letter-spacing: -.025e
 .catalog .sectionTitle.second { margin-top: 24px; }
 .catalog button.entry {
   width: 100%; margin: 1px 0; padding: 10px; min-height: 38px; justify-content: flex-start;
-  border: 0; border-radius: 8px; gap: 10px; background: none; text-align: left;
-  font-size: 14px; white-space: normal; overflow-wrap: anywhere; letter-spacing: -.018em;
+  border: 0; border-radius: 5px; gap: 9px; background: none; text-align: left;
+  font-size: 13px; white-space: normal; overflow-wrap: anywhere; letter-spacing: -.018em;
 }
 .catalog .entry svg { width: 18px; height: 18px; color: var(--muted); }
 .entry strong { min-width: 0; font-weight: 460; }
 .catalog button.entry:not(:disabled):hover { background: var(--well); }
-.catalog button.entry[aria-pressed=true] { background: var(--selected); color: var(--fg); }
+.catalog button.entry[aria-pressed=true] { background: var(--highlight); color: var(--marker); }
 .entry[aria-pressed=true] strong { font-weight: 600; }
 .entry[aria-pressed=true] svg { color: var(--fg); }
 .entry small { display: none; }
 #objectList .entry { padding: 8px 10px; }
 #objectList small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
-#objectList .swatch { height: 21px; width: 21px; border-radius: 6px; }
+#objectList .swatch { height: 20px; width: 20px; border-radius: 4px; }
 #comparisons small { display: block; flex: none; white-space: nowrap; margin-left: auto; color: var(--muted); font-size: 12px; }
 #sceneIndex { border-top: 1px solid var(--line); }
 #sceneIndex > div:not(.sectionTitle) { display: flex; align-items: center; gap: 9px; font-size: 13px; line-height: 1.35; padding: 8px 10px; }
@@ -243,24 +255,24 @@ h2 { font-size: 15px; line-height: 1.4; font-weight: 600; letter-spacing: -.025e
 .catalog .help::after { content: "↗"; font-size: 12px; }
 
 /* Task and split selection */
-.stage { display: flex; position: relative; flex-direction: column; padding: 0 var(--gutter); }
+.stage { display: flex; position: relative; flex-direction: column; background: var(--rail); padding: 0 var(--gutter); }
 .stage > * { flex-shrink: 0; }
-.title { padding-top: 20px; gap: 12px; flex-wrap: wrap; }
+.title { padding-top: 12px; gap: 12px; flex-wrap: wrap; }
 .identity { min-width: 0; flex-wrap: wrap; gap: 8px 13px; }
 .eyebrow { display: none; }
-h1 { font-weight: 600; font-size: clamp(21px,1.82vw,30px); letter-spacing: -.039em; line-height: 1.25; overflow-wrap: anywhere; }
+h1 { font-weight: 600; font-size: clamp(18px,1.45vw,23px); letter-spacing: -.039em; line-height: 1.25; overflow-wrap: anywhere; }
 .taskPicker, .scenePicker { gap: 3px; }
 .scenePicker { width: min(100%, clamp(232px, 21vw, 365px)); flex: 1 1 215px; max-width: 400px; }
 #sceneSelect { flex: 1; }
 .number { gap: 7px; white-space: nowrap; color: var(--muted); font-size: 13px; }
 #number { appearance: textfield; width: 42px; min-height: 31px; padding: 0; text-align: center; font-size: 14px; font-weight: 540; }
 #number::-webkit-inner-spin-button, #number::-webkit-outer-spin-button { appearance: none; }
-.tools { padding-block: 14px 0; flex-wrap: wrap; }
+.tools { padding-block: 9px 0; flex-wrap: wrap; }
 .secondary { gap: 5px; }
 .secondary:empty, .secondary:not(:has(button:not([hidden]))) { display: none; }
-.segments { gap: 2px; border-radius: 24px; padding: 4px; background: var(--well); width: fit-content; flex-wrap: wrap; }
+.segments { gap: 2px; border-radius: 5px; padding: 3px; background: var(--well); width: fit-content; flex-wrap: wrap; }
 .segments button {
-  border-radius: 20px; border: 0; background: transparent; padding: 5px 14px;
+  border-radius: 4px; border: 0; background: transparent; padding: 5px 10px;
   min-height: 28px; color: var(--muted); font-size: 13px; font-weight: 500; line-height: 1.35;
 }
 .segments button[aria-pressed=true], .segments button[aria-pressed=true]:hover { background: var(--lift); color: var(--fg); box-shadow: var(--shadow); }
@@ -279,38 +291,43 @@ h1 { font-weight: 600; font-size: clamp(21px,1.82vw,30px); letter-spacing: -.039
 .correspondence { flex-wrap: wrap; gap: 12px; }
 
 /* The instruction dock and the scene share a single selection. */
-.prompt { order: 2; padding: 17px 0 21px; }
+.prompt { order: 2; padding: 12px 0 15px; }
 .prompt > .row { justify-content: flex-start; color: var(--muted); }
 #queryKind::before { content: "·"; margin-right: 8px; }
 #language {
-  margin-top: 5px; font-weight: 550; font-size: clamp(23px,1.88vw,32px);
+  margin-top: 5px; font-weight: 550; font-size: clamp(18px,1.4vw,24px);
   line-height: 1.24; letter-spacing: -.038em; overflow-wrap: anywhere; text-wrap: pretty;
 }
 #language.long { font-size: clamp(17px,1.28vw,22px); line-height: 1.42; letter-spacing: -.023em; }
 #variants { gap: 8px; flex-wrap: wrap; }
 #variants:not(:empty) { margin-top: 14px; }
-#variants button, #colors button { border-radius: 24px; padding: 6px 15px; min-height: 34px; }
-#variants button[aria-pressed=true], #colors button[aria-pressed=true] { border-color: var(--fg); box-shadow: inset 0 0 0 .35px var(--fg); }
+#variants button, #colors button { border-radius: 5px; padding: 5px 11px; min-height: 30px; }
+#variants button[aria-pressed=true], #colors button[aria-pressed=true] { border-color: var(--marker); background: var(--highlight); }
 #variants [data-variant=swap] { color: var(--muted); }
 #variants [data-variant=swap]::before { content: "⇄"; font-size: 17px; line-height: 1; }
 #message { order: 3; text-align: center; margin: 0 0 12px; color: var(--action); font-size: 13px; overflow-wrap: anywhere; }
 #message.warn, .remove, #verdict strong.fail { color: var(--danger); }
 
-/* The canvas has no inset frame or decorative grid. */
+/* The full-width viewport keeps the same scale while editing. */
 .canvas {
-  order: 1; margin: 17px 0 0; padding: 12px 15px; border-radius: 16px; display: grid;
+  order: 1; margin: 10px calc(-1 * var(--gutter)) 0; padding: 0; display: grid;
   grid-template-rows: auto minmax(0,1fr) auto; flex: 1 0 320px; position: relative;
   isolation: isolate; min-width: 0; min-height: 0; background: var(--desk);
 }
+.boardbar, .canvasFoot {
+  background: var(--well); padding: 4px 11px;
+  border-block: 1px solid var(--line);
+}
 .boardbar { flex-wrap: wrap; gap: 5px; }
 .boardbar .segments { padding: 0; background: transparent; gap: 2px; }
-.boardbar .segments button { min-height: 32px; padding-inline: 13px; }
+.boardbar .segments button { min-height: 27px; padding: 4px 10px; font-size: 12px; }
+.viewTools .tool { min-height: 27px; width: 28px; }
 .viewTools { gap: 3px; }
 .viewTools .tool[aria-pressed=true] { background: var(--lift); box-shadow: var(--shadow); color: var(--fg); }
 .viewTools .tool[aria-pressed=false] { color: var(--muted); }
 #viewNote { margin-right: 9px; font-size: 12px; }
 #focusMode[aria-pressed=true] { background: var(--fg); color: var(--paper); }
-.canvasFoot { min-height: 27px; padding: 4px 3px 0; flex-wrap: wrap; }
+.canvasFoot { min-height: 30px; padding: 4px var(--gutter); flex-wrap: wrap; }
 #legend { font-size: 12px; white-space: pre-wrap; }
 #render { font-size: 12px; min-height: 29px; padding: 6px 10px; }
 #table, #photo { min-width: 0; min-height: 0; display: grid; place-items: center; }
@@ -319,10 +336,21 @@ h1 { font-weight: 600; font-size: clamp(21px,1.82vw,30px); letter-spacing: -.039
 .board .shadow { color: var(--cast); opacity: var(--shade); }
 .board .grid { stroke: var(--dot); stroke-width: .75; }
 .board .bounds { stroke: var(--focus); opacity: .65; }
-.board .selection { stroke: var(--focus); }
+.board .selection, .board .guide { stroke: var(--marker); }
+.board .guide { stroke-width: 1; stroke-dasharray: 4 3; opacity: .75; pointer-events: none; }
+.board .surface { stroke: var(--border); stroke-width: 1; }
+.board .tick { stroke: var(--muted); opacity: .65; stroke-width: .85; }
+.board .padEdge { stroke: var(--muted); stroke-width: 1; stroke-opacity: .53; }
+.board .pin { fill: var(--muted); opacity: .75; }
+.board .planCube { stroke: #fff; stroke-opacity: .26; stroke-width: .9; }
+.board .aim { filter: drop-shadow(0 1px 1px #0005); }
+#board .anchor:focus-visible { outline: none; }
+#board .anchor:focus-visible .planCube { stroke: white; stroke-width: 1.5; }
+#board .anchor:hover .planCube { stroke-opacity: .8; }
+#board .anchor:focus-visible:not([aria-pressed=true]) { outline: 1.5px solid var(--focus); }
 .board text { fill: var(--type); font: 500 13px var(--sans); text-anchor: middle; pointer-events: none; user-select: none; }
 .board text.label { font-size: 13px; letter-spacing: -.015em; }
-.editing #blocks text.label { paint-order: stroke; stroke: var(--desk); stroke-width: 4; stroke-linejoin: round; }
+.editing #blocks text.label { paint-order: stroke; stroke: var(--table); stroke-width: 4; stroke-linejoin: round; }
 .board text.axis { font: 11px var(--mono); fill: var(--muted); }
 .editing #board { touch-action: none; }
 #board .anchor { cursor: grab; }
@@ -335,20 +363,20 @@ h1 { font-weight: 600; font-size: clamp(21px,1.82vw,30px); letter-spacing: -.039
 #streams { flex-wrap: wrap; }
 #time { flex: 1; min-width: 36px; }
 #stamp { white-space: nowrap; }
-.canvas:has(#photo:not([hidden])) :is(#namesToggle,#gridToggle,#projection) { display: none; }
+.canvas:has(#photo:not([hidden])) :is(#namesToggle,#gridToggle) { display: none; }
 
 /* Paired scenes and the independent A/B selectors */
 .comparing .canvas { margin-bottom: var(--gutter); flex-basis: 430px; }
-#pairView { min-width: 0; display: grid; align-content: safe center; overflow: auto; }
+#pairView { padding-inline: var(--gutter); min-width: 0; display: grid; align-content: safe center; overflow: auto; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; padding: 8px 2px; }
 .pair article { display: flex; flex-direction: column; gap: 11px; min-width: 0; padding: 3px; }
 .pair .side {
   display: grid; grid-template-rows: auto auto 1fr; padding: 15px 11px;
-  gap: 7px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+  gap: 7px; background: var(--paper); border: 1px solid var(--border); border-radius: 6px;
   flex: 1; width: 100%; min-width: 0; white-space: normal; text-align: left;
 }
 :root[data-theme=light] .pair .side { --topFace: #eff1f5; }
-.pair .side[aria-pressed=true] { border-color: var(--fg); box-shadow: inset 0 0 0 .45px var(--fg); }
+.pair .side[aria-pressed=true] { border-color: var(--marker); }
 .pair .side:not(:disabled):hover { background: var(--paper); border-color: var(--fg); }
 .sideLabel { width: 100%; padding-inline: 5px; justify-content: flex-start; }
 .sideLabel b {
@@ -426,9 +454,58 @@ output { color: var(--fg); }
 .fields input { display: block; width: 100%; margin-top: 6px; }
 #sceneTools .fields button { padding: 6px; }
 #sceneTools .fields label { flex: 1.25; }
-input[type=range] { accent-color: var(--fg); width: 100%; margin: 12px 0; }
-#target[aria-pressed=true] { background: var(--well); color: var(--fg); border-color: transparent; }
+input[type=range] { accent-color: var(--marker); width: 100%; margin: 12px 0; }
+#target[aria-pressed=true] { background: var(--highlight); color: var(--marker); border-color: transparent; }
 .dashed { border-style: dashed; background: transparent; margin-top: 8px; }
+
+/* Authoring tools stay around the viewport, including on short screens. */
+.editing .tools { display: none; }
+.editing .title { flex-wrap: nowrap; padding: 6px 0; }
+.editing .title h1 { font-size: 14px; letter-spacing: -.015em; }
+.editing .eyebrow { display: inline; font-size: 12px; color: var(--muted); }
+.editing .eyebrow::after { content: "/"; margin-left: 12px; opacity: .55; }
+.editing .canvas { margin-top: 0; }
+.editing .boardbar { background: var(--rail); }
+.editing .canvasFoot { font: 12px/1.4 var(--mono); }
+.editing #legend { color: var(--fg); }
+.editing #legend.blocked { color: var(--danger); }
+.editing .prompt { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; column-gap: 14px; }
+.editing #variants { grid-area: 1 / 2 / span 2; gap: 5px; margin: 0; justify-content: flex-end; }
+.editing #variants span { font-size: 12px; color: var(--muted); margin-right: 4px; }
+.editing #variants button { padding: 5px 8px; font-size: 12px; gap: 5px; }
+.editing #language { margin-top: 3px; }
+.editing #message:not([hidden]) {
+  position: absolute; z-index: 3; bottom: 125px; left: 50%; transform: translateX(-50%);
+  margin: 0; padding: 7px 12px; width: max-content; max-width: 93%; border-radius: 5px;
+  background: var(--paper); border: 1px solid var(--border); box-shadow: var(--shadow); pointer-events: none;
+}
+#editHistory { gap: 5px; }
+#editHistory button { font-size: 12px; padding: 5px 9px; min-height: 28px; gap: 5px; }
+#editHistory svg { width: 15px; height: 15px; }
+#sceneTools, #objectEditor { padding-top: 0; }
+#sceneTools .sectionTitle, #objectEditor .sectionTitle, #initialization summary {
+  margin: 0 -9px 9px; padding: 7px 13px; min-height: 34px; color: var(--fg);
+  font-size: 13px; font-weight: 570; background: var(--well); border-bottom: 1px solid var(--line);
+}
+#objectEditor .sectionTitle { margin: 0 calc(-1 * var(--panel)) 15px; padding: 4px var(--panel); }
+#objectName { font-size: 14px; }
+#remove { padding: 0 3px; min-height: 25px; font-size: 12px; }
+#initialization { margin-top: 15px; }
+#initialization summary { cursor: pointer; border-top: 1px solid var(--line); }
+#initialization summary::marker { color: var(--muted); font-size: 10px; }
+#sceneTools .hint, #objectEditor .hint, .editing #runHint { font-size: 12px; line-height: 1.55; }
+#sceneTools .fields button { min-height: 32px; font-size: 12px; }
+#colors { margin: 8px 0 17px; gap: 6px; }
+#colors button { font-size: 12px; gap: 6px; padding: 5px 3px; }
+.sizeField { display: flex; align-items: center; gap: 5px; }
+#sizeNumber { width: 66px; min-height: 28px; text-align: right; }
+#copyDraft { margin-top: 16px; }
+#run:not(.primary) { background: none; color: var(--muted); min-height: 30px; }
+#run:not(.primary):hover { background: var(--well); color: var(--fg); }
+.editing #run:not(.primary) { border: 0; padding: 0; justify-content: flex-start; color: var(--action); }
+.editing .runBox:has(#run:not(.primary)) { padding-top: 6px; }
+.editing .runBox:has(#run:not(.primary)) #runHint { margin-top: 3px; }
+
 dialog {
   color: var(--fg); background: var(--paper); border: 0; box-shadow: 0 20px 80px #0002;
   border-radius: 18px; padding: 25px; width: min(540px,92vw); font-size: 14px; line-height: 1.65;
@@ -455,7 +532,7 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
   .zen .stage { --gutter: max(30px, calc(50% - 690px)); }
 }
 @media (max-height: 850px) and (min-width: 1024px) {
-  :root { --head: 56px; --foot: 25px; }
+  :root { --head: 47px; --foot: 25px; }
   .title { padding-top: 15px; }
   .tools { padding-top: 10px; }
   .prompt { padding: 13px 0 16px; }
@@ -466,7 +543,7 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
   #sceneIndex > div:not(.sectionTitle) { padding-block: 6px; }
   #question { margin-bottom: 13px; font-size: 13px; }
   dl { row-gap: 8px; }
-  .canvas { margin-top: 12px; padding: 10px 12px; }
+  .canvas { margin-top: 10px; }
   #axes { margin-bottom: 12px; }
   .catalog .help { margin-bottom: 6px; }
   #objectList .entry { padding-block: 5px; }
@@ -541,6 +618,16 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
   .zen .stage { min-height: calc(100dvh - var(--head) - var(--foot)); }
   .zen .canvas { flex-basis: 320px; }
 }
+@media (max-width: 1240px) {
+  .editing .prompt { display: block; }
+  .editing #variants { margin-top: 9px; justify-content: flex-start; }
+}
+@media (min-width: 781px) and (max-width: 1023px) {
+  .editing .stage { min-height: unset; }
+  .editing .canvas { flex-basis: clamp(316px,42dvh,490px); }
+  .editing .inspector { grid-template-columns: 1fr; }
+  .editing .inspector #colors { grid-template-columns: repeat(6,1fr); }
+}
 @media (min-width: 781px) and (max-width: 900px) {
   .wordmark span { display: none; }
   #locale { width: 72px; }
@@ -556,7 +643,6 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
   #theme { grid-column: 3; grid-row: 1; justify-self: end; }
   nav { grid-column: 1 / -1; grid-row: 2; padding-right: 81px; margin: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   nav button, nav a { padding: 7px 10px 10px; height: auto; font-size: 13px; }
-  nav button::after { bottom: 0; left: 4px; right: 4px; }
   #load, #save { display: flex; grid-row: 2; grid-column: 2 / 4; justify-self: end; align-self: center; font-size: 0; gap: 0; margin: 0 0 7px; width: 34px; min-height: 32px; padding: 0; }
   #load { margin-right: 39px; }
   #load svg, #save svg { display: block; }
@@ -580,11 +666,12 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
   #back, #next { width: 25px; }
   .number { font-size: 12px; gap: 4px; }
   .prompt { padding: 14px 0 19px; }
-  #language { font-size: 22px; }
+  #language { font-size: 18px; }
   #variants:not(:empty) { margin-top: 12px; }
   #variants { gap: 6px; }
   #variants button { font-size: 13px; padding: 6px 11px; }
-  .canvas { flex-basis: auto; grid-template-rows: auto auto auto; margin-top: 11px; padding: 9px; }
+  .canvas { flex-basis: auto; grid-template-rows: auto auto auto; margin-top: 11px; }
+  .boardbar { padding-inline: 8px; }
   #table { aspect-ratio: 1.65; width: 100%; }
   #photo { min-height: 240px; }
   #viewNote { display: none; }
@@ -604,6 +691,38 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
   #axes { max-width: 323px; }
   #axes span { font-size: 11px; }
   footer { flex-wrap: wrap; font-size: 10px; padding-inline: 14px; gap: 6px; }
+  #sceneTools { display: grid; grid-template-columns: minmax(0,1fr) auto; padding: 8px 10px 0; gap: 6px; }
+  #sceneTools .sectionTitle, .editing .eyebrow { display: none; }
+  #sceneTools #add { margin: 0; width: 34px; font-size: 0; min-height: 34px; gap: 0; }
+  #add::before { content: "+"; font-size: 20px; line-height: 1; }
+  #objectList .entry { font-size: 12px; padding: 5px 8px; gap: 5px; }
+  #objectList { gap: 4px; }
+  #objectList .entry { flex: 1 1 0; padding-inline: 4px; justify-content: center; }
+  #objectList .swatch { width: 16px; height: 16px; display: grid; place-items: center; }
+  #objectList .goal .swatch::after {
+    content: ""; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid white;
+  }
+  #objectList .entry span { display: none; }
+  #objectList .entry::before { content: attr(data-number); font: 12px var(--mono); }
+  #initialization { grid-column: 1 / -1; margin: 0; }
+  #initialization summary { padding: 5px 12px; min-height: 28px; font-size: 12px; margin: 0 -10px; }
+  .editing .title { padding: 4px 0; }
+  .editing .title h1 { font-size: 13px; }
+  #editHistory button { padding-inline: 6px; }
+  #editHistory svg { display: none; }
+  .editing .prompt { padding-block: 8px 12px; }
+  .editing .prompt > .row { display: none; }
+  .editing #variants { margin-top: 7px; }
+  .editing #variants span { margin-right: 1px; }
+  .editing #variants button { padding: 5px 7px; gap: 4px; }
+  #objectEditor { padding: 0 var(--panel) 12px; }
+  #objectEditor .sectionTitle { margin-bottom: 10px; }
+  #objectEditor > label, #objectEditor .hint { display: none; }
+  #colors { margin: 0 0 9px; }
+  #objectEditor .fields, #objectEditor input[type=range] { margin: 6px 0; }
+  .editing #message:not([hidden]) { bottom: 111px; font-size: 12px; }
+  #copyDraft { margin-top: 8px; }
+  .board text.axis { font-size: 15px; }
 }
 @media (max-width: 580px) {
   .pair { grid-template-columns: 1fr; gap: 10px; }
@@ -616,7 +735,7 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
   #factors { gap: 0; }
   #factors button { padding-inline: 8px; }
   #track:is(.easy,.moderate,.hard,.extra) { min-width: 82px; min-height: 27px; font-size: 14px; padding: 4px 10px; }
-  .title h1 { font-size: 20px; }
+  .title h1 { font-size: 17px; }
   .title .taskPicker { margin-left: auto; }
   #timeline, #streams { gap: 7px; font-size: 11px; }
   #stamp { font-size: 12px; }
@@ -629,6 +748,8 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
   #trainingHelp { margin: 5px auto 0 0; padding-left: 0; }
 }
 @media (max-width: 450px) {
+  .editing #variants:has(button:nth-of-type(5)) button { padding: 4px 5px; gap: 3px; }
+  .editing #variants:has(button:nth-of-type(5)) .swatch { width: 9px; height: 9px; }
   .bar:has(#generator:not([hidden])) { grid-template-columns: 1fr auto auto auto auto; }
   .bar:has(#generator:not([hidden])) nav { padding-right: 0; justify-content: space-between; }
   .bar:has(#generator:not([hidden])) #load { grid-area: 1 / 4; margin: 0; }
@@ -636,6 +757,7 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
   .bar:has(#generator:not([hidden])) #locale { width: 74px; }
 }
 @media (max-width: 380px) {
+  .editing #variants:has(button:nth-of-type(5)) span { display: none; }
   .bar { padding-inline: 9px; }
   .wordmark { font-size: 15px; gap: 3px; }
   .wordmark img { width: 23px; height: 23px; }
@@ -651,7 +773,7 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
 }
 </style>
 </head>
-<body class="no-rulers">
+<body>
 <header><div class="bar frame">
   <div class="brandGroup">
     <div class="wordmark" aria-label="COLORS Studio">
@@ -661,9 +783,9 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
     <button class="tool panelSwitch" id="leftPanel" aria-label="切换任务导航" aria-controls="sidebar" aria-expanded="true" title="任务导航"></button>
   </div>
   <nav aria-label="工作区">
-    <button id="library" aria-pressed="true">任务库</button>
+    <button id="edit" aria-pressed="true">方块编辑器</button>
+    <button id="library" aria-pressed="false">任务库</button>
     <button id="compare" aria-pressed="false">对照</button>
-    <button id="edit" aria-pressed="false">方块编辑器</button>
     <a id="generator" href="/generator" hidden>原子生成器</a>
   </nav>
   <div class="actions">
@@ -671,7 +793,7 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
     <select id="locale" aria-label="Interface language">
       <option value="en" lang="en">English</option><option value="zh" lang="zh-CN">中文</option>
     </select>
-    <button id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark mode">
+    <button id="theme" type="button" role="switch" aria-checked="true" aria-label="Dark mode">
       <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1m8 8 1 1M3 13l1-1m8-8 1-1"/></svg>
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 9.8A6.1 6.1 0 0 1 6.2 2 6.2 6.2 0 1 0 14 9.8Z"/></svg>
     </button>
@@ -697,7 +819,8 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
     <div class="sectionTitle"><h2>桌上物体</h2><span id="count"></span></div>
     <div id="objectList"></div>
     <button id="add" class="wide dashed">＋ 添加方块</button>
-    <div class="sectionTitle second"><h2>初始化</h2></div>
+    <details id="initialization" open>
+    <summary>初始化</summary>
     <div class="fields">
       <label>位置种子<input id="seed" type="number" min="0" max="2147483647" step="1"></label>
       <button id="roll" title="更换位置种子">换种子</button>
@@ -706,6 +829,7 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
     <input type="range" id="jitter" min="0" max="30" step="1" aria-label="坐标扰动，单位毫米">
     <div class="fields"><button id="align">等距排开</button><button id="shuffle">打乱色序</button></div>
     <p class="hint">拖动方块修改锚点。重置时两个坐标在所选范围内分别扰动。</p>
+    </details>
   </section>
   <section id="sceneIndex" aria-label="场景物体"></section><button class="minimal help" id="help">使用与安装</button>
 </aside>
@@ -717,7 +841,11 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
       <label class="number" for="number">ID<input type="number" id="number" min="0" step="1" aria-label="分区内的任务 ID，从 0 开始"><span id="total"></span></label>
       <button id="next" aria-label="下一题">→</button>
     </div>
-    <div class="actions" id="editHistory" hidden><button id="undo">撤销</button><button id="reset">重置</button></div>
+    <div class="actions" id="editHistory" hidden>
+      <button id="undo" aria-keyshortcuts="Control+z Meta+z">撤销</button>
+      <button id="redo" aria-keyshortcuts="Control+Shift+z Meta+Shift+z Control+y">重做</button>
+      <button id="reset">重置</button>
+    </div>
     <div class="scenePicker" id="scenePicker" hidden>
       <button id="prevScene" aria-label="上一个场景"></button>
       <select id="sceneSelect" aria-label="选择对照场景"></select>
@@ -750,11 +878,11 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
     <div class="boardbar row">
       <div class="segments">
         <button id="layout" aria-pressed="true">俯视布局</button>
+        <button id="projection" aria-pressed="false">斜视图</button>
         <button id="camera" aria-pressed="false">仿真画面</button>
       </div>
       <div class="viewTools"><span id="viewNote"></span>
-<button id="projection" class="tool" aria-label="切换到俯视" title="切换到俯视" aria-pressed="false"></button>
-<button id="gridToggle" class="tool" aria-label="显示网格" title="显示网格" aria-pressed="false"></button>
+<button id="gridToggle" class="tool" aria-label="显示网格" title="显示网格" aria-pressed="true"></button>
 <button id="namesToggle" class="tool" aria-label="显示物体名称" title="显示物体名称" aria-pressed="true"></button>
 <button id="focusMode" class="tool" aria-label="专注场景" title="专注场景  F" aria-pressed="false"></button></div>
     </div>
@@ -838,14 +966,19 @@ pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radi
     <div class="sectionTitle"><h2 id="objectName"></h2><button class="minimal remove" id="remove">移除</button></div>
     <label>颜色</label>
     <div id="colors"></div>
-    <div class="row"><label for="size">边长</label><output id="side"></output></div>
+    <div class="row sizeRow">
+      <label for="size">边长</label>
+      <label class="sizeField"><input type="number" id="sizeNumber" min="32" max="48" step="1" aria-label="边长，单位毫米"> mm</label>
+      <output id="side" for="size sizeNumber" hidden></output>
+    </div>
     <input type="range" min="32" max="48" step="1" id="size">
     <div class="fields">
       <label>X · mm<input type="number" id="x" min="-250" max="250" step="1"></label>
       <label>Y · mm<input type="number" id="y" min="0" max="160" step="1"></label>
     </div>
     <button id="target" class="wide">设为抓取目标</button>
-    <p class="hint">任务只按颜色指代，目标颜色必须唯一。选中方块后也可用方向键微调。</p>
+    <p class="hint">方向键微调 1 mm，按住 Shift 微调 10 mm。Esc 取消拖动。</p>
+    <button id="copyDraft" class="wide">复制 Python 代码</button>
   </section>
   <div class="runBox">
     <button class="primary wide" id="recording" hidden>播放本地示教　▶</button>
@@ -1121,6 +1254,7 @@ function studioScene(overhead) {
     return [project(x-a,y+b,z),project(x+a,y+b,z),project(x+a,y-b,z),project(x-a,y-b,z)];
   }
   function shadow(bottom,height) {
+    if(overhead)return "";
     // A wide, diffuse cast extends to the right. The contact edge stays put.
     const cast=bottom.map(([x,y])=>[x+.39*height,y+.105*height]);
     return '<g class="shadow" pointer-events="none">' +
@@ -1144,6 +1278,13 @@ function studioScene(overhead) {
     const foot=footprint(x,y,half,half);
     const top=footprint(x,y,half,half,z);
     const center=project(x,y);
+    if(overhead){
+      const [u,w]=center;
+      return face(top,"var(--platform)",4,'class="padEdge"')+
+        [[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>
+          '<circle class="pin" cx="'+(u+a*(half-8))+'" cy="'+(w+b*(half-8))+'" r="1.6"/>').join("")+
+        label(u,w+5,name);
+    }
     return shadow(foot,z)+box(foot,top,["var(--topFace)","var(--frontFace)","var(--rightFace)"],2.5)+
       label(center[0],y>0?top[0][1]-11:foot[2][1]+21,name);
   }
@@ -1151,6 +1292,11 @@ function studioScene(overhead) {
     const foot=footprint(x,y,70,61), rim=footprint(x,y,70,61,61);
     const opening=footprint(x,y,64,55,61), base=footprint(x,y,64,55,6);
     const center=project(x,y);
+    if(overhead){
+      return face(rim,"var(--trayRail)",6,'class="padEdge"')+
+        face(opening,"var(--trayFloor)",3,'class="padEdge"')+
+        label(center[0],center[1]+5,name);
+    }
     const mask="tray-"+id;
     let out=shadow(foot,61)+
       '<defs><clipPath id="'+mask+'"><path d="'+smoothed(opening,3.5)+'"/></clipPath></defs>'+
@@ -1211,18 +1357,36 @@ function studioScene(overhead) {
         face([left,right,foot[2],foot[3]],color(rgb,.1))+
         line([left,right],'stroke="white" stroke-width=".7" stroke-opacity=".35"');
     }
+    if(overhead)return face(foot,color(rgb),3.5,'class="planCube"');
     return shadow(foot,2*a)+box(foot,footprint(x,y,a,b,2*a),
       [color(rgb,.19),color(rgb,-.025),color(rgb,-.29)],1.25);
   }
-  function grid(editing,jitter) {
+  function grid(editing,jitter,id) {
     let out='<g class="ruler" pointer-events="none">';
-    for(let x=-250;x<=250;x+=50)out+=line([project(x,-165),project(x,165)],'class="grid"');
-    for(let y=-150;y<=150;y+=50)out+=line([project(-275,y),project(275,y)],'class="grid"');
+    if(overhead){
+      const pattern="grid-"+id;
+      out+='<rect x="20" y="13" width="620" height="374" rx="3" fill="var(--table)"/>'+
+        '<defs><pattern id="'+pattern+'" patternUnits="userSpaceOnUse" x="-7.5" y="-12.5" width="25" height="25">'+
+        '<circle cx="12.5" cy="12.5" r=".9" fill="var(--dot)"/></pattern></defs>'+
+        '<rect x="20" y="13" width="620" height="374" rx="3" fill="url(#'+pattern+')" class="surface"/>';
+      if(editing){
+        for(let x=-250;x<=250;x+=25){
+          const major=x%100===0;
+          out+=line([project(x,185),project(x,major?176:181)],'class="tick"');
+          if(major)out+=label(...project(x,-26),x,"axis");
+        }
+        for(let y=0;y<=150;y+=50)out+=label(...project(-289,y-4),y,"axis");
+        out+=label(...project(285,-26),"X →","axis")+label(...project(-289,165),"Y ↑","axis");
+      }
+    }else{
+      for(let x=-250;x<=250;x+=50)out+=line([project(x,-165),project(x,165)],'class="grid"');
+      for(let y=-150;y<=150;y+=50)out+=line([project(-275,y),project(275,y)],'class="grid"');
+    }
     out+='</g>';
     if(editing){
       const bounds=footprint(0,80,250-jitter,80-jitter);
       out+=face(bounds,"none",.2,'class="bounds" stroke-dasharray="4 5"');
-      for(let i=-200;i<=200;i+=100)out+=label(...project(i,-18),i,"axis ruler");
+      if(!overhead)for(let i=-200;i<=200;i+=100)out+=label(...project(i,-18),i,"axis ruler");
     }
     return out;
   }
@@ -1232,6 +1396,7 @@ function studioScene(overhead) {
     const occupied=[];
     const intersects=([l,t,r,b])=>occupied.some(([x,y,u,w])=>l<u&&r>x&&t<w&&b>y);
     if(editing) {
+      if(overhead)occupied.push([26,213,634,233]);
       for(const {o,p:[x,y]} of ordered){
         const a=(c+s)*o.size/2;
         occupied.push([x-a-4,y-a*v-h*o.size-4,x+a+4,y+a*v+4]);
@@ -1242,10 +1407,11 @@ function studioScene(overhead) {
       }
     }
     let out="";
-    const labels=ordered.slice().sort((a,b)=>Number(b.i===selected)-Number(a.i===selected));
+    // Only the editor needs to reserve label space for the selected cube.
+    const labels=editing?ordered.slice().sort((a,b)=>Number(b.i===selected)-Number(a.i===selected)):ordered;
     for(const {o,i,p:[x,y]} of labels){
       const a=(c+s)*o.size/2;
-      const above=y-a*v-h*o.size-12;
+      const above=y-a*v-h*o.size-15;
       const radius=o.shape==="cuboid"?47:o.shape==="triangular_prism"?42:38;
       const below=y+Math.max(a*v,focus>=0?radius*v:0)+24;
       const name=description(o,i,false);
@@ -1267,10 +1433,15 @@ function studioScene(overhead) {
     return out;
   }
   function actors(objects,options) {
-    const {selected=-1,editing=false,focus=-1,goal,description}=options;
+    const {selected=-1,editing=false,focus=-1,goal,description,target=-1,dragging}=options;
     const ordered=objects.map((o,i)=>({o,i,p:project(...o.xy)}))
       .sort((a,b)=>a.p[1]-b.p[1]);
     let out="";
+    if(dragging&&overhead){
+      const [u,w]=objects[selected].xy;
+      out+=line([project(-270,w),project(270,w)],'class="guide"')+
+        line([project(u,-12),project(u,173)],'class="guide"');
+    }
     if(goal&&focus>=0) {
       const [x,y]=project(...objects[focus].xy),[dx,dy]=project(...goal);
       const radians=Math.atan2(dy-y,dx-x);
@@ -1285,15 +1456,21 @@ function studioScene(overhead) {
         '" tabindex="0" data-block="'+i+'" aria-pressed="'+(selected===i)+'"':"";
       out+='<g'+control+'>';
       if(editing) {
-        out+='<rect x="'+(x-34)+'" y="'+(y-53)+'" width="68" height="85" fill="transparent"/>';
-        if(i===selected)out+=face(footprint(u,w,o.size/2+9,o.size/2+9),
+        out+='<rect x="'+(x-34)+'" y="'+(y-(overhead?34:53))+'" width="68" height="'+(overhead?68:85)+'" fill="transparent"/>';
+        if(i===selected)out+=face(footprint(u,w,o.size/2+6,o.size/2+6),
           "none",4,'class="selection" stroke-width="1.8"');
       }
       if(i===focus) {
         const r=o.shape==="cuboid"?47:o.shape==="triangular_prism"?42:38;
         out+='<ellipse class="annotations" cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+r*v+'"/>';
       }
-      out+=solid(o)+"</g>";
+      out+=solid(o);
+      if(editing&&i===target){
+        const [tx,ty]=project(u,w,o.size);
+        out+='<g transform="translate('+xy([tx,ty])+')" class="aim">'+
+          '<circle r="6" stroke="white" stroke-width="1.7" fill="none"/><circle r="2" fill="white"/></g>';
+      }
+      out+="</g>";
     }
     return out+captions(ordered,options);
   }
@@ -1355,6 +1532,7 @@ const translations={
   "分区内的任务 ID，从 0 开始": "Task ID within this split, starting at zero",
   "下一题": "Next task",
   "撤销": "Undo",
+  "重做": "Redo",
   "重置": "Reset",
   "数据划分": "Dataset split",
   "自定义场景": "Custom scene",
@@ -1364,6 +1542,7 @@ const translations={
   "复制取数命令": "Copy fetch command",
   "任务指令": "Instruction",
   "俯视布局": "Top view",
+  "斜视图": "Angled",
   "仿真画面": "Simulation",
   "显示网格": "Show grid",
   "显示物体名称": "Show labels",
@@ -1384,8 +1563,9 @@ const translations={
   "移除": "Remove",
   "颜色": "Color",
   "边长": "Side length",
+  "边长，单位毫米": "Side length in millimeters",
   "设为抓取目标": "Set as target",
-  "任务只按颜色指代，目标颜色必须唯一。选中方块后也可用方向键微调。": "The target color must be unique. Select a cube and use the arrow keys to adjust its position.",
+  "方向键微调 1 mm，按住 Shift 微调 10 mm。Esc 取消拖动。": "Arrow keys move 1 mm. Hold Shift for 10 mm. Esc cancels a drag.",
   "播放本地示教　▶": "Play recording  ▶",
   "运行脚本专家": "Run expert",
   "使用 COLORS Studio": "Using COLORS Studio",
@@ -1426,7 +1606,10 @@ function setTheme(dark){
   document.documentElement.dataset.theme=dark?"dark":"light";
   $("theme").setAttribute("aria-checked",String(dark));
 }
-setTheme(preference("theme")==="dark");
+setTheme(preference("theme")!=="light");
+const compactScreen=matchMedia("(max-width: 780px)");
+$("initialization").open=!compactScreen.matches;
+compactScreen.addEventListener("change",e=>{$("initialization").open=!e.matches;});
 localize();
 $("theme").onclick=()=>{
   setTheme(document.documentElement.dataset.theme!=="dark");
@@ -1453,7 +1636,8 @@ $("locale").onchange=()=>{
 
 const prefersStill=matchMedia('(prefers-reduced-motion: reduce)');
 const glyphs={
- projection:'M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5',
+ undo:'M8 5l-5 5 5 5M4 10h10a6 6 0 0 1 6 6v3',
+ redo:'M16 5l5 5-5 5m4-5H10a6 6 0 0 0-6 6v3',
  leftPanel:'M3 4h18v16H3zM9 4v16',rightPanel:'M3 4h18v16H3zM15 4v16',
  back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',copyTask:'M15 6l3 3m-14 11 4-1L21 6l-3-3L5 16z',
  library:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -1468,6 +1652,7 @@ const glyphs={
  copyCode:'M9 9h11v12H9zM6 16H4V3h11v3'
 };
 glyphs.openCompare=glyphs.compare;
+glyphs.copyDraft=glyphs.copyCode;
 glyphs.prevScene=glyphs.back;
 glyphs.nextScene=glyphs.next;
 extension.icons?.(glyphs);
@@ -1486,19 +1671,20 @@ function focusStage(){
 }
 $('focusMode').onclick=focusStage;
 document.addEventListener('keydown',e=>{
- if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('input, select, textarea, dialog, [contenteditable]'))return;
+ if(drag||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('input, select, textarea, dialog, [contenteditable]'))return;
  if(e.key.toLowerCase()==='f'||(e.key==='Escape'&&document.body.classList.contains('zen')))focusStage();
 });
 for(const side of ['left','right']){
  const b=$(side+'Panel');
  b.onclick=()=>{if(document.body.classList.contains('zen'))focusStage();document.body.classList.toggle('no-'+side,!flag(b,'aria-expanded'))};
 }
-let overhead=false, projection=studioScene(false);
-$("projection").onclick=()=>{
-  overhead=flag($("projection"),"aria-pressed");
+let overhead=true, projection=studioScene(true);
+function selectView(top){
+  overhead=top;
   projection=studioScene(overhead);
-  draw();
-};
+  switchView(false);
+}
+$("projection").onclick=()=>selectView(!overhead&&$("photo").hidden);
 let previous=null;
 function transitionTask(){
  const now={task:editing?'edit':comparison?selectedCase().ref.episode_id:spec.name+split+index+'/'+demo,language:$('language').textContent,variant};
@@ -1630,7 +1816,7 @@ const field = (key,value,parent="info") => {
 let spec=suites[0], split="test", index=0, variant="", editing=false, demo=null, wrist=false;
 let comparison=null, lastComparison=null;
 let preview=null;
-let draft=null, original=null, selected=0, undo=[], drag=null;
+let draft=null, original=null, selected=0, undo=[], redo=[], drag=null;
 let generation=0, work=null, movie=null, timer=null;
 const current = () => spec.sections[split][index];
 const isDemo = () => !!preview || (!editing && !comparison && demo!==null);
@@ -1957,8 +2143,8 @@ function validate(d){
     ensure(Array.isArray(p)&&p.length===2&&p.every(Number.isInteger),L("Use whole millimeters for coordinates.","坐标须为整数毫米。"));
     ensure(Math.abs(p[0])+j<=250&&p[1]>=j&&p[1]<=160-j,L("Move the cube closer to the center or reduce jitter.","超出工作区。请将方块移近桌面中央，或减小扰动。"));
     for(const [x,y] of d.positions_mm.slice(0,i)){
-      ensure(Math.hypot(x-p[0],y-p[1])>=85+2*Math.SQRT2*j,
-        L("Not enough gripper clearance. Minimum anchor distance at this jitter is ","夹爪空间不足。当前扰动下，两个锚点至少相距 ")+Math.ceil(85+2*Math.SQRT2*j)+" mm。");
+      ensure(Math.hypot(x-p[0],y-p[1])>=clearance(j),
+        L("Keep cube centers at least ","请将方块中心间距保持在 ")+Math.ceil(clearance(j))+L(" mm apart for gripper clearance."," mm 以上，给夹爪留出空间。"));
     }
   }
 }
@@ -1967,7 +2153,13 @@ function begin(d){
   comparison=null;
   preview=null;
   draft=copy(d); original=copy(d); selected=d.colors.indexOf(d.target);
-  undo=[]; editing=true; paint();
+  undo=[]; redo=[]; enterEditor();
+}
+function enterEditor(){
+  editing=true;
+  overhead=true;
+  projection=studioScene(true);
+  paint();
 }
 function copyTask(){
   const row=current(), d=copy(row.draft);
@@ -1979,8 +2171,17 @@ function copyTask(){
   begin(d);
 }
 function remember(previous,slot){
+  redo.length=0;
   undo.push({draft:copy(previous),selected:slot});
   if(undo.length>60)undo.shift();
+}
+function restoreEdit(from,to){
+  const saved=from.pop();
+  if(!saved)return;
+  to.push({draft,selected});
+  draft=saved.draft;
+  selected=saved.selected;
+  paint();
 }
 function change(edit,newSlot=selected){
   const next=copy(draft);
@@ -1989,6 +2190,7 @@ function change(edit,newSlot=selected){
   if(JSON.stringify(next)===JSON.stringify(draft)){renderEditor();return;}
   remember(draft,selected);draft=next;selected=newSlot;paint();
 }
+function clearance(jitter){return 85+2*Math.SQRT2*jitter;}
 function align(d){
   const n=d.colors.length, pitch=Math.min(150,Math.floor((500-2*d.jitter_mm)/Math.max(1,n-1)));
   d.positions_mm=d.colors.map((_,i)=>[Math.round((i-(n-1)/2)*pitch),60]);
@@ -1999,9 +2201,19 @@ function add(){
     d.colors.push(Object.keys(hues).find(c=>!d.colors.includes(c)));
     d.sizes_mm.push(40);
     const j=d.jitter_mm;
+    // Try gaps between existing cubes first. Adding a cube should preserve
+    // previous work whenever a free position is available.
+    const xs=d.positions_mm.map(([x])=>x).sort((a,b)=>a-b);
+    const gaps=xs.slice(1).map((x,i)=>Math.round((xs[i]+x)/2));
+    const fits=(x,y)=>d.positions_mm.every(p=>Math.hypot(x-p[0],y-p[1])>=clearance(j));
+    for(const y of [60,160-j,j]){
+      for(const x of gaps){
+        if(fits(x,y)){d.positions_mm.push([x,y]);return;}
+      }
+    }
     for(const y of [60,160-j,j]){
       for(let x=-250+j;x<=250-j;x+=2){
-        if(d.positions_mm.every(p=>Math.hypot(x-p[0],y-p[1])>=85+2*Math.SQRT2*j)){
+        if(fits(x,y)){
           d.positions_mm.push([x,y]);return;
         }
       }
@@ -2033,13 +2245,18 @@ function renderEditor(){
   draft.colors.forEach((c,i)=>{
     const el=button("",()=>{selected=i;renderEditor();draw();},i===selected,"entry");
     el.dataset.object=i;
+    el.dataset.number=pad(i+1);
+    el.classList.toggle("goal",c===draft.target);
     const summary=document.createElement("span");
     summary.innerHTML="<strong>"+(i+1)+" · "+hues[c][0]+L("","色")+(c===draft.target?L(" · Target","　目标"):"")+"</strong><small>"+draft.sizes_mm[i]+" mm　("+draft.positions_mm[i].join(", ")+")</small>";
+    el.setAttribute("aria-label",summary.querySelector("strong").textContent);
     el.append(dot(c),summary);$("objectList").append(el);
   });
   $("add").disabled=n===5; $("remove").disabled=n===1;
   revealSelection("objectList");
-  $("shuffle").disabled=n===1; $("undo").disabled=!undo.length;
+  $("shuffle").disabled=n===1; $("undo").disabled=!undo.length; $("redo").disabled=!redo.length;
+  $("undo").title=L("Undo","撤销")+"  Ctrl+Z";
+  $("redo").title=L("Redo","重做")+"  Ctrl+Shift+Z";
   $("seed").value=draft.seed; $("jitter").value=draft.jitter_mm;
   text("noise","±"+draft.jitter_mm+" mm");
   text("objectName",pad(selected+1)+" · "+hues[active][0]+L(" cube","色方块"));
@@ -2048,21 +2265,45 @@ function renderEditor(){
     const el=button(hues[key][0],()=>setHue(key),key===active);
     el.dataset.hue=key; el.prepend(dot(key)); $("colors").append(el);
   }
-  $("size").value=draft.sizes_mm[selected];text("side",draft.sizes_mm[selected]+" mm");
-  $("x").value=draft.positions_mm[selected][0]; $("y").value=draft.positions_mm[selected][1];
+  $("size").value=$("sizeNumber").value=draft.sizes_mm[selected];
+  text("side",draft.sizes_mm[selected]+" mm");
+  const j=draft.jitter_mm;
+  $("x").min=j-250; $("x").max=250-j;
+  $("y").min=j; $("y").max=160-j;
+  updateCoordinates();
   pressed($("target"),active===draft.target);text("target",active===draft.target?L("✓ Current target","✓ 当前抓取目标"):L("Set as target","设为抓取目标"));
+  const unique=c=>draft.colors.filter(k=>k===c).length===1;
+  const needsUnique=L("Choose a color used by only one cube.","目标颜色必须唯一，请先修改重复的颜色。");
+  $("target").disabled=!unique(active);
+  $("target").title=unique(active)?"":needsUnique;
+  if(!unique(active))text("target",L("Duplicate color","颜色重复，无法作为目标"));
   instruction($("language"),"Pick up the "+draft.target+" cube and hold it.");
   text("queryKind",L("Custom · Pick and hold","自定义 · 抓起并保持")); $("variants").replaceChildren();
+  const label=document.createElement("span");
+  label.textContent=L("Target","抓取目标");
+  $("variants").setAttribute("role","group");
+  $("variants").setAttribute("aria-label",label.textContent);
+  $("variants").append(label);
+  for(const c of new Set(draft.colors)){
+    const el=button(hues[c][0],()=>change(d=>{d.target=c;},draft.colors.indexOf(c)),c===draft.target);
+    el.dataset.target=c;
+    el.disabled=!unique(c);
+    el.title=el.disabled?needsUnique:L("Pick up the "+c+" cube","抓起"+hues[c][0]+"色方块");
+    el.prepend(dot(c));$("variants").append(el);
+  }
+}
+function updateCoordinates(){
+  const [x,y]=draft.positions_mm[selected];
+  $("x").value=x; $("y").value=y;
+  const row=$("objectList").querySelector('[data-object="'+selected+'"] small');
+  if(row)row.textContent=draft.sizes_mm[selected]+" mm　("+x+", "+y+")";
 }
 
-function draw(){
+function draw(previewSize){
   const cube=isCubeScene();
   const pads=["colors_length","colors_order_language"].includes(sceneName())&&!editing;
   const arena=cube?"cubes":pads?"pads":"station";
   const words={tray:L("Tray","框"),platform:L("Platform","平台"),center:L("Center","中心标记")};
-  const projectionTitle=overhead?L("Angled view","斜视图"):L("Top view","俯视图");
-  $("projection").setAttribute("aria-label",L("Top view","俯视图"));
-  $("projection").title=projectionTitle;
   const names=(o,i,accessible)=>{
     const c=colorLabel(o.color);
     if(accessible)return L("Cube ","方块 ")+(i+1)+L(", ","，")+c;
@@ -2070,7 +2311,7 @@ function draw(){
     return cube?c:shapes[o.shape];
   };
   const illustrable=items=>items.map(o=>({...o,rgb:cube?hues[o.color][1].slice(1).match(/../g).map(x=>parseInt(x,16)):o.rgb}));
-  const surface=id=>projection.grid(editing,draft?.jitter_mm||0)+projection.fixtures(arena,words,id);
+  const surface=id=>projection.grid(editing,draft?.jitter_mm||0,id)+projection.fixtures(arena,words,id);
   if(comparison){
     let hasDestination=false;
     for(const side of ["A","B"]){
@@ -2093,11 +2334,16 @@ function draw(){
     return;
   }
   $("fixtures").innerHTML=surface(preview?"train":"main");
-  const scene=objects(), options={arena,editing,selected,description:names,...preview?.overlay};
+  const scene=objects(), options={arena,editing,selected,dragging:!!drag,
+    target:editing?draft.colors.indexOf(draft.target):-1,description:names,...preview?.overlay};
+  if(editing&&Number.isFinite(previewSize))scene[selected].size=previewSize;
   $("blocks").innerHTML=projection.actors(illustrable(scene),options);
   text("viewNote",editing?L("Anchors · mm","锚点 · mm"):L("Fixed start","固定初态"));
   if(preview)text("legend",L("Ring · Target     Dashed line · Destination","圆环 · 目标　虚线 · 落点"));
-  else if(editing)text("legend",L("Anchors allow for ±","锚点范围已预留 ±")+draft.jitter_mm+L(" mm of jitter"," mm 扰动"));
+  else if(editing){
+    const [x,y]=draft.positions_mm[selected];
+    text("legend",pad(selected+1)+"     X "+x+"     Y "+y+" mm     ·     "+L("Jitter ","扰动 ")+"±"+draft.jitter_mm+" mm");
+  }
   else text("legend",cube?L("Pick up and hold","抓起并保持"):L("Scene layout · Schematic","布局示意图"));
 }
 function cursor(event){
@@ -2108,9 +2354,10 @@ $("board").addEventListener("pointerdown",e=>{
   const block=e.target.closest("[data-block]");
   if(!editing||!block||e.button!==0||drag)return;
   e.preventDefault();
+  if(document.activeElement?.matches("input"))document.activeElement.blur();
   const i=Number(block.dataset.block), [x,y]=cursor(e), [a,b]=draft.positions_mm[i];
   drag={start:copy(draft),index:i,pointer:e.pointerId,dx:x-a,dy:y-b,previous:selected};
-  selected=i;$("board").setPointerCapture(e.pointerId); renderEditor(); draw();
+  selected=i;$("board").setPointerCapture(e.pointerId); msg(); renderEditor(); draw();
 });
 $("board").addEventListener("pointermove",e=>{
   if(!drag||drag.pointer!==e.pointerId)return;
@@ -2118,30 +2365,30 @@ $("board").addEventListener("pointermove",e=>{
   d.positions_mm[drag.index]=[
     Math.min(250-j,Math.max(j-250,Math.round(x-drag.dx))),
     Math.min(160-j,Math.max(j,Math.round(y-drag.dy)))];
-  try{validate(d);}catch(err){msg(err.message,true);return;}
-  draft=d;msg();draw();
-  $("x").value=d.positions_mm[selected][0];$("y").value=d.positions_mm[selected][1];
+  try{validate(d);}catch(err){
+    const [u,w]=d.positions_mm[drag.index];
+    const nearest=Math.min(...d.positions_mm.flatMap(([a,b],i)=>i===drag.index?[]:[Math.hypot(a-u,b-w)]));
+    text("legend",L("Spacing ","中心间距 ")+Math.round(nearest)+" mm  ·  "+L("Minimum ","至少 ")+Math.ceil(clearance(j))+" mm");
+    $("legend").classList.add("blocked");
+    return;
+  }
+  $("legend").classList.remove("blocked");
+  draft=d;msg();draw();updateCoordinates();
 });
 function endDrag(e){
   if(!drag||drag.pointer!==e.pointerId)return;
+  $("legend").classList.remove("blocked");
   const last=drag;drag=null;
   if($("board").hasPointerCapture(e.pointerId))$("board").releasePointerCapture(e.pointerId);
-  if(e.type==="pointercancel")draft=last.start;
+  if(e.type==="pointercancel"){draft=last.start;selected=last.previous;}
   else if(JSON.stringify(draft)!==JSON.stringify(last.start))remember(last.start,last.previous);
   paint();
+  focusCube();
 }
 for(const e of ["pointercancel","pointerup","lostpointercapture"])$("board").addEventListener(e,endDrag);
-$("board").addEventListener("keydown",e=>{
-  const el=e.target.closest("[data-block]");
-  if(!editing||!el)return;
-  const key=e.key,step=e.shiftKey?10:1;
-  const aim={ArrowUp:[0,step],ArrowDown:[0,-step],ArrowLeft:[-step,0],ArrowRight:[step,0]}[key];
-  if(!aim&&key!=="Enter"&&key!==" ")return;
-  e.preventDefault();selected=Number(el.dataset.block);
-  if(aim)change(d=>{d.positions_mm[selected]=d.positions_mm[selected].map((v,i)=>v+aim[i]);});
-  else{renderEditor();draw();}
-  document.querySelector('[data-block="'+selected+'"]').focus({preventScroll:true});
-});
+function focusCube(){
+  $("board").querySelector('[data-block="'+selected+'"]')?.focus({preventScroll:true});
+}
 function stop(){
   if(timer!==null)clearInterval(timer);
   timer=null; text("playPause",L("Play","播放"));
@@ -2149,7 +2396,7 @@ function stop(){
 function switchView(camera){
   if(!camera)stop();
   show("photo",camera); show("table",!camera&&!comparison);show("pairView",!camera&&!!comparison);
-  pressed($("layout"),!camera);pressed($("camera"),camera);
+  pressed($("layout"),!camera&&overhead);pressed($("projection"),!camera&&!overhead);pressed($("camera"),camera);
   if(camera){
     const rate=movie.fps+" fps · ";
     text("viewNote",movie.wrist?rate+L("Recording","示教实录"):movie.actions?rate+L("Simulation","仿真回放"):L("MuJoCo · Initial state","MuJoCo · 初态"));
@@ -2159,6 +2406,9 @@ function switchView(camera){
 }
 function paint(){
   generation++; stop();movie=null; work=null;drag=null;msg();
+  $("legend").classList.remove("blocked");
+  $("variants").removeAttribute("role");
+  $("variants").removeAttribute("aria-label");
   $("frame").removeAttribute("src");show("verdict",false);show("timeline",false);
   const paired=!!comparison, inCompare=paired||!!preview, library=!editing&&!inCompare;
   document.body.classList.toggle("comparing",paired);
@@ -2180,9 +2430,11 @@ function paint(){
 function controls(){
   const save=Array.from($("save").childNodes).find(n=>n.nodeType===Node.TEXT_NODE);
   save.nodeValue=comparison?L("Export ","导出 ")+comparison.active:L("Export config","导出配置");
-  text("layout",comparison?L("Side by side","并排对照"):L("Scene","场景"));
+  text("layout",L("Top view","俯视图"));
   text("camera",movie?.wrist?L("Recording","示教画面"):L("Simulation","仿真画面"));
   $("camera").disabled=!movie&&!live;
+  show("camera",live||!!movie||canPlay&&isDemo());
+  $("run").classList.toggle("primary",live);
   $("render").disabled=!live||!!work;
   $("run").disabled=!!work;
   show("recording",canPlay&&isDemo());
@@ -2190,6 +2442,10 @@ function controls(){
   const suffix=comparison?" · "+comparison.active:"";
   text("run",work?L("Running…","正在运行…"):(live?L("Run expert","运行脚本专家")+suffix+"  ▶":L("Simulation setup","本机仿真指南")));
   text("render",L("Render initial state","渲染初态")+suffix);
+  if(editing){
+    text("runHint",live?L("Run the grasp with this seed and jitter.","按当前种子和扰动执行抓取。"):L("Run the exported task in local Studio.","可在本地 Studio 运行导出的任务。"));
+    return;
+  }
   if(preview){text("runHint",preview.hint());return;}
   if(comparison){
     text("runHint",live?L("The expert runs on the selected task.","脚本专家会执行选中的任务。"):
@@ -2313,6 +2569,7 @@ $("copyCode").onclick=()=>{
     "import colors\n\ntask = colors.load_task("+JSON.stringify(config(),null,4)+")\nwith colors.make(task) as env:\n    obs, info = env.reset()\n    print(obs[\"language\"])";
   copyText(code,L("Python code copied.","已复制 Python 代码。"));
 };
+$("copyDraft").onclick=()=>$("copyCode").click();
 $("fetchCode").onclick=()=>copyText("colors-bench fetch --suite "+spec.name+" --task-id "+index,L("Fetch command copied. Run it from the Studio working directory.","已复制取数命令。请在启动 Studio 的目录里运行。"));
 $("demoSelect").onchange=e=>{demo=e.target.value===""?null:Number(e.target.value);paint();};
 $("closeCode").onclick=()=>$("codeDialog").close();
@@ -2336,7 +2593,7 @@ $("edit").onclick=()=>{
   if(editing)return;
   comparison=null;
   preview=null;
-  if(draft){editing=true;paint();}
+  if(draft)enterEditor();
   else if(spec.name==="CUBES-COLORS")copyTask();
   else begin(suites[0].sections.test[0].draft);
 };
@@ -2366,18 +2623,26 @@ $("shuffle").onclick=()=>change(d=>{
 $("seed").onchange=e=>change(d=>{d.seed=e.target.valueAsNumber;});
 $("jitter").oninput=e=>text("noise","±"+e.target.value+" mm");
 $("jitter").onchange=e=>change(d=>{d.jitter_mm=e.target.valueAsNumber;});
-$("size").oninput=e=>text("side",e.target.value+" mm");
-$("size").onchange=e=>change(d=>{d.sizes_mm[selected]=e.target.valueAsNumber;});
+$("size").oninput=e=>{
+  $("sizeNumber").value=e.target.value;
+  text("side",e.target.value+" mm");
+  draw(e.target.valueAsNumber);
+};
+$("size").onchange=$("sizeNumber").onchange=e=>change(d=>{d.sizes_mm[selected]=e.target.valueAsNumber;});
 $("target").onclick=()=>change(d=>{d.target=d.colors[selected];});
 ["x","y"].forEach((key,i)=>{
   $(key).onchange=e=>change(d=>{d.positions_mm[selected][i]=e.target.valueAsNumber;});
 });
-$("undo").onclick=()=>{
-  const past=undo.pop(); if(!past)return;
-  draft=past.draft;selected=past.selected;paint();
-};
+for(const id of ["seed","x","y","sizeNumber"]){
+  $(id).onkeydown=e=>{
+    if(e.key==="Enter")e.target.blur();
+    if(e.key==="Escape"){renderEditor();e.target.blur();}
+  };
+}
+$("undo").onclick=()=>restoreEdit(undo,redo);
+$("redo").onclick=()=>restoreEdit(redo,undo);
 $("reset").onclick=()=>change(d=>Object.assign(d,copy(original)),original?.colors?.indexOf(original.target)??0);
-$("layout").onclick=()=>switchView(false);
+$("layout").onclick=()=>selectView(true);
 $("camera").onclick=()=>movie?switchView(true):run(false);
 $("run").onclick=()=>run(true);
 $("recording").onclick=()=>run(true,true);
@@ -2391,10 +2656,28 @@ $("help").onclick=()=>$("guide").showModal();
 $("dismiss").onclick=()=>$("guide").close();
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
 document.addEventListener("keydown",e=>{
-  if(!editing||e.target.tagName==="INPUT"||document.querySelector("dialog[open]"))return;
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){
-    e.preventDefault();$("undo").click();
+  if(!editing||e.altKey||e.isComposing||e.target.closest("select, textarea, dialog, [contenteditable]"))return;
+  if(drag){
+    if(e.key==="Escape"){e.preventDefault();endDrag({type:"pointercancel",pointerId:drag.pointer});}
+    return;
   }
+  const key=e.key.toLowerCase();
+  if(e.ctrlKey||e.metaKey){
+    if((key!=="z"&&key!=="y")||e.target.matches("input[type=number]"))return;
+    e.preventDefault();
+    $(key==="y"||e.shiftKey?"redo":"undo").click();
+    return;
+  }
+  if(e.target.matches("input")||!$("photo").hidden)return;
+  const cube=e.target.closest("[data-block]"),step=e.shiftKey?10:1;
+  const aim={arrowup:[0,step],arrowdown:[0,-step],arrowleft:[-step,0],arrowright:[step,0]}[key];
+  if(!aim&&key!=="delete"&&!(cube&&(key==="enter"||key===" ")))return;
+  e.preventDefault();
+  if(cube)selected=Number(cube.dataset.block);
+  if(aim)change(d=>{d.positions_mm[selected]=d.positions_mm[selected].map((v,i)=>v+aim[i]);});
+  else if(key==="delete"){if(!e.repeat&&draft.colors.length>1)remove();}
+  else{renderEditor();draw();}
+  focusCube();
 });
 show("generator",live);show("render",live);
 function updateMode(){text("mode",live?L("Local simulation","本地仿真"):canPlay?L("Local data","本地示教"):L("Offline","离线编辑"));}
@@ -2412,7 +2695,9 @@ function followLink(){
     importConfig(ref);
   }catch(e){msg(L("Invalid task link. Check the version and episode ID.","任务链接无效，请核对版本和回合 ID。"),true);}
 }
-followLink();
+if(location.hash.startsWith("#task="))followLink();
+else if(location.hash==="#compare")$("compare").click();
+else if(location.hash!=="#library")$("edit").click();
 window.addEventListener("hashchange",followLink);
 })();
 </script>
