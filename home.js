@@ -16,7 +16,9 @@
   const preview = document.querySelector(".studio-preview");
   const previewAlt = preview.alt;
   const nav = all("#main-nav a");
-  let active = 0, tab = "shell", task = 0, install = "base";
+  const query = new URLSearchParams(location.search);
+  let active = Math.max(0, suites.findIndex(s => s.id === query.get("suite")));
+  let tab = "shell", task = 0, install = "base";
 
   function menu(open) {
     $("main-nav").classList.toggle("open", open);
@@ -289,8 +291,17 @@
     $("choose-suite").value = k;
     text("suite-title", suite.name);
     text("aim", tr(suite.question, suite.aim));
-    text("count", suite.demonstrations ? suite.demonstrations.toLocaleString("en-US") + tr(" demonstrations", " 条示教")
-      : tr("Diagnostic set", "独立诊断"));
+    const paired = suite.id === "colors_matched";
+    $("contrast-study").hidden = !paired;
+    if (suite.demonstrations) {
+      const n = suite.splits.train;
+      const unit = suite.id === "CUBES-COLORS" ? tr("color sets", "组三色")
+        : paired ? tr("instructions", "条指令") : tr("tasks", "个任务");
+      const coverage = n + " " + unit + " × " + suite.demonstrations / n;
+      text("count", suite.demonstrations.toLocaleString("en-US") + tr(" demos", " 条示教") + " · " + coverage);
+    } else {
+      text("count", tr("Diagnostic set", "独立诊断"));
+    }
     const {preview} = suite, tag = $("suite-tag"), axes = $("suite-axes"), video = $("suite-video");
     tag.hidden = $("suite-preview").hidden = $("suite-download").hidden = !preview;
     $("suite-props").hidden = !suite.props;
@@ -306,7 +317,6 @@
       axes.alt = names.map((name, i) => name + " " + levels[i]).join(tr(", ", "，"));
       $("difficulty-guide").title = tr("How difficulty is scored", "查看难度评分说明");
       video.href = preview.video || "#demo";
-      const paired = suite.id === "colors_matched";
       video.textContent = paired ? tr("Compare red and blue ↗", "对照红色与蓝色 ↗")
         : preview.video ? tr("Watch dual-camera demo ↗", "观看双相机示教 ↗")
         : tr("Compare grasps on task 00 ↑", "对照任务 00 的抓取回放 ↑");
@@ -517,6 +527,7 @@
     scopes.forEach(b => b.setAttribute("aria-pressed", b.dataset.scope === scope));
     $("data-scopes").style.setProperty("--position", scopes.findIndex(b => b.dataset.scope === scope));
     $("data-fields").hidden = full;
+    $("split-advice").hidden = !full;
     $("file-field").hidden = !single;
     const matched = chosen.some(s => s.id === "colors_matched");
     text("camera-rate", matched ? tr(
@@ -689,6 +700,8 @@
     toggle.textContent = tr("中文", "English");
     $("readme").href = release + tr("#readme", "/blob/main/README.zh-CN.md");
     const guides = location.protocol === "file:" ? "" : release + "/blob/main/docs/";
+    $("reset-guide").href = guides + "replay-checks.md" + tr("", "#中文说明");
+    $("mix-guide").href = guides + "matched.md" + tr("#training-coverage", "#训练覆盖");
     $("studio-guide").href = guides + "studio.md" + tr("", "#中文说明");
     $("studio-install").href = guides + tr("installation.md#install-from-the-source-tree-with-uv",
       "getting-started.md#从源码安装");
@@ -718,5 +731,5 @@
   let saved;
   try { saved = localStorage.getItem(preference); } catch { /* Use the default language. */ }
   localize(saved);
-  if (new URLSearchParams(location.search).get("download") === "1") openData("file");
+  if (query.get("download") === "1") openData("file");
 })();

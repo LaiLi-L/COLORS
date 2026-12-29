@@ -156,6 +156,13 @@
             </figure>
           </div>
           <dl id="partitions"></dl>
+          <div id="contrast-study" hidden>
+            <p data-zh="6 种颜色、4 种形状和 10 个落点组成 240 条指令。训练和留出各占一半，每个两两组合都能在训练中见到。">Six colors, four shapes and ten destinations give 240 instructions. Half are held out. Every two-way combination appears in training.</p>
+            <div class="resources">
+              <a href="recordings.html#study=control&amp;task=4&amp;with=3&amp;step=55&amp;view=desk" data-zh="只换落点，比较两条轨迹 ↗">Compare two destinations ↗</a>
+              <a id="reset-guide" href="https://github.com/LaiLi-L/COLORS/blob/main/docs/replay-checks.md" data-zh="复核 1,140 个训练初态 ↗">Verify 1,140 training scenes ↗</a>
+            </div>
+          </div>
           <p id="example" lang="en"></p>
           <div class="snippet">
             <div class="code-head">
@@ -329,6 +336,10 @@
     <span id="data-size"></span>
   </div>
   <p id="camera-rate" class="annotation"></p>
+  <p id="split-advice" class="hint" hidden>
+    <span data-zh="标准评测按套件分别训练。混用全部六套数据，会在训练中见到 Primitives-Contrasts 留出的 120 种组合中的 101 种。">Train each suite separately for standard scores. Mixing all six exposes 101 of the 120 held-out Primitives-Contrasts combinations during training.</span>
+    <a id="mix-guide" href="https://github.com/LaiLi-L/COLORS/blob/main/docs/matched.md#training-coverage" data-zh="检查训练组合 ↗">Check overlap ↗</a>
+  </p>
   <div id="direct-download">
     <a class="pill primary" id="file-link" download><svg class="icon"><use href="#save"/></svg><span data-zh="下载 HDF5">Download HDF5</span></a>
     <button id="copy-url" data-zh="复制链接">Copy link</button>

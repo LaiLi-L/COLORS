@@ -283,6 +283,10 @@ summary::-webkit-details-marker { display: none; }
 #partitions div:last-child { padding-right: 0; }
 #partitions dt { font-size: 14px; color: var(--muted); }
 #partitions dd { font-size: 23px; font-weight: 535; letter-spacing: -.03em; }
+#contrast-study { margin-bottom: 20px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+#contrast-study .resources { margin-top: 4px; color: var(--ink); gap: 0 22px; }
+#split-advice { border-left: 2px solid var(--line); padding-left: 14px; margin: 0 0 18px; }
+#split-advice a { color: var(--ink); font-weight: 540; white-space: nowrap; }
 #example { font-size: 17px; letter-spacing: -.018em; line-height: 1.52; margin: 0 0 22px; text-wrap: pretty; }
 .code-head { position: relative; padding: 0 20px; gap: 24px; border-bottom: 1px solid #ffffff23; }
 .code-head button { min-height: 49px; color: #b3b6c1; font-size: 14px; position: relative; }
