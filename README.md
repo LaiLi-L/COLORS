@@ -180,7 +180,7 @@ The [PyTorch example](docs/action-chunks.md) reads all six suites from the origi
 
 With the current source tree, [inspect robot states without decoding images](docs/action-chunks.md#read-controls-or-decisions-without-pytorch) or [train through one second of steady holding](docs/action-chunks.md#shorten-the-hold-in-cubes-colors) on Cubes-Colors.
 
-Before mixing training suites, check whether another suite exposes held-out combinations.
+Train on each suite separately for standard scores. [Check the training mix](docs/matched.md#training-coverage) before combining suites. For example, pooling all six training splits would expose 101 of the 120 held-out Primitives-Contrasts instructions.
 
 ```sh
 colors-bench check-mix --suite colors_pairs --train colors_pairs colors_core

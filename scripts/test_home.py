@@ -211,6 +211,7 @@ def check_downloads(page):
     assert page.inner_text("#import-command") == command + " --source . --root ."
     fits(page)
     page.locator('[data-scope="suite"]').click()
+    assert not page.locator("#split-advice").is_visible()
     assert (
         page.inner_text("#data-command")
         == "colors-bench fetch --suite colors_pairs --all"
@@ -219,6 +220,9 @@ def check_downloads(page):
     assert page.locator("#data-files a").count() == 9
     assert not page.locator("#file-link").is_visible()
     page.locator('[data-scope="all"]').click()
+    assert page.locator("#split-advice").is_visible()
+    assert "101 of the 120" in page.inner_text("#split-advice")
+    assert page.get_attribute("#mix-guide", "href") == "matched.md#training-coverage"
     assert page.inner_text("#data-size") == "7,640 demos · 186 files · 16.34 GB"
     assert page.inner_text("#data-command").count(" --all") == 6
     assert page.inner_text("#import-command").count(" --source . --root .") == 6
@@ -356,6 +360,12 @@ def check_suites(page):
         assert page.locator("#suite-download").is_visible() == (i < 6)
         assert page.locator("#suites button").nth(i).text_content() == suite["name"]
         assert page.inner_text("#suite-title") == suite["name"]
+        if suite["demonstrations"]:
+            n = suite["splits"]["train"]
+            count = page.inner_text("#count")
+            assert count.startswith(f"{suite['demonstrations']:,} demos · {n} ")
+            assert count.endswith(f"× {suite['demonstrations'] // n}")
+        assert page.is_visible("#contrast-study") == (suite["id"] == "colors_matched")
         assert page.locator("#suite-preview").is_visible() == (i < 6)
         assert page.locator("#suite-tag").is_visible() == (i < 6)
         page.locator("#shell-tab").click()
@@ -590,6 +600,34 @@ def check(browser, width, height):
     page.context.close()
 
 
+def check_study_links(browser):
+    page, errors = open_page(browser, 320, 710)
+    url = (DOCS / "index.html").as_uri()
+    page.goto(url + "?suite=colors_matched#benchmark")
+    assert page.inner_text("#suite-title") == "Primitives-Contrasts"
+    assert "120 instructions × 50" in page.inner_text("#count")
+    assert page.get_attribute("#contrast-study a", "href").endswith(
+        "#study=control&task=4&with=3&step=55&view=desk"
+    )
+    fits(page)
+    page.locator("#locale").click()
+    assert "120 条指令 × 50" in page.inner_text("#count")
+    assert page.get_attribute("#reset-guide", "href") == "replay-checks.md#中文说明"
+    page.locator("#suite-download").click()
+    assert page.input_value("#data-suite") == "colors_matched"
+    page.locator('[data-scope="all"]').click()
+    assert "101 种" in page.inner_text("#split-advice")
+    assert page.get_attribute("#mix-guide", "href") == "matched.md#训练覆盖"
+    fits(page)
+    page.locator('[data-scope="file"]').click()
+    assert not page.is_visible("#split-advice")
+    page.keyboard.press("Escape")
+    page.goto(url + "?suite=unknown#benchmark")
+    assert page.inner_text("#suite-title") == "Cubes-Colors"
+    assert not errors, errors
+    page.context.close()
+
+
 def check_motion(browser):
     page, errors = open_page(browser, 1280, 800, motion=True)
     assert page.evaluate(
@@ -679,6 +717,7 @@ def main():
                 return
             for width, height in ((1360, 940), (390, 844)):
                 check(browser, width, height)
+            check_study_links(browser)
             check_motion(browser)
         finally:
             browser.close()

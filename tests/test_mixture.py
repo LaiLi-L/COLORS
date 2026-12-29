@@ -33,6 +33,20 @@ def test_exposure(suite, held_out, expected):
         assert len(row["segment_witnesses"]) == 24
 
 
+def test_contrast_training_coverage():
+    target = "colors_matched"
+    sources = colors.list_suites(category="benchmark", series="all")
+    report = colors.check_mixture(target, sources)
+    assert (report["held_out"], report["exposed"]) == (120, 101)
+    assert not any(row["shared_layouts"] for row in report["sources"].values())
+    counts = {s: row["exposed"] for s, row in report["sources"].items()}
+    assert {k: v for k, v in counts.items() if v} == {
+        "colors_pairs": 70,
+        "colors_core": 74,
+    }
+    assert not colors.check_mixture(target, [target])["overlap"]
+
+
 def test_cli_exposure_witness_and_exit_code(capsys):
     args = [
         "check-mix",

@@ -36,6 +36,28 @@ for task in tasks:
     print(task.language)
 ```
 
+## Training coverage
+
+[Explore Primitives-Contrasts](https://laili-l.github.io/COLORS/?suite=colors_matched#benchmark) or [compare two destinations at the first close](https://laili-l.github.io/COLORS/recordings.html#study=control&task=4&with=3&step=55&view=desk). Six colors × four shapes × ten destinations give 240 instructions. Training includes 120 of them, with 50 demonstrations each. The other 120 are held out. Every pair of attributes occurs on both sides of the split.
+
+The same 6,000 demonstrations can be counted by reset. On 780 layouts the expert answers four prompts each. On 360 more it answers all eight. For every training instruction the target appears in each of the four slots 12 or 13 times.
+
+For the standard comparison, train on this suite alone. The table shows how many held-out instructions would enter training if you added complete training splits from other suites. Each distinct color, shape and destination triple counts once, irrespective of layout.
+
+| Training splits | Seen in training | Still held out |
+| --- | ---: | ---: |
+| Primitives-Contrasts alone | 0 | 120 |
+| Add Primitives-Color&Shape | 70 | 50 |
+| Add Primitives-Color&Shape&Space instead | 74 | 46 |
+| All six benchmarks | 101 | 19 |
+
+Run this check before downloading demonstrations. Add `--json` for the individual training and evaluation references.
+
+```sh
+colors-bench check-mix --suite colors_matched --train colors_matched --fail-on-overlap
+colors-bench check-mix --suite colors_matched --train colors_matched CUBES-COLORS colors_pairs colors_core colors_order_language colors_length
+```
+
 ## Inspect a controlled pair
 
 Install with `python -m pip install .` from the source package. This example needs no simulator or recordings.
@@ -143,4 +165,10 @@ Every shard has a `data` group with `demo_0` through `demo_49`. Each demo stores
 
 运行 `colors-bench fetch --suite colors_matched --task-id 0 --root data` 下载第 0 题，也可通过 `COLORS_MATCHED_DATA` 指定默认目录。全部示教保留 20 Hz 的动作和状态。每条指令的第 0 条示教还提供 20 Hz 双相机实帧。其余示教按 1 Hz 存双相机实帧，`decisions()` 将每对画面与随后一秒的 20 个动作对齐。安装仿真依赖后可以按原状态逐步渲染，使用 `materialize` 导出独立的双相机全帧文件。
 
-建议在独立训练集上评测留出组合。合并其他来源前运行 `check-mix`。分数以实际执行结果为准，配对统计口径见[评测说明](paired-evaluation.md)。
+### 训练覆盖
+
+按初态统计，780 个布局各有 4 条指令，360 个布局各有 8 条指令，合计 6,000 条示教。每条训练指令的目标在四个位置各出现 12 或 13 次。可在[同一初态下只换落点](https://laili-l.github.io/COLORS/recordings.html#study=control&task=4&with=3&step=55&view=desk)，对照两条示教从闭爪到放置的动作。
+
+标准评测单独使用本套件的训练集。保持训练指令中的颜色、形状和落点不变，即使物体坐标不同，也计为同一种组合。加入 `colors_pairs` 会覆盖 120 种留出组合中的 70 种，改为加入 `colors_core` 会覆盖 74 种。合并六套训练分区后去重，共覆盖 101 种，剩下 19 种仍未见。运行[上面的两条命令](#training-coverage)可在下载前复核，附加 `--json` 可查看命中的示教和评测回合。
+
+[查看配对评测指标](paired-evaluation.md#中文摘要)

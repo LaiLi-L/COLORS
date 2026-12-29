@@ -185,7 +185,7 @@ print(suite.get_demo_task(0, 49).language)
 
 用[配对评测示例](docs/paired-evaluation.md#中文摘要)比较两个策略在同一批场景上的得分变化，按布局整块重采样，保留块内全部问题和换位。
 
-合并多个套件训练时，用 [`colors-bench check-mix`](docs/benchmark-roadmap.md#合并训练集前先查重) 检查留出组合。例如，`colors_core` 的训练场景包含 `colors_pairs` 留出的全部 6 种颜色与形状配对。
+标准评测按套件分别训练。合并多个套件训练时，用 [`colors-bench check-mix`](docs/benchmark-roadmap.md#合并训练集前先查重) 检查留出组合。例如，合并六套训练分区会覆盖 [Primitives-Contrasts 留出的 120 种组合中的 101 种](docs/matched.md#训练覆盖)。
 
 ## 相关项目
 
