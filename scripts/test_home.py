@@ -159,7 +159,7 @@ def check_packages(page):
         code = page.inner_text("#install-code")
         spec = "" if key == "base" else f"[{key}]"
         assert f'pip install "colors-bench{spec} @ ' in code
-        assert "v1.0.0/colors_bench-1.0.0-py3-none-any.whl" in code
+        assert "v1.1.0/colors_bench-1.1.0-py3-none-any.whl" in code
         if key == "sim":
             assert "doctor --sim" in code
         if key == "data":

@@ -96,6 +96,9 @@ def _assets(catalog):
         "samples.js",
         "home.css",
         "home.js",
+        "leaderboard.css",
+        "leaderboard-data.js",
+        "leaderboard.js",
         "catalog.js",
         "mark.svg",
         "fonts/geist-latin.woff2",
@@ -206,7 +209,7 @@ class Links(HTMLParser):
 
 
 def _entry(page, catalog):
-    prefix = catalog["release"] + "/blob/" + catalog["tag"] + "/"
+    prefix = catalog["release"] + "/blob/v1.1.0/"
     page = re.sub(
         r'href="[^"]+\.md" data-guide="([^"]+)"',
         lambda m: f'href="{prefix}{m[1]}" data-guide="{m[1]}"',
@@ -226,6 +229,8 @@ def _entry(page, catalog):
 
 
 def stage(output, *, samples=None):
+    from scripts.build_leaderboard import board_data, javascript
+
     catalog = _json("catalog.js", "PORTAL")
     if (
         catalog["release"] != "https://github.com/LaiLi-L/COLORS"
@@ -256,6 +261,9 @@ def stage(output, *, samples=None):
                 )
             Links(files).feed(data.decode("utf8"))
         contents[name] = data
+    approved = javascript(board_data()).encode("utf8")
+    if contents["leaderboard-data.js"].replace(b"\r\n", b"\n") != approved:
+        raise ValueError("Leaderboard differs from the reviewed records")
     sample_index = _json("samples.js", "SAMPLES")
     if set(sample_index) != {s["id"] for s in catalog["suites"] if s["demonstrations"]}:
         raise ValueError("Sample list and benchmark catalog differ")

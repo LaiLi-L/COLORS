@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [中文指南](getting-started.md) · [Datasets](dataset.md) · [Paired experiments](matched.md)
 
-Open [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library) to edit any of the nine suites. For offline use, choose [Download HTML](https://laili-l.github.io/COLORS/#studio). To run the same editor with the simulator, [install from source](#install-from-the-source-tree-with-uv). The v1.0.0 wheel and quickstart kit include Studio as it shipped with the release.
+Open [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library) to edit any of the nine suites. For offline use, choose [Download HTML](https://laili-l.github.io/COLORS/#studio). To run the same editor with the simulator, [install from source](#install-from-the-source-tree-with-uv). The v1.1.0 wheel includes Studio Beta. The v1.0.0 quickstart kit preserves its original editor.
 
 | What you need | Python package | Check |
 |---|---|---|
@@ -17,13 +17,13 @@ Use **CPython 3.11** for a new environment. Python 3.10–3.12 can use the pinne
 In a fresh environment, install the data package and fetch the 50 demonstrations for one instruction. The first task uses about 43 MB. The download command verifies each block and resumes interrupted transfers.
 
 ```sh
-python -m pip install "colors-bench[data] @ https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/colors_bench-1.0.0-py3-none-any.whl"
+python -m pip install "colors-bench[data] @ https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/colors_bench-1.1.0-py3-none-any.whl"
 colors-bench fetch --suite colors_matched --task-id 0
 colors-bench demos --suite colors_matched --task-id 0 --verify
 colors-bench studio --open
 ```
 
-Change `[data]` to `[sim]` for physics. For the source workflow, extract the [source package](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Source-1.0.0.zip).
+Change `[data]` to `[sim]` for physics. For the source workflow, extract the [source package](https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/COLORS-Source-1.1.0.zip).
 
 ## Install from the source tree with uv
 
@@ -117,9 +117,9 @@ From the directory containing the wheel, choose the row that matches your worklo
 
 | Scope | Wheel | Source |
 |---|---|---|
-| Base | `python -m pip install colors_bench-1.0.0-py3-none-any.whl` | `python -m pip install .` |
-| Data | `python -m pip install "colors_bench-1.0.0-py3-none-any.whl[data]"` | `python -m pip install ".[data]"` |
-| Simulator | `python -m pip install "colors_bench-1.0.0-py3-none-any.whl[sim]"` | `python -m pip install ".[sim]"` |
+| Base | `python -m pip install colors_bench-1.1.0-py3-none-any.whl` | `python -m pip install .` |
+| Data | `python -m pip install "colors_bench-1.1.0-py3-none-any.whl[data]"` | `python -m pip install ".[data]"` |
+| Simulator | `python -m pip install "colors_bench-1.1.0-py3-none-any.whl[sim]"` | `python -m pip install ".[sim]"` |
 
 After installing `sim` on **Windows**, run `python -m colors doctor --prepare-windows` once in the selected environment. The command preserves an existing DLL and reports a mismatch.
 

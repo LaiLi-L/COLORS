@@ -4,7 +4,7 @@
 机器人桌面操作基准，评测按语言选物、组合属性和执行多步指令的能力。<br>6 套基准　·　7,640 条示教　·　3 套独立诊断</p>
 
 <p align="center">
-<a href="README.md">English</a>　·　<a href="https://laili-l.github.io/COLORS/">官网</a>　·　<a href="docs/matched.md">配对实验</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#套件与分区">套件</a>　·　<a href="docs/dataset.md">示教</a>　·　<a href="docs/evaluation.md">评测</a>　·　<a href="docs/README.md">文档</a>　·　<a href="https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html">Studio Beta</a>　·　<a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0">下载 1.0</a>
+<a href="README.md">English</a>　·　<a href="https://laili-l.github.io/COLORS/">官网</a>　·　<a href="docs/matched.md">配对实验</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#套件与分区">套件</a>　·　<a href="docs/dataset.md">示教</a>　·　<a href="docs/evaluation.md">评测</a>　·　<a href="docs/README.md">文档</a>　·　<a href="https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html">Studio Beta</a>　·　<a href="https://laili-l.github.io/COLORS/#leaderboard">排行榜</a>　·　<a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.1.0">下载 1.1</a>
 </p>
 
 <!-- matched-heading -->
@@ -99,10 +99,10 @@
 
 **复现摆放**　在 Studio 选择「下载道具 → 当前场景 → 1:1 定位纸」。用 A4 或 Letter 纸按 100% 打印，先核对第一页的 100 毫米标尺。[Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [尺寸与摆放](docs/studio.md#实物道具)
 
-**浏览题库**　Cubes-Colors 的套件 ID 为 `CUBES-COLORS`。建议使用新的 Python 3.11 环境。[安装指南](docs/getting-started.md) · [源码包](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Source-1.0.0.zip)
+**浏览题库**　Cubes-Colors 的套件 ID 为 `CUBES-COLORS`。建议使用新的 Python 3.11 环境。[安装指南](docs/getting-started.md) · [源码包](https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/COLORS-Source-1.1.0.zip)
 
 ```sh
-python -m pip install "https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/colors_bench-1.0.0-py3-none-any.whl"
+python -m pip install "https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/colors_bench-1.1.0-py3-none-any.whl"
 colors-bench list --series all
 colors-bench compare --axis color
 colors-bench check-catalog
@@ -156,7 +156,7 @@ colors-bench studio --open
 **经典系列**　五套共 1,640 条脚本专家示教，按 20 Hz 同步记录桌面和腕部画面。安装 `data` 依赖，按训练任务编号即可下载对应的 HDF5 分片，无需登录。也可在 [Release](https://github.com/LaiLi-L/COLORS/releases/tag/v0.3.0) 手动取文件，再用 `--source` 指定本地目录。
 
 ```sh
-python -m pip install "colors-bench[data] @ https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/colors_bench-1.0.0-py3-none-any.whl"
+python -m pip install "colors-bench[data] @ https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/colors_bench-1.1.0-py3-none-any.whl"
 colors-bench fetch --suite colors_matched --task-id 0
 colors-bench demos --suite colors_matched --task-id 0 --verify
 colors-bench fetch --suite CUBES-COLORS --task-id 0 --dry-run
@@ -185,7 +185,14 @@ print(suite.get_demo_task(0, 49).language)
 
 用[配对评测示例](docs/paired-evaluation.md#中文摘要)比较两个策略在同一批场景上的得分变化，按布局整块重采样，保留块内全部问题和换位。
 
-标准评测按套件分别训练。合并多个套件训练时，用 [`colors-bench check-mix`](docs/benchmark-roadmap.md#合并训练集前先查重) 检查留出组合。例如，合并六套训练分区会覆盖 [Primitives-Contrasts 留出的 120 种组合中的 101 种](docs/matched.md#训练覆盖)。
+在训练前选择[训练协议](docs/training-protocols.zh-CN.md)。[训练工具包](https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/COLORS-Training-1.1.0.zip)包含六套共 12 份标准清单和读取示例。**Independent** 只用目标套件。**Joint** 针对一个目标过滤全部六套训练数据，同一初态的指令整组保留或移除。以 v1.0 的 Primitives-Contrasts 为目标时，Joint 保留 7,496 条示教，120 个测试留出组合均未出现。
+
+```sh
+colors-bench train-plan --suite colors_matched --protocol joint --edition 1.0 --out plan.json
+python -m examples.protocol_training --plan plan.json --root DATA --single
+```
+
+评测时传入训练使用的同一份清单。[排行榜说明](docs/leaderboard.zh-CN.md)介绍模型成绩、团队署名和审核方式。[check-mix](docs/matched.md#训练覆盖) 可查看过滤前的交叉暴露。
 
 ## 相关项目
 

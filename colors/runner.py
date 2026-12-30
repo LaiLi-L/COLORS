@@ -209,14 +209,16 @@ def _checked(case, folder, run_id):
             and digest(np.asarray(im).tolist()) == meta["image_digest"],
             "Stored first frame changed",
         )
-    with gzip.open(folder / "states.json.gz", "rt", encoding="utf8") as f:
-        frames = json.load(f)
+    with gzip.open(folder / "states.json.gz", "rb") as f:
+        data = f.read(16 * 1024**2 + 1)
+        require(len(data) <= 16 * 1024**2, "Oversized state log")
+        frames = json.loads(data)
     check_trace(case.task.record(), folder, meta, frames, n)
     return _row(case, meta, frames)
 
 
-def _config(plan, split, paraphrases, policy_id):
-    return dict(
+def _config(plan, split, paraphrases, policy_id, training=None):
+    config = dict(
         version=VERSION,
         suite=plan[0].suite,
         split=split,
@@ -226,9 +228,34 @@ def _config(plan, split, paraphrases, policy_id):
         observation="rgb-proprio-language",
         roster=digest([c.record() for c in plan]),
     )
+    if training is not None:
+        from .training_protocol import TrainingPlan
+
+        require(
+            isinstance(training, TrainingPlan) and training.suite == config["suite"],
+            "Training plan must match the evaluation target",
+        )
+        config["training"] = training.binding()
+    return config
 
 
-def _finish(plan, rows, config, out):
+def _stored_training(config):
+    """Rebuild a declared plan before regrading. Older runs have no declaration."""
+    if "training" not in config:
+        return None
+    from .training_protocol import training_plan
+
+    row = config["training"]
+    require(isinstance(row, dict), "Invalid training declaration")
+    return training_plan(
+        config["suite"],
+        row.get("protocol"),
+        edition=row.get("edition"),
+        sources=row.get("sources"),
+    )
+
+
+def _finish(plan, rows, config, out, *, read_only=False):
     results = [rows[c.key] for c in plan if c.key in rows]
     if len(plan) == len(rows):
         summary = summarize(plan, results)
@@ -247,7 +274,14 @@ def _finish(plan, rows, config, out):
         summary["interruptions"] = (
             len(file.read_text(encoding="utf8").splitlines()) if file.exists() else 0
         )
-        if summary["complete"]:
+        if summary["complete"] and read_only:
+            require(
+                (out / "summary.json").is_file()
+                and canonical(json.loads((out / "summary.json").read_bytes()))
+                == canonical(summary),
+                "Stored summary differs from the regraded evaluation",
+            )
+        elif summary["complete"]:
             lock(
                 out / "summary.json",
                 json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n",
@@ -273,20 +307,63 @@ def _existing(plan, out, config):
     }
 
 
-def audit_evaluation(out):
+def _check_evidence_files(out):
+    """Only open bounded, regular files from the selected evidence directory."""
+    from zipfile import ZipFile
+
+    def local(path, limit):
+        require(
+            path.is_file() and path.resolve() == path and path.stat().st_size <= limit,
+            "Missing, linked or oversized evaluation file",
+        )
+
+    local(out / "run.json", 65536)
+    for name in ("summary.json", "interruptions.jsonl"):
+        if (out / name).exists():
+            local(out / name, 8 * 1024**2)
+    root = out / "cases"
+    require(root.is_dir() and root.resolve() == root, "Invalid evidence root")
+    for i, case in enumerate(root.iterdir()):
+        require(
+            i < 2880 and case.is_dir() and case.resolve() == case,
+            "Invalid evaluation case folder",
+        )
+        for name in (*FILES, "result.json"):
+            local(case / name, 4 * 1024**2)
+        with ZipFile(case / "trace.npz") as trace:
+            require(
+                sorted(trace.namelist())
+                == ["action.npy", "qpos.npy", "qvel.npy", "time.npy"]
+                and sum(m.file_size for m in trace.infolist()) <= 4 * 1024**2,
+                "Unexpected numeric trace archive",
+            )
+
+
+def audit_evaluation(out, *, read_only=False):
     """Reload the frozen plan and independently regrade every saved episode."""
     out = Path(out)
+    if read_only:
+        out = out.resolve(strict=True)
+        _check_evidence_files(out)
     config = json.loads((out / "run.json").read_text(encoding="utf8"))
     verify_catalog(config["suite"])
     plan = evaluation_plan(
         config["suite"], split=config["split"], paraphrases=config["paraphrases"]
     )
     require(
-        _config(plan, config["split"], config["paraphrases"], config["policy_id"])
-        == config,
+        canonical(
+            _config(
+                plan,
+                config["split"],
+                config["paraphrases"],
+                config["policy_id"],
+                _stored_training(config),
+            )
+        )
+        == canonical(config),
         "Evaluation configuration changed",
     )
-    return _finish(plan, _existing(plan, out, config), config, out)
+    return _finish(plan, _existing(plan, out, config), config, out, read_only=read_only)
 
 
 def evaluate_suite(
@@ -297,6 +374,7 @@ def evaluate_suite(
     paraphrases=False,
     out=None,
     policy_id=None,
+    training_plan=None,
     resume=False,
     limit=None,
     stop_file=None,
@@ -307,6 +385,7 @@ def evaluate_suite(
     finished cases before running any missing cases. A partial run returns
     coverage and rows without a score. Policy exceptions fail the current case.
     Simulator failures stop the run so the same case can be retried.
+    Pass the exact TrainingPlan used for training to bind its selection to every case.
     """
     require(
         callable(getattr(policy, "reset", None))
@@ -328,7 +407,7 @@ def evaluate_suite(
     )
     verify_catalog(name)
     plan = evaluation_plan(name, split=split, paraphrases=paraphrases)
-    config = _config(plan, split, paraphrases, policy_id)
+    config = _config(plan, split, paraphrases, policy_id, training_plan)
     run_id = digest(config)
     rows = {}
     if out is not None:

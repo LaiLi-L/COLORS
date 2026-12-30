@@ -33,8 +33,11 @@ Training data
 
 Evaluation and task design
   check-catalog       Verify registered splits and controls
+  train-plan          Select Independent or filtered Joint training data
   check-mix           Check training suites for exposure to held-out concepts
   check-evaluation    Regrade saved evaluation evidence
+  report-result       Prepare a leaderboard submission from a complete evaluation
+  review-result       Regrade a submission after maintainer review
   compose             Check an authored program
   generate            Sample diagnostic tasks with optional constraints
 
@@ -133,6 +136,28 @@ def parser():
     selected.add_argument("--series", choices=("all", "classic", "matched"))
     checker.add_argument("--json", action="store_true")
     from .mixture import TARGETS
+    from .training_protocol import EDITIONS, PROTOCOLS, SOURCES
+
+    plan = sub.add_parser(
+        "train-plan", help="select training data for one evaluation target"
+    )
+    plan.add_argument("--suite", type=suite_name, choices=SOURCES, required=True)
+    plan.add_argument("--protocol", choices=PROTOCOLS, default="independent")
+    plan.add_argument(
+        "--edition",
+        choices=EDITIONS,
+        default="1.0",
+        help="training data edition (default: 1.0)",
+    )
+    plan.add_argument(
+        "--sources",
+        type=suite_name,
+        nargs="+",
+        choices=SOURCES,
+        help="complete list, including the target. Joint defaults to all six",
+    )
+    plan.add_argument("--out", type=Path, help="write a reusable training manifest")
+    plan.add_argument("--json", action="store_true")
 
     mix = sub.add_parser(
         "check-mix", help="check complete training splits against test holdouts"
@@ -191,6 +216,30 @@ def parser():
         action="store_true",
         help="show files and bytes without downloading",
     )
+    report = sub.add_parser("report-result", help="export a public leaderboard card")
+    report.add_argument("run", type=Path, help="saved evaluation folder")
+    report.add_argument("--model", required=True)
+    report.add_argument("--team", required=True)
+    report.add_argument("--logo", type=Path, help="optional team logo or author avatar")
+    report.add_argument("--parameters", type=int, required=True)
+    report.add_argument("--evidence", required=True, help="public evidence URL")
+    report.add_argument("--out", required=True, type=Path)
+    review = sub.add_parser(
+        "review-result", help="regrade local evidence and issue a reviewed card"
+    )
+    review.add_argument("run", type=Path, help="local evaluation evidence folder")
+    review.add_argument(
+        "report", type=Path, help="submitted result JSON or saved issue body"
+    )
+    review.add_argument("--issue", required=True, type=int)
+    review.add_argument("--logo", type=Path, help="local copy of the submitted logo")
+    review.add_argument(
+        "--reviewed",
+        action="store_true",
+        required=True,
+        help="confirm human review of the issue, evidence, model and training provenance",
+    )
+    review.add_argument("--out", required=True, type=Path)
     audit_results = sub.add_parser(
         "check-evaluation",
         help="audit a saved policy evaluation from its numeric traces",
@@ -774,6 +823,55 @@ def execute(a):
                 print(
                     f"{row['name']:<23} {row['category']:<13} {splits}{demos}{title}".rstrip()
                 )
+    elif a.command == "train-plan":
+        from .training_protocol import training_plan
+
+        plan = training_plan(a.suite, a.protocol, sources=a.sources, edition=a.edition)
+        if a.out:
+            plan.write(a.out)
+        report = plan.manifest()
+        if a.json:
+            print(json.dumps(report, indent=2))
+        else:
+            print(
+                plan.suite,
+                plan.protocol,
+                plan.edition,
+                f"{report['kept']}/{report['available']} demonstrations",
+                f"in {report['kept_groups']} complete scenes",
+            )
+            print(
+                "Protected layouts",
+                report["protected_layouts"],
+                "retained overlaps",
+                report["layout_hits_after"],
+            )
+            for split, count in (
+                ("test", "held_out"),
+                ("validation", "validation_held_out"),
+            ):
+                if report[count]:
+                    print(
+                        split.capitalize(),
+                        report[split + "_exposed_before"],
+                        "->",
+                        report[split + "_exposed_after"],
+                        "of",
+                        report[count],
+                        "held-out concepts",
+                    )
+            for name in plan.sources:
+                row = report["breakdown"][name]
+                print(
+                    name,
+                    f"{row['kept']}/{row['available']}",
+                    "kept,",
+                    row["direct"],
+                    "direct exclusions,",
+                    row["companions"],
+                    "companions",
+                )
+            print("SHA-256", plan.checksum)
     elif a.command == "check-mix":
         from .mixture import check_mixture
 
@@ -813,6 +911,24 @@ def execute(a):
         else:
             for key, values in rows.items():
                 print("OK", key, values["protocol"], values["counts"])
+    elif a.command in ("report-result", "review-result"):
+        from .leaderboard import prepare_submission, review_submission, write_card
+
+        if a.command == "report-result":
+            card = prepare_submission(
+                a.run,
+                model=a.model,
+                team=a.team,
+                parameters=a.parameters,
+                evidence=a.evidence,
+                logo=a.logo,
+            )
+        else:
+            card = review_submission(
+                a.run, a.report, issue=a.issue, reviewed=a.reviewed, logo=a.logo
+            )
+        write_card(a.out, card)
+        print(a.out, card["suite"], card["protocol"], card["primary"], card["control"])
     elif a.command == "check-evaluation":
         from .runner import audit_evaluation
 

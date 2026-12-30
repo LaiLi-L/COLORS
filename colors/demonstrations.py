@@ -158,6 +158,16 @@ def receipt(path, expected):
 
     index = MATCHED_INDEX if expected["suite"] == "colors_matched" else INDEX
     manifest = path.parent / index
+    pinned = None
+    if index == MATCHED_INDEX:
+        from pathlib import Path
+
+        pin = Path(__file__).parent / "resources" / MATCHED_INDEX
+        if pin.is_file():
+            rows = json.loads(pin.read_text(encoding="utf8"))["files"]
+            matches = [r for r in rows if r["file"] == path.name]
+            require(len(matches) == 1, "Missing or duplicate installed receipt")
+            pinned = matches[0]
     if manifest.is_file():
         bundle = json.loads(manifest.read_text(encoding="utf8"))
         require(
@@ -169,18 +179,15 @@ def receipt(path, expected):
         info = rows[0]
     elif path.with_suffix(".json").is_file():
         info = json.loads(path.with_suffix(".json").read_text(encoding="utf8"))
+    elif pinned is not None:
+        info = pinned
     else:
         raise FileNotFoundError(f"Include {index} alongside {path.name}")
-    if index == MATCHED_INDEX:
-        from pathlib import Path
-
-        pin = Path(__file__).parent / "resources" / MATCHED_INDEX
-        if pin.is_file():
-            rows = json.loads(pin.read_text(encoding="utf8"))["files"]
-            require(
-                [r for r in rows if r["file"] == path.name] == [info],
-                "Training file differs from the installed manifest",
-            )
+    if pinned is not None:
+        require(
+            digest(info) == digest(pinned),
+            "Training file differs from the installed manifest",
+        )
     require(
         info["file"] == path.name
         and info["suite"] == expected["suite"]

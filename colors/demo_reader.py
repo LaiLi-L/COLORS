@@ -37,6 +37,7 @@ class DemoReader:
         require(
             np.array_equal(self._time, np.arange(length) / HZ), "Invalid control clock"
         )
+        self.active_steps = length
         self.dense = True
         self.camera_steps = tuple(range(length + 1))
 
@@ -101,6 +102,41 @@ class DemoReader:
             frames[lo:hi] = dataset[first:stop][(-first) % HZ :: HZ]
         frames[-1] = self._camera("terminal", field)[...]
         return frames
+
+    def _chunk_frames(self, field, offsets, stride, end):
+        if stride % HZ == 0:
+            return self._decision_frames(field)[offsets // HZ]
+        return self._camera("obs", field)[:end:stride]
+
+    def chunks(self, steps=20, *, stride=None, wrist=False, trim_hold=True):
+        """Return recorded inputs and future commands. Only true mask entries are labels."""
+        import numpy as np
+
+        require(
+            type(trim_hold) is bool and type(wrist) is bool, "Use boolean chunk options"
+        )
+        steps = _integer(steps)
+        stride = steps if stride is None else _integer(stride)
+        require(
+            0 < steps <= len(self)
+            and 0 < stride <= len(self)
+            and stride % self.camera_steps[1] == 0,
+            "Use a stride on the recorded camera grid",
+        )
+        end = self.active_steps if trim_hold else len(self)
+        offsets = np.arange(0, end, stride)
+        ids = offsets[:, None] + np.arange(steps)
+        mask = ids < end
+        actions = np.zeros((len(offsets), steps, 7), self._actions.dtype)
+        actions[mask] = self._actions[ids[mask]]
+        obs = self.trajectory(0, end)["obs"]
+        for key in ("proprio", "ee_states"):
+            obs[key] = obs[key][offsets]
+        for key, field in zip(("rgb", "wrist_rgb"), VIEWS, strict=True):
+            if key == "wrist_rgb" and not wrist:
+                continue
+            obs[key] = self._chunk_frames(field, offsets, stride, end)
+        return dict(obs=obs, actions=actions, mask=mask, time=self._time[offsets])
 
     def decisions(self, *, wrist=False):
         """One recorded input per second followed by its 20 expert actions."""

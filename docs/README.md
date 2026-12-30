@@ -1,9 +1,11 @@
 # COLORS 使用指南
 
-[English](../README.md) · [项目首页](../README.zh-CN.md) · [下载](https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0) · [本地预览](index.html)
+[English](../README.md) · [项目首页](../README.zh-CN.md) · [下载](https://github.com/LaiLi-L/COLORS/releases/tag/v1.1.0) · [本地预览](index.html)
 
 | 使用场景 | 入口 |
 | --- | --- |
+| 选择训练数据 | [Independent 与 Joint](training-protocols.zh-CN.md) |
+| 提交模型成绩 | [排行榜](https://laili-l.github.io/COLORS/#leaderboard) · [审核与排名](leaderboard.zh-CN.md) |
 | 浏览任务，跨套件编辑场景，生成多任务对照 | 用浏览器打开 [COLORS Studio Beta](downloads/COLORS-Studio-Web.html) · [任务集使用说明](studio.md#中文说明) |
 | 安装 Python 包，运行第一次抓取 | [安装与快速开始](getting-started.md) · [Python 示例](../examples/quickstart.py) |
 | 选择套件，确定训练和评测分区 | [六套基准与三套诊断](benchmark-roadmap.md) |

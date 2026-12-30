@@ -49,8 +49,9 @@ SOURCE = {
     "recipes": {".yaml"},
     "scripts": {".py", ".sh"},
     "tests": {".py"},
+    "leaderboard/verified": {".json"},
 }
-NOTE = """COLORS Benchmark 1.0.0
+NOTE = """COLORS Benchmark 1.1.0
 
 Open README.md for setup, examples, data downloads and evaluation.
 中文说明见 README.zh-CN.md。用浏览器打开 docs/index.html 查看项目和离线示例。
@@ -114,7 +115,11 @@ def source_paths(root):
                 continue
         elif name.startswith("docs/"):
             parent = "docs"
-        if name not in TOP and path.suffix not in SOURCE.get(parent, ()):
+        if (
+            name not in TOP
+            and name != "leaderboard/verified/.gitkeep"
+            and path.suffix not in SOURCE.get(parent, ())
+        ):
             continue
         result[name] = root / path
     if not set(TOP).issubset(result):

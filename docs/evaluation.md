@@ -1,5 +1,7 @@
 # 用自己的策略评测
 
+[Independent 与 Joint 训练协议](training-protocols.zh-CN.md) · [提交模型成绩](leaderboard.zh-CN.md)
+
 [配对系列评测与统计口径](paired-evaluation.md) · [Primitives-Contrasts 数据](matched.md)
 
 [安装](getting-started.md) · [训练数据](dataset.md) · [套件与分区](benchmark-roadmap.md) · [Cubes-Colors 协议](../protocols/cubes-colors-0.1.md)

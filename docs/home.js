@@ -5,8 +5,8 @@
   const all = selector => [...document.querySelectorAll(selector)];
   const text = (id, value) => { $(id).textContent = value; };
   const pad = n => String(n).padStart(2, "0");
-  const version = tag.slice(1);
-  const assets = release + "/releases/download/" + tag + "/";
+  const version = "1.1.0";
+  const assets = release + "/releases/download/v" + version + "/";
   const assetUrl = file => release + "/releases/download/" + file.tag + "/" + file.file;
   const datasets = suites.filter(s => s.files.length);
   const bytes = files => files.reduce((total, f) => total + f.bytes, 0);
@@ -690,7 +690,11 @@
     document.documentElement.lang = zh ? "zh-CN" : "en";
     for (const link of all('[data-guide="docs/installation.md"]')) {
       const name = zh ? "getting-started.md" : "installation.md";
-      link.href = location.protocol === "file:" ? name : release + "/blob/" + tag + "/docs/" + name;
+      link.href = location.protocol === "file:" ? name : release + "/blob/v" + version + "/docs/" + name;
+    }
+    for (const link of all("[data-board-doc]")) {
+      const name = link.dataset.boardDoc + (zh ? ".zh-CN.md" : ".md");
+      link.href = location.protocol === "file:" ? name : release + "/blob/v" + version + "/docs/" + name;
     }
     for (const [el, en, cn] of labels) el.textContent = tr(en, cn);
     for (const [el, en, cn] of accessible) el.setAttribute("aria-label", tr(en, cn));
@@ -720,6 +724,7 @@
     suiteIndex();
     selectSuite(active);
     table();
+    document.dispatchEvent(new Event("colors:locale"));
     markSoon();
   }
   const preference = "colors.home.locale";

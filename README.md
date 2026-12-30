@@ -7,7 +7,7 @@ A tabletop manipulation benchmark for language-guided object selection and actio
 </p>
 
 <p align="center">
-<a href="https://laili-l.github.io/COLORS/">Project page</a>　·　<a href="#quickstart">Quickstart</a>　·　<a href="#suites-and-splits">Suites</a>　·　<a href="#demonstrations">Data</a>　·　<a href="#evaluation">Evaluation</a>　·　<a href="https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html">Studio Beta</a>　·　<a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0">Download 1.0</a>　·　<a href="README.zh-CN.md">简体中文</a>
+<a href="https://laili-l.github.io/COLORS/">Project page</a>　·　<a href="#quickstart">Quickstart</a>　·　<a href="#suites-and-splits">Suites</a>　·　<a href="#demonstrations">Data</a>　·　<a href="#evaluation">Evaluation</a>　·　<a href="https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html">Studio Beta</a>　·　<a href="https://laili-l.github.io/COLORS/#leaderboard">Leaderboard</a>　·　<a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.1.0">Download 1.1</a>　·　<a href="README.zh-CN.md">简体中文</a>
 </p>
 
 <!-- matched-heading -->
@@ -102,10 +102,10 @@ Train on one or two actions and evaluate on sequences of three or four. This dem
 
 **Print a scene.** In Studio, select **Download props → Current scene → 1:1 sheet**. Print at 100% on A4 or US Letter and check the 100 mm ruler. [Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [Dimensions and setup](docs/studio.md#printable-props)
 
-**Explore the catalog.** Use Python 3.11 in a fresh environment. The base package includes the task registry and Studio. [Installation guide](docs/installation.md) · [Source package](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Source-1.0.0.zip)
+**Explore the catalog.** Use Python 3.11 in a fresh environment. The base package includes the task registry and Studio. [Installation guide](docs/installation.md) · [Source package](https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/COLORS-Source-1.1.0.zip)
 
 ```sh
-python -m pip install "https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/colors_bench-1.0.0-py3-none-any.whl"
+python -m pip install "https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/colors_bench-1.1.0-py3-none-any.whl"
 colors-bench list --series all
 colors-bench compare --axis color
 colors-bench task --suite CUBES-COLORS --task-id 0 --variant green --out green.json
@@ -156,7 +156,7 @@ The six colored cells describe color, shape, space, operation, sequence and the 
 **Classic collection.** The [classic datasets](https://github.com/LaiLi-L/COLORS/releases/tag/v0.3.0) contain 1,640 demonstrations. The scripted Panda expert recorded 424,000 control steps at 20 Hz. Each episode contains an instruction, two synchronized RGB streams, robot state and seven-dimensional actions. Download individual training tasks over HTTPS, or replace `--task-id 0` with `--all` to fetch a suite.
 
 ```sh
-python -m pip install "colors-bench[data] @ https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/colors_bench-1.0.0-py3-none-any.whl"
+python -m pip install "colors-bench[data] @ https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/colors_bench-1.1.0-py3-none-any.whl"
 colors-bench fetch --suite colors_matched --task-id 0
 colors-bench demos --suite colors_matched --task-id 0 --verify
 colors-bench fetch --suite CUBES-COLORS --task-id 0 --dry-run
@@ -180,11 +180,14 @@ The [PyTorch example](docs/action-chunks.md) reads all six suites from the origi
 
 With the current source tree, [inspect robot states without decoding images](docs/action-chunks.md#read-controls-or-decisions-without-pytorch) or [train through one second of steady holding](docs/action-chunks.md#shorten-the-hold-in-cubes-colors) on Cubes-Colors.
 
-Train on each suite separately for standard scores. [Check the training mix](docs/matched.md#training-coverage) before combining suites. For example, pooling all six training splits would expose 101 of the 120 held-out Primitives-Contrasts instructions.
+Choose a [training protocol](docs/training-protocols.md) before training. The [training kit](https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/COLORS-Training-1.1.0.zip) includes all 12 standard plans and a reader example. **Independent** trains on the target suite. **Joint** filters all six suites for one target and keeps complete scene groups. For Primitives-Contrasts on v1.0, Joint keeps 7,496 demonstrations and excludes all 120 held-out combinations.
 
 ```sh
-colors-bench check-mix --suite colors_pairs --train colors_pairs colors_core
+colors-bench train-plan --suite colors_matched --protocol joint --edition 1.0 --out plan.json
+python -m examples.protocol_training --plan plan.json --root DATA --single
 ```
+
+Pass the same plan to evaluation. The [leaderboard guide](docs/leaderboard.md) covers model reports, team attribution and verification. Use [check-mix](docs/matched.md#training-coverage) to inspect exposure before filtering.
 
 ## Evaluation
 

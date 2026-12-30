@@ -15,7 +15,10 @@ TARGETS = (
 
 
 def _attributes(task):
-    record = task.record()
+    return _record_attributes(task.record())
+
+
+def _record_attributes(record):
     objects = {o["name"]: (o["color"], o["shape"]) for o in record["objects"]}
     # Object IDs change across scenes. Keep destinations: a pad is not a platform.
     plan = tuple(
