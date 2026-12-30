@@ -11,11 +11,14 @@
   <title>COLORS Benchmark</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="leaderboard.css">
   <script defer src="cubes/data.js"></script>
   <script defer src="cubes/viewer.js" data-media="cubes/" data-start="visible"></script>
   <script defer src="catalog.js"></script>
   <script defer src="samples.js"></script>
   <script defer src="home.js"></script>
+  <script defer src="leaderboard-data.js"></script>
+  <script defer src="leaderboard.js"></script>
 <meta name="samples-base" content="./">
 </head>
 <body>
@@ -38,6 +41,7 @@
       <a href="#introduction" aria-current="location" data-zh="概览">Overview</a>
       <a href="#benchmark" data-zh="基准套件">Benchmark</a>
       <button id="nav-data" aria-haspopup="dialog" data-zh="数据集">Datasets</button>
+      <a href="#leaderboard" data-zh="排行榜">Leaderboard</a>
       <a href="#studio">Studio <span class="studio-beta" lang="en">Beta</span></a>
     </nav>
     <div class="utilities">
@@ -127,7 +131,7 @@
         </div>
       </div>
       <p class="deck" id="overview"></p>
-      <noscript><a href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/docs/tasks.md">Task catalog</a> · <a href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/docs/dataset.md">Dataset guide</a></noscript>
+      <noscript><a href="https://github.com/LaiLi-L/COLORS/blob/v1.1.0/docs/tasks.md">Task catalog</a> · <a href="https://github.com/LaiLi-L/COLORS/blob/v1.1.0/docs/dataset.md">Dataset guide</a></noscript>
       <div class="suite-layout">
         <div class="index">
           <div id="suites" role="group" aria-label="Select a suite" data-label-zh="选择任务套件"></div>
@@ -140,7 +144,7 @@
               <span id="count"></span>
               <p id="aim"></p>
               <div id="suite-preview" hidden>
-                <a id="difficulty-guide" href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/protocols/generator-0.3.md#套件级评分" title="Difficulty scoring">
+                <a id="difficulty-guide" href="https://github.com/LaiLi-L/COLORS/blob/v1.1.0/protocols/generator-0.3.md#套件级评分" title="Difficulty scoring">
                   <img id="suite-axes" width="306" height="48" alt="">
                 </a>
                 <a id="suite-video" href="#demo"></a>
@@ -177,8 +181,8 @@
           <div class="resources">
             <a id="studio-task" href="downloads/COLORS-Studio-Web.html">Open task in Studio Web ↗</a>
             <a id="recording-link" href="recordings.html" data-zh="查看示教实录 ↗">Explore recordings ↗</a>
-            <a href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/docs/benchmark-roadmap.md" data-guide="docs/benchmark-roadmap.md" data-zh="分区设计 ↗">Splits ↗</a>
-            <a href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/docs/dataset.md" data-guide="docs/dataset.md" data-zh="数据指南 ↗">Dataset guide ↗</a>
+            <a href="https://github.com/LaiLi-L/COLORS/blob/v1.1.0/docs/benchmark-roadmap.md" data-guide="docs/benchmark-roadmap.md" data-zh="分区设计 ↗">Splits ↗</a>
+            <a href="https://github.com/LaiLi-L/COLORS/blob/v1.1.0/docs/dataset.md" data-guide="docs/dataset.md" data-zh="数据指南 ↗">Dataset guide ↗</a>
           </div>
         </div>
       </div>
@@ -198,11 +202,102 @@
             </table>
           </div>
           <div id="data-links" class="resources">
-            <a id="guide" href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/docs/dataset.md" data-guide="docs/dataset.md" data-zh="数据格式 ↗">Data format ↗</a>
-            <a href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/protocols/cubes-colors-0.1.md" data-guide="protocols/cubes-colors-0.1.md" data-zh="评测协议 ↗">Evaluation protocol ↗</a>
+            <a id="guide" href="https://github.com/LaiLi-L/COLORS/blob/v1.1.0/docs/dataset.md" data-guide="docs/dataset.md" data-zh="数据格式 ↗">Data format ↗</a>
+            <a href="https://github.com/LaiLi-L/COLORS/blob/v1.1.0/protocols/cubes-colors-0.1.md" data-guide="protocols/cubes-colors-0.1.md" data-zh="评测协议 ↗">Evaluation protocol ↗</a>
           </div>
         </details>
       </div>
+    </div>
+  </section>
+
+  <section id="leaderboard" aria-labelledby="board-title">
+    <div class="wrap section">
+      <div class="board-heading">
+        <div>
+          <h2 id="board-title" data-zh="排行榜">Leaderboard</h2>
+          <p data-zh="按相同套件、数据版本和训练协议比较已核验的模型成绩。">Compare verified results on the same suite, data edition and training protocol.</p>
+        </div>
+        <button type="button" id="board-submit" class="pill primary" aria-haspopup="dialog">
+          <span data-zh="提交成绩">Submit a result</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+        </button>
+      </div>
+      <div class="board-tools">
+        <label class="board-select">
+          <select id="board-suite" aria-label="Evaluation suite" data-label-zh="评测套件"></select>
+          <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+        </label>
+        <div class="board-modes" role="group" aria-label="Training protocol" data-label-zh="训练协议">
+          <button type="button" data-mode="independent" aria-pressed="true" lang="en">Independent</button>
+          <button type="button" data-mode="joint" aria-pressed="false" lang="en">Joint</button>
+        </div>
+        <label class="board-select board-version">
+          <select id="board-edition" aria-label="Data edition" data-label-zh="数据版本"></select>
+          <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+        </label>
+        <button id="board-share" type="button" aria-label="Copy leaderboard link" data-label-zh="复制榜单链接">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4m-6.5.8L5 13.3a4 4 0 0 0 5.7 5.7l2.5-2.5m3.3-3.3 2.5-2.5A4 4 0 0 0 13.3 5l-2.5 2.5"/></svg>
+          <span data-zh="复制链接">Copy link</span>
+        </button>
+      </div>
+      <div class="board-layout">
+        <div class="board-results">
+          <table aria-labelledby="board-title" id="board-table">
+            <thead><tr>
+              <th scope="col" aria-label="Rank" data-label-zh="排名">#</th>
+              <th scope="col" data-zh="模型">Model</th>
+              <th scope="col" data-zh="团队或作者">Team or author</th>
+              <th scope="col" data-zh="参数量">Params</th>
+              <th scope="col" aria-sort="descending" id="board-primary">Main</th>
+              <th scope="col" id="board-control">Swap</th>
+              <th scope="col" data-zh="核验">Review</th>
+            </tr></thead>
+            <tbody id="board-rows"></tbody>
+          </table>
+          <div id="board-empty" hidden>
+            <svg class="board-podium" viewBox="0 0 112 58" aria-hidden="true">
+              <path d="M2 53.5h108" stroke="currentColor"/>
+              <rect x="18" y="25" width="22" height="27" rx="3" fill="#7da4f6"/>
+              <rect x="45" y="8" width="22" height="44" rx="3" fill="#63bd98"/>
+              <rect x="72" y="34" width="22" height="18" rx="3" fill="#f59a78"/>
+            </svg>
+            <h3 data-zh="这组评测还没有已核验的成绩">No verified results yet</h3>
+            <p data-zh="每份成绩都要经过逐题复算和训练数据审核。">Each entry goes through episode scoring and a training data review.</p>
+            <button type="button" id="board-guide" data-zh="查看评测步骤 ↓">See how to enter ↓</button>
+          </div>
+          <p class="board-sr" id="board-announcement" role="status"></p>
+        </div>
+        <aside class="board-design" aria-labelledby="board-design-title">
+          <h3 id="board-design-title" data-zh="评测构成">Evaluation set</h3>
+          <div class="board-total"><strong id="board-n"></strong><span data-zh="个回合">episodes</span></div>
+          <div class="board-matrix" id="board-matrix" aria-hidden="true"></div>
+          <dl class="board-legend">
+            <div><dt id="board-primary-label"></dt><dd id="board-primary-n"></dd></div>
+            <div><dt id="board-control-label"></dt><dd id="board-control-n"></dd></div>
+          </dl>
+          <div class="board-training">
+            <h3 data-zh="训练数据">Training data</h3>
+            <p id="board-description"></p>
+          </div>
+        </aside>
+      </div>
+      <details class="expand" id="board-rules">
+        <summary data-zh="评测、排名与提交方式">Evaluation, ranking and submissions</summary>
+        <div class="board-steps">
+          <div><h3 data-zh="01　固定训练数据">01　Choose a plan</h3>
+            <p data-zh="Independent 只用目标套件。Joint 从六套示教中剔除与目标留出条件冲突的整组初态。每个目标都需要自己的清单和模型记录。">Independent uses the target suite alone. Joint filters all six suites for that target and keeps complete scene groups together. Use a separate plan and model record for each target.</p></div>
+          <div><h3 data-zh="02　跑完全部回合">02　Run every episode</h3>
+            <p id="board-method"></p></div>
+          <div><h3 data-zh="03　提交可复核的记录">03　Share the evidence</h3>
+            <p data-zh="公开训练清单、训练记录、推理配置和完整评测文件。通过下方示例生成评测摘要，在提交窗口导入，再到 GitHub 确认。维护者复算并核验后更新榜单。">Publish the plan, training log, inference recipe and full evaluation files. Import your summary in the submission window and confirm on GitHub. Maintainers regrade the run and review the evidence before listing it.</p></div>
+        </div>
+        <div class="board-code"><button type="button" id="board-copy" data-zh="复制">Copy</button><pre id="board-example"></pre></div>
+        <p class="board-foot" data-zh="将 policy 替换为已训练的策略。policy_id 使用固定权重与推理配置清单的 SHA-256。协议摘要须与训练时使用的清单相符。">Supply your trained policy. Use the SHA-256 of the frozen checkpoint and inference manifest as policy_id. The plan must match the one used for training.</p>
+        <div class="resources">
+          <a href="https://github.com/LaiLi-L/COLORS/blob/v1.1.0/docs/training-protocols.md" data-guide="docs/training-protocols.md" data-board-doc="training-protocols" data-zh="训练协议 ↗">Training protocols ↗</a>
+          <a href="https://github.com/LaiLi-L/COLORS/blob/v1.1.0/docs/leaderboard.md" data-guide="docs/leaderboard.md" data-board-doc="leaderboard" data-zh="投稿与复核指南 ↗">Submission guide ↗</a>
+          <a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/COLORS-Training-1.1.0.zip" data-zh="训练工具包 ↓">Training kit ↓</a>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -249,7 +344,7 @@
         <div class="resources">
           <a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Props-1.0.0.zip" data-zh="全部套件的 STL 和 STEP 道具 ↓">All STL and STEP props ↓</a>
           <a id="studio-archive" href="downloads/COLORS-Studio-0.3.0.html" download data-zh="历史版本 0.3.0 ↓">Archive 0.3.0 ↓</a>
-          <a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0">Release v1.0.0 ↗</a>
+          <a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.1.0">Release v1.1.0 ↗</a>
           <a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/SHA256SUMS.txt" data-zh="v1.0.0 校验清单 ↓">v1.0.0 checksums ↓</a>
         </div>
       </details>
@@ -267,6 +362,47 @@
     </div>
   </div>
 </footer>
+<dialog id="board-dialog" aria-labelledby="board-form-title">
+  <div class="dialog-head">
+    <h3 id="board-form-title" data-zh="提交成绩">Submit a result</h3>
+    <button type="button" data-dismiss aria-label="Close submission" data-label-zh="关闭提交窗口"><svg class="icon"><use href="#close"/></svg></button>
+  </div>
+  <p id="board-track"></p>
+  <div class="board-file">
+    <input id="board-input" type="file" accept=".json,application/json" aria-label="Import summary.json or report.json" data-label-zh="导入 summary.json 或 report.json">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+    <strong id="board-file-label" data-zh="导入 summary.json 或 report.json">Import summary.json or report.json</strong>
+    <span data-zh="在当前浏览器读取，文件留在本机。">Read locally in your browser. The file stays on this device.</span>
+  </div>
+  <div id="board-preview" hidden></div>
+  <form id="board-form" autocomplete="off" novalidate>
+    <label><span data-zh="模型与版本">Model and version</span><input id="board-model" required maxlength="64" type="text"></label>
+    <label><span data-zh="团队或作者">Team or author</span><input id="board-team" required maxlength="64" type="text"></label>
+    <div class="board-wide board-logo-field">
+      <div id="board-mark" class="board-mark" aria-hidden="true"></div>
+      <div class="board-logo-copy">
+        <label for="board-logo"><span data-zh="团队 Logo 或作者头像（可选）">Team logo or avatar (optional)</span></label>
+        <small id="board-logo-tip" data-zh="PNG、JPG 或 WebP，最大 2 MB">PNG, JPEG or WebP up to 2 MB</small>
+      </div>
+      <div class="board-logo-actions">
+        <label for="board-logo" class="board-pick"><span data-zh="选择图片">Choose image</span><input type="file" id="board-logo" accept="image/png,image/jpeg,image/webp" aria-describedby="board-logo-tip"></label>
+        <button type="button" id="board-logo-remove" hidden data-zh="移除">Remove</button>
+      </div>
+      <div class="board-wide" id="board-logo-note" hidden>
+        <button type="button" id="board-logo-save" data-zh="保存 logo.png ↓">Save logo.png ↓</button>
+        <span data-zh="将这份图片添加到 GitHub 草稿或公开资料目录，供维护者核验。">Attach this image to the GitHub draft or include it in your public evidence folder.</span>
+      </div>
+    </div>
+    <label class="board-wide"><span data-zh="总参数量（整数）">Total parameters (integer)</span><input id="board-params" required inputmode="numeric" maxlength="16" placeholder="500000" type="text"></label>
+    <label class="board-wide"><span data-zh="公开复现资料">Public evidence</span><input id="board-url" type="url" required maxlength="240" placeholder="https://github.com/…"></label>
+    <div class="board-wide" id="board-feedback" role="alert"></div>
+    <p class="board-wide" data-zh="请用 GitHub、Hugging Face 或 Zenodo 的公开项目链接。下一步会把上述公开字段和评测摘要填入 GitHub 草稿，由你确认发布。">Use a public GitHub, Hugging Face or Zenodo project link. Continue to GitHub to review these public details and the run digests before posting.</p>
+    <div class="board-wide board-buttons">
+      <button type="button" id="board-download" data-zh="保存报告">Save report</button>
+      <button class="pill primary" type="submit"><span data-zh="前往 GitHub 确认">Review on GitHub</span><svg class="icon"><use href="#external"/></svg></button>
+    </div>
+  </form>
+</dialog>
 <template id="panel">
   <article>
     <div class="canvas">
@@ -362,7 +498,7 @@
   <div class="file-tools">
     <a id="url-list" download data-zh="下载链接清单 ↓">URL list ↓</a>
     <a id="checksum-list" download data-zh="校验清单 ↓">Checksums ↓</a>
-    <a href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/docs/dataset.md" data-guide="docs/dataset.md" data-zh="数据指南 ↗">Dataset guide ↗</a>
+    <a href="https://github.com/LaiLi-L/COLORS/blob/v1.1.0/docs/dataset.md" data-guide="docs/dataset.md" data-zh="数据指南 ↗">Dataset guide ↗</a>
   </div>
   <details id="data-import" class="expand">
       <summary data-zh="导入已下载的文件">Import downloaded files</summary>
@@ -375,7 +511,7 @@
     <h3 id="install-title" data-zh="安装 COLORS">Get started with COLORS</h3>
     <button data-dismiss aria-label="Close" data-label-zh="关闭"><svg class="icon"><use href="#close"/></svg></button>
   </div>
-  <p data-zh="建议使用新的 Python 3.11 环境。选择所需功能，复制命令即可安装 v1.0.0。">Start with a fresh Python 3.11 environment. Choose a package and copy the commands to install v1.0.0.</p>
+  <p data-zh="建议使用新的 Python 3.11 环境。选择所需功能，复制命令即可安装 v1.1.0。">Start with a fresh Python 3.11 environment. Choose a package and copy the commands to install v1.1.0.</p>
   <div class="modes" id="packages" role="group" aria-label="Package" data-label-zh="安装选项">
     <button data-package="base" aria-pressed="true" data-zh="任务目录">Catalog</button>
     <button data-package="data" aria-pressed="false" data-zh="示教">Data</button>
@@ -383,7 +519,7 @@
   </div>
   <div class="code"><pre><code id="install-code"></code></pre><button id="copy-install" data-zh="复制">Copy</button></div>
   <p id="install-hint"></p>
-  <div class="resources"><a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0" data-zh="所有下载 ↗">All downloads ↗</a><a href="https://github.com/LaiLi-L/COLORS/blob/v1.0.0/docs/installation.md" data-guide="docs/installation.md" data-zh="安装指南 ↗">Installation guide ↗</a></div>
+  <div class="resources"><a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.1.0" data-zh="所有下载 ↗">All downloads ↗</a><a href="https://github.com/LaiLi-L/COLORS/blob/v1.1.0/docs/installation.md" data-guide="docs/installation.md" data-zh="安装指南 ↗">Installation guide ↗</a><a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/COLORS-Training-1.1.0.zip" data-zh="训练工具包 ↓">Training kit ↓</a></div>
 </dialog>
 <dialog id="media-dialog" aria-labelledby="media-title">
   <div class="dialog-head">
