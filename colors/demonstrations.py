@@ -146,6 +146,14 @@ def location(suite, task_id, *, root=None):
         root = os.environ.get("COLORS_MATCHED_DATA")
     part, slot = divmod(tid, spec.shard_size)
     path = release_root(root) / shard_name(suite.name, part)
+    if suite.name == "colors_matched":
+        from .matched_tray import TASKS
+        from .training_paths import available_file
+
+        # These files are byte-identical in both editions. Revised trays have
+        # their own reader and must never enter the original evaluation path.
+        if part not in TASKS:
+            path = available_file(path.parent, suite.name, part, path.name)
     if not path.is_file():
         raise FileNotFoundError(
             f"Missing {path}. Set COLORS_DATA to your demonstration directory."
@@ -159,13 +167,23 @@ def receipt(path, expected):
     index = MATCHED_INDEX if expected["suite"] == "colors_matched" else INDEX
     manifest = path.parent / index
     pinned = None
+    key = path.name
     if index == MATCHED_INDEX:
         from pathlib import Path
+        from .matched_tray import TASKS
+        from .training_paths import training_filename
 
+        tid = expected.get("offset")
+        if (
+            tid is not None
+            and tid not in TASKS
+            and key == training_filename(expected["suite"], tid)
+        ):
+            key = shard_name(expected["suite"], tid)
         pin = Path(__file__).parent / "resources" / MATCHED_INDEX
         if pin.is_file():
             rows = json.loads(pin.read_text(encoding="utf8"))["files"]
-            matches = [r for r in rows if r["file"] == path.name]
+            matches = [r for r in rows if r["file"] == key]
             require(len(matches) == 1, "Missing or duplicate installed receipt")
             pinned = matches[0]
     if manifest.is_file():
@@ -174,7 +192,7 @@ def receipt(path, expected):
             bundle["dataset"] == expected["dataset"],
             "Unexpected station dataset version",
         )
-        rows = [r for r in bundle["files"] if r.get("file") == path.name]
+        rows = [r for r in bundle["files"] if r.get("file") == key]
         require(len(rows) == 1, "Missing or duplicate demonstration receipt")
         info = rows[0]
     elif path.with_suffix(".json").is_file():
@@ -189,7 +207,7 @@ def receipt(path, expected):
             "Training file differs from the installed manifest",
         )
     require(
-        info["file"] == path.name
+        info["file"] == key
         and info["suite"] == expected["suite"]
         and info["manifest_digest"] == expected["manifest_digest"]
         and info["bytes"] == path.stat().st_size

@@ -144,7 +144,7 @@ def test_six_suite_accounting_is_separate_from_release(tmp_path, monkeypatch):
     default = tmp_path / "training-1.2"
     assert colors.load_training(CUBES).root == default
     target = colors.fetch_training(CUBES, dry_run=True)["root"]
-    assert target == str(default / CUBES) and not default.exists()
+    assert target == str(default / "Cubes-Colors") and not default.exists()
     with pytest.raises(ValueError):
         colors.load_training("colors_tiny", root=tmp_path)
     monkeypatch.setenv("COLORS_CLASSIC_DATA", str(tmp_path))

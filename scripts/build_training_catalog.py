@@ -9,6 +9,7 @@ from colors.classic_data import locate
 from colors.matched import NAME
 from colors.protocol import require
 from colors.training_protocol import SOURCES
+from colors.training_paths import suite_stem
 
 OUTPUT = Path(__file__).resolve().parents[1] / "docs" / "training-data.js"
 
@@ -30,7 +31,9 @@ def inventory():
         for f in files:
             require(f["file"] not in seen, "Repeated demonstration asset")
             seen.add(f["file"])
-        result[name] = dict(demonstrations=count, files=files, firstShard=first)
+        result[name] = dict(
+            stem=suite_stem(name), demonstrations=count, files=files, firstShard=first
+        )
     require(
         len(seen) == 328
         and sum(row["demonstrations"] for row in result.values()) == 20520

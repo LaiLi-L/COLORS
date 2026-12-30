@@ -578,7 +578,7 @@
     text("data-size", [episodes + tr(" demos", " 条示教"), files.length +
       tr(single ? " file" : " files", " 个文件"), size(volume)].join(" · "));
     $("data-size").title = volume.toLocaleString("en-US") + tr(" bytes", " 字节");
-    fetchCommands = chosen.map(s => "colors-bench fetch --suite " + s.id +
+    fetchCommands = chosen.map(s => "colors-bench fetch --suite " + (latest ? s.stem : s.id) +
       (latest ? " --edition 1.2" + (single ? " --shard " + files[0].shard : " --all") + " --root DATA"
         : (single ? " --task-id " + files[0].first : " --all")));
     if (single) {
@@ -592,7 +592,7 @@
     }
     text("import-command", fetchCommands.map(line => line + (latest ? " --source ." : " --source . --root .")).join("\n"));
     renderCommand();
-    const prefix = (full ? "COLORS" : single ? files[0].file : suite.id) + "-v" + edition.value;
+    const prefix = (full ? "COLORS" : single ? files[0].file : latest ? suite.stem : suite.id) + "-v" + edition.value;
     saveTextLink("url-list", prefix + "-urls.txt", files.map(assetUrl));
     saveTextLink("checksum-list", prefix + ".sha256", files.map(f => f.sha256 + "  " + f.file));
     if (dialog.open) reveal($("data-totals"), 3);
@@ -638,7 +638,7 @@
     const lines = [installCommand(key)];
     const windows = /^Win/.test(navigator.platform);
     if (key === "base") lines.push("colors-bench list");
-    if (key === "data") lines.push("colors-bench fetch --suite CUBES-COLORS --edition 1.2 --shard 0 --root DATA");
+    if (key === "data") lines.push("colors-bench fetch --suite Cubes-Colors --edition 1.2 --shard 0 --root DATA");
     if (key === "sim") {
       if (windows) lines.push("colors-bench doctor --prepare-windows");
       lines.push("colors-bench doctor --sim", "colors-bench demo --suite CUBES-COLORS --task-id 0");

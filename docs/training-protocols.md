@@ -42,7 +42,7 @@ for batch in data.iter_chunks(scene, steps=20, stride=20):
     print(batch["obs"]["language"], batch["actions"].shape)
 ```
 
-Omit `original_root` when all files are under `DATA`. For 1.0 use the original classic data folder and, if separate, the Contrasts folder as `original_root`. For 1.2 put the expanded files in their suite folders, including the 12 revised tray shards in `DATA/colors_matched`. The other 108 Contrasts shards may remain in `ORIGINAL`.
+Omit `original_root` when all files are under `DATA`. For 1.0 use the original classic data folder and, if separate, the Contrasts folder as `original_root`. For 1.2 put the expanded files in their suite folders, including the 12 revised tray shards in `DATA/Primitives-Contrasts`. The other 108 Contrasts shards may remain in `ORIGINAL`.
 
 ```sh
 colors-bench train-plan --suite colors_pairs --edition 1.0

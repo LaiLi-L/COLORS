@@ -176,6 +176,8 @@ for row in data.iter_chunks(scene, steps=20, wrist=True):
 | 仅 12 个 Contrasts 托盘更新文件 | `colors-bench fetch --suite colors_matched --edition 1.2 --updates --root DATA` |
 | 先估算下载量 | 在命令末尾加 `--dry-run`。 |
 
+文件名由套件名和三位分片编号组成，例如 `Cubes-Colors_000.hdf5`。每套从 `000` 开始，编号只标识文件。一个分片可以包含多条指令。组合套件名中的 `&` 在文件名中写成 `-`。
+
 已有 Contrasts v1.0 时，打开训练清单时用 `original_root` 指向原目录，即可复用其中 108 个文件。[1.0 数据指南](docs/dataset.md)与[回放检查](docs/replay-checks.md#中文说明)对应原版的 7,640 条示教。
 
 ### 选择训练协议

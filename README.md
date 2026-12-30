@@ -176,6 +176,8 @@ Edition **1.2** includes 20,520 scripted demonstrations, 5,440 suite-local reset
 | Only the 12 updated Contrasts files | `colors-bench fetch --suite colors_matched --edition 1.2 --updates --root DATA` |
 | Estimate the download first | Append `--dry-run` to either command. |
 
+Each filename combines the suite name and a three-digit shard number, such as `Cubes-Colors_000.hdf5`. Numbering starts at `000` within each suite. A shard can hold several instructions. Filenames use a hyphen in place of `&`.
+
 If you already have Contrasts v1.0, pass its folder as `original_root` when opening the updated plan. This reuses 108 files. The [1.0 data guide](docs/dataset.md) and [replay checks](docs/replay-checks.md) cover the original 7,640 demonstrations.
 
 ### Choose the training protocol

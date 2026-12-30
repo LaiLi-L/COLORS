@@ -18,15 +18,26 @@ python -m examples.training_windows --root DATA
 
 ```text
 DATA/
-  CUBES-COLORS/CUBES-COLORS-classic-1.1-000.hdf5
-  colors_matched/colors_matched_00_demo.hdf5
+  Cubes-Colors/Cubes-Colors_000.hdf5
+  Primitives-Contrasts/Primitives-Contrasts_000.hdf5
 ```
 
 读取器包含文件摘要、任务绑定和每个初态采用的布局。单个 HDF5 文件即可离线校验。使用 `--all` 替换 `--shard 0` 下载整套，加上 `--dry-run` 可先估算所需空间。
 
 ## 读取同一场景的多条指令
 
-数据版本 1.2 包含五套经典数据和一套 Contrasts。同组指令共用完全相同的物理初态。文件名中的 `classic-1.1` 和 `tray-1.1` 标识 HDF5 格式，训练与评测清单使用数据版本 `1.2`。
+同组指令共用相同初态。训练和评测时选择数据版本 `1.2`。
+
+文件名由套件名和三位分片编号组成，例如 `Cubes-Colors_000.hdf5`。每套从 `000` 开始，编号只标识文件。一个分片可以包含多条指令。组合套件名中的 `&` 在文件名中写成 `-`。
+
+| 套件 | 首个文件 | 编号范围 | 每个文件的示教数 |
+| --- | --- | --- | ---: |
+| Cubes-Colors | `Cubes-Colors_000.hdf5` | `000`–`019` | 150 |
+| Primitives-Color&Shape | `Primitives-Color-Shape_000.hdf5` | `000`–`035` | 80 |
+| Primitives-Color&Shape&Space | `Primitives-Color-Shape-Space_000.hdf5` | `000`–`035` | 80 |
+| Primitives-Order | `Primitives-Order_000.hdf5` | `000`–`079` | 36 |
+| Primitives-Length | `Primitives-Length_000.hdf5` | `000`–`035` | 80 |
+| Primitives-Contrasts | `Primitives-Contrasts_000.hdf5` | `000`–`119` | 50 |
 
 ```python
 import colors
@@ -50,7 +61,7 @@ python -m examples.training_windows --suite colors_matched --root DATA --single
 
 托盘更新涉及 120 个训练文件中的 12 个，每个文件替换 50 条放置示教。搬运和释放动作有调整，登记的初态、指令、抓取到抬起的动作和夹爪开合时序保持一致。其余 108 个原始文件可直接复用，总数仍为 6,000 条。
 
-把修订文件放在 `DATA/colors_matched` 下。原版单独存放时，用 `original_root` 指定已有的目录。放在一起时省略这个参数。目录中有任一修订文件或对应索引时，所有托盘任务均使用修订版，缺少指定文件时会报错。只选择原始目录即可复现原版。
+把修订文件放在 `DATA/Primitives-Contrasts` 下。原版单独存放时，用 `original_root` 指定已有的目录。放在一起时省略这个参数。目录中有任一修订文件或对应索引时，所有托盘任务均使用修订版，缺少指定文件时会报错。只选择原始目录即可复现原版。
 
 ```sh
 colors-bench fetch --suite colors_matched --edition 1.2 --updates --root DATA
@@ -76,7 +87,7 @@ python -m examples.verify_training --suite CUBES-COLORS --root DATA
 python -m examples.verify_training --root DATA --original-root ORIGINAL
 ```
 
-第二条命令检查全部六套数据，包括 208 个经典分片、12 个修订版托盘文件和 108 个原版 Contrasts 文件。如果六套数据都在 `DATA` 下，且 Contrasts 文件都位于 `DATA/colors_matched`，可以省略 `--original-root`。
+第二条命令检查全部六套数据，包括 208 个经典分片、12 个修订版托盘文件和 108 个原版 Contrasts 文件。如果六套数据都在 `DATA` 下，且 Contrasts 文件都位于 `DATA/Primitives-Contrasts`，可以省略 `--original-root`。
 
 ## 套件设计
 

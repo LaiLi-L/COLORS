@@ -7,6 +7,7 @@ from .benchmark import load, suite_name
 from .demo_reader import _integer
 from .protocol import require
 from .station import HZ
+from .training_paths import suite_directory
 
 
 def _stamp(path):
@@ -25,9 +26,12 @@ def _original_directory(root, name):
 
     root = Path(root).expanduser()
     index = {CUBES: "index.json", NAME: MATCHED_INDEX}.get(name, INDEX)
-    if (root / index).is_file() or not (root / name).is_dir():
+    if (root / index).is_file():
         return root
-    return root / name
+    if (root / name).is_dir():
+        return root / name
+    folder = suite_directory(root, name)
+    return folder if folder.is_dir() else root
 
 
 def load_training(name, *, root=None, original_root=None):
@@ -40,11 +44,12 @@ def load_training(name, *, root=None, original_root=None):
 
         fallback = "COLORS_MATCHED_DATA" if name == NAME else "COLORS_CLASSIC_DATA"
         root = training_root()
-        if not os.getenv("COLORS_TRAINING_DATA") and not (root / name).is_dir():
+        if not os.getenv("COLORS_TRAINING_DATA") and not suite_directory(root, name).is_dir():
             root = os.getenv(fallback) or root
     if name == NAME:
-        if (Path(root) / NAME).is_dir():
-            root = Path(root) / NAME
+        folder = suite_directory(root, NAME)
+        if folder.is_dir():
+            root = folder
         if original_root is not None:
             original_root = _original_directory(original_root, NAME)
         return _Contrasts(root, original_root)
@@ -168,9 +173,11 @@ class _Contrasts(Training):
 
     def _evidence(self, path, *ref):
         from .demonstrations import MATCHED_INDEX
-        from .matched_tray import INDEX, VERSION
+        from .matched_tray import INDEX, is_tray_file
 
-        index = path.parent / (INDEX if VERSION in path.name else MATCHED_INDEX)
+        index = path.parent / (
+            INDEX if is_tray_file(path.name) else MATCHED_INDEX
+        )
         return index if index.is_file() else super()._evidence(path)
 
     def scene_refs(self):
@@ -180,11 +187,11 @@ class _Contrasts(Training):
 
     def location(self, task_id, demo_id=0):
         from .demonstrations import location
-        from .matched_tray import TASKS, filename
+        from .matched_tray import TASKS, tray_path
 
         self.get_demo_task(task_id, demo_id)
         if self.revised_tray and task_id in TASKS:
-            path = self.root / filename(task_id)
+            path = tray_path(self.root, _integer(task_id))
             if not path.is_file():
                 raise FileNotFoundError(f"Missing revised tray file {path.name}")
         else:

@@ -210,8 +210,14 @@ SUITES = (
 
 
 def suite_name(name):
-    """Recognize the original serialized suite ID without listing it twice."""
-    return CUBES if name in (STORAGE_ID, CUBES.lower()) else name
+    """Resolve a display title or a shard prefix to its stable protocol ID."""
+    if name == STORAGE_ID or (isinstance(name, str) and name.lower() == CUBES.lower()):
+        return CUBES
+    if isinstance(name, str) and name.startswith("Primitives-"):
+        from .training_paths import suite_ids
+
+        return suite_ids().get(name, name)
+    return name
 
 
 def load(

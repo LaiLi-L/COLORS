@@ -18,15 +18,26 @@ The first file serves the cube example. The second is the first Contrasts task.
 
 ```text
 DATA/
-  CUBES-COLORS/CUBES-COLORS-classic-1.1-000.hdf5
-  colors_matched/colors_matched_00_demo.hdf5
+  Cubes-Colors/Cubes-Colors_000.hdf5
+  Primitives-Contrasts/Primitives-Contrasts_000.hdf5
 ```
 
 The reader includes hashes, task bindings and the chosen layouts. It can verify one HDF5 file offline. Replace `--shard 0` with `--all` for the complete suite. Append `--dry-run` to estimate the download.
 
 ## Read one scene
 
-Data edition 1.2 includes the five classic suites and Contrasts. Each group starts from the same physical reset. The strings `classic-1.1` and `tray-1.1` in filenames identify the HDF5 formats. Use edition `1.2` in training and evaluation plans.
+The prompts in a group share the same initial scene. Select data edition `1.2` for training and evaluation.
+
+Each filename combines the suite name and a three-digit shard number, such as `Cubes-Colors_000.hdf5`. Numbering starts at `000` within each suite. A shard can hold several instructions. Filenames use a hyphen in place of `&`.
+
+| Suite | First file | Shard range | Demos per file |
+| --- | --- | --- | ---: |
+| Cubes-Colors | `Cubes-Colors_000.hdf5` | `000`–`019` | 150 |
+| Primitives-Color&Shape | `Primitives-Color-Shape_000.hdf5` | `000`–`035` | 80 |
+| Primitives-Color&Shape&Space | `Primitives-Color-Shape-Space_000.hdf5` | `000`–`035` | 80 |
+| Primitives-Order | `Primitives-Order_000.hdf5` | `000`–`079` | 36 |
+| Primitives-Length | `Primitives-Length_000.hdf5` | `000`–`035` | 80 |
+| Primitives-Contrasts | `Primitives-Contrasts_000.hdf5` | `000`–`119` | 50 |
 
 ```python
 import colors
@@ -50,7 +61,7 @@ Use `--single` for one demonstration. A full Contrasts group draws instructions 
 
 The tray update changes the transport and release in 12 of 120 training files. It keeps the registered resets, prompts, pick actions through lift, gripper timing and 6,000-episode count. Each updated file replaces 50 placements. The reader uses the other 108 original files unchanged.
 
-Put the revised files in `DATA/colors_matched`. If the original download is in a separate folder, point `original_root` to it. Omit that argument when both are together. Selecting a folder with a revised file or its index selects the revision for all tray tasks. A missing revised tray file raises an error. Selecting the original folder alone loads the original release.
+Put the revised files in `DATA/Primitives-Contrasts`. If the original download is in a separate folder, point `original_root` to it. Omit that argument when both are together. Selecting a folder with a revised file or its index selects the revision for all tray tasks. A missing revised tray file raises an error. Selecting the original folder alone loads the original release.
 
 ```sh
 colors-bench fetch --suite colors_matched --edition 1.2 --updates --root DATA
@@ -76,7 +87,7 @@ python -m examples.verify_training --suite CUBES-COLORS --root DATA
 python -m examples.verify_training --root DATA --original-root ORIGINAL
 ```
 
-The second command checks all six collections. It expects 208 classic shards, 12 revised tray files and 108 original Contrasts files. Omit `--original-root` when all six folders are under `DATA` and all Contrasts files are in `DATA/colors_matched`.
+The second command checks all six collections. It expects 208 classic shards, 12 revised tray files and 108 original Contrasts files. Omit `--original-root` when all six folders are under `DATA` and all Contrasts files are in `DATA/Primitives-Contrasts`.
 
 ## Collection design
 

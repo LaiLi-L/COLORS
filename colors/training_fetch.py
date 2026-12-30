@@ -6,9 +6,10 @@ from pathlib import Path
 
 from .benchmark import suite_name
 from .cube_data import release_root
-from .fetch import MATCHED_TAG, RESOURCES, TRAINING_TAG, _retrieve
+from .fetch import RESOURCES, TRAINING_TAG, _retrieve
 from .matched import NAME
 from .protocol import require
+from .training_paths import suite_directory, training_filename
 
 
 def training_root(root=None):
@@ -41,7 +42,6 @@ def training_files(name):
                 and row["suite"] == NAME,
                 "Contrasts file order changed",
             )
-            tag = MATCHED_TAG
             if number in TASKS:
                 update = _entry(RESOURCES / INDEX, number)
                 require(
@@ -50,8 +50,7 @@ def training_files(name):
                     "Tray update does not match the original collection",
                 )
                 row = update
-                tag = TRAINING_TAG
-            entries.append((row, tag))
+            entries.append(row)
     else:
         records = _installed()
         require(records is not None, "Install the indexed COLORS 1.2 reader")
@@ -61,11 +60,13 @@ def training_files(name):
                 row["suite"] == name and row["number"] == number,
                 "Training shard does not match the selected suite",
             )
-            entries.append((row, TRAINING_TAG))
+            entries.append(row)
     result = []
-    for number, (row, tag) in enumerate(entries):
-        info = {key: row[key] for key in ("file", "bytes", "sha256", "episodes")}
-        result.append(dict(info, shard=number, tag=tag))
+    for number, row in enumerate(entries):
+        info = {key: row[key] for key in ("bytes", "sha256", "episodes")}
+        result.append(
+            dict(info, file=training_filename(name, number), shard=number, tag=TRAINING_TAG)
+        )
     return result
 
 
@@ -93,7 +94,9 @@ def fetch_training(
             name == NAME and shard is None,
             "Tray updates require colors_matched with shard=None",
         )
-        files = [row for row in files if row["tag"] == TRAINING_TAG]
+        from .matched_tray import TASKS
+
+        files = [row for row in files if row["shard"] in TASKS]
     elif shard is not None:
         require(
             type(shard) is int and 0 <= shard < len(files),
@@ -101,7 +104,7 @@ def fetch_training(
         )
         files = [files[shard]]
     parent = training_root(root)
-    target = parent / name
+    target = suite_directory(parent, name)
     require(
         parent.suffix.lower() != ".zip"
         and (not parent.exists() or parent.is_dir())
@@ -111,8 +114,9 @@ def fetch_training(
     )
     if source is not None:
         source = Path(source).expanduser()
-        if (source / name).is_dir():
-            source = source / name
+        folder = suite_directory(source, name)
+        if folder.is_dir():
+            source = folder
     return _retrieve(
         target, None, files, TRAINING_TAG, source, dry_run, progress, workers
     )

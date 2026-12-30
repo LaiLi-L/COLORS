@@ -42,7 +42,7 @@ for batch in data.iter_chunks(scene, steps=20, stride=20):
     print(batch["obs"]["language"], batch["actions"].shape)
 ```
 
-全部文件在 `DATA` 下时可省略 `original_root`。1.0 的 `root` 指向经典套件目录，若 Contrasts 单独存放，就通过 `original_root` 指定。1.2 的各套文件放入相应子目录，12 个托盘修订文件放入 `DATA/colors_matched`。其他 108 个 Contrasts 文件可以继续从 `ORIGINAL` 读取。
+全部文件在 `DATA` 下时可省略 `original_root`。1.0 的 `root` 指向经典套件目录，若 Contrasts 单独存放，就通过 `original_root` 指定。1.2 的各套文件放入相应子目录，12 个托盘修订文件放入 `DATA/Primitives-Contrasts`。其他 108 个 Contrasts 文件可以继续从 `ORIGINAL` 读取。
 
 ```sh
 colors-bench train-plan --suite colors_pairs --edition 1.0

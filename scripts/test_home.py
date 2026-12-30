@@ -163,7 +163,7 @@ def check_packages(page):
         if key == "sim":
             assert "doctor --sim" in code
         if key == "data":
-            assert "fetch --suite CUBES-COLORS" in code
+            assert "fetch --suite Cubes-Colors" in code
         fits(page)
     page.keyboard.press("Escape")
     assert not page.locator("#install-dialog").is_visible()
@@ -182,15 +182,23 @@ def check_downloads(page):
     assert page.locator("#data-suite option").count() == 6
     assert page.input_value("#data-edition") == "1.2"
     assert "150 demos" in page.inner_text("#data-size")
-    assert "--edition 1.2 --shard 0 --root DATA" in page.inner_text("#data-command")
+    assert "--suite Cubes-Colors --edition 1.2 --shard 0 --root DATA" in page.inner_text(
+        "#data-command"
+    )
+    page.select_option("#data-suite", "colors_core")
+    page.select_option("#data-file", "0")
+    assert page.get_attribute("#file-link", "download") == (
+        "Primitives-Color-Shape-Space_000.hdf5"
+    )
+    assert "--suite Primitives-Color-Shape-Space " in page.inner_text("#data-command")
     page.select_option("#data-suite", "colors_matched")
     page.select_option("#data-file", "9")
     assert page.get_attribute("#file-link", "href").endswith(
-        "/v1.2.0/colors_matched-tray-1.1-009.hdf5"
+        "/v1.2.0/Primitives-Contrasts_009.hdf5"
     )
     page.select_option("#data-file", "10")
     assert page.get_attribute("#file-link", "href").endswith(
-        "/v1.0.0/colors_matched_10_demo.hdf5"
+        "/v1.2.0/Primitives-Contrasts_010.hdf5"
     )
     page.locator('[data-scope="suite"]').click()
     assert page.is_visible("#tray-upgrade")
@@ -205,7 +213,7 @@ def check_downloads(page):
     rows = page.evaluate("PORTAL.suites.flatMap(s=>TRAINING[s.id]?.files || [])")
     base = page.evaluate("PORTAL.release + '/releases/download/'")
     urls = [base + r["tag"] + "/" + r["file"] for r in rows]
-    assert len(set(urls)) == 328 and sum("/v1.2.0/" in u for u in urls) == 220
+    assert len(set(urls)) == 328 and all("/v1.2.0/" in u for u in urls)
     assert page.locator("#data-files a").evaluate_all("els=>els.map(a=>a.href)") == urls
     hashes = [f"{r['sha256']}  {r['file']}" for r in rows]
     for selector, expected in (("#url-list", urls), ("#checksum-list", hashes)):

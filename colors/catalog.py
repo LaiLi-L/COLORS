@@ -174,11 +174,12 @@ def list_suites(*, category=None, series="classic"):
 def describe(name):
     from .benchmark import suite_name
 
+    name = suite_name(name)
     if name == "colors_matched":
         return _matched_spec()
 
     try:
-        return _INDEX[suite_name(name)]
+        return _INDEX[name]
     except KeyError:
         raise ValueError(
             f"No release protocol for {name!r}. Choose from {list_suites()}"

@@ -9,6 +9,7 @@ from .demo_reader import DemoReader, IMAGE, VIEWS, _integer
 from .demonstrations import registered
 from .station import HZ, digest
 from .training import Training
+from .training_paths import available_file, suite_directory, training_filename
 from .protocol import require
 from .training_design import VERSION, COPIES, CUBES, PAIRS, CORE, ORDER, LENGTH, scenes
 
@@ -34,7 +35,13 @@ def shard_name(name, number):
         and 0 <= number < shard_count(name),
         "Unknown training shard",
     )
-    return f"{name}-{VERSION}-{number:03d}.hdf5"
+    return training_filename(name, number)
+
+
+def _path(root, name, number):
+    return available_file(
+        suite_directory(root, name), name, number, f"{name}-{VERSION}-{number:03d}.hdf5"
+    )
 
 
 def groups(name, number):
@@ -251,18 +258,21 @@ def _installed():
 
 
 def _receipt(root, name, number):
-    path = root / name / shard_name(name, number)
+    path = _path(root, name, number)
+    filename = shard_name(name, number)
     pins = _installed()
     sidecar = path.with_suffix(".json")
     if sidecar.is_file():
         rec = json.loads(sidecar.read_bytes())
+        if rec.get("file") == path.name and path.name != filename:
+            rec = dict(rec, file=filename)
         if pins is not None:
             require(
-                digest(public_receipt(rec)) == digest(pins[path.name]),
+                digest(public_receipt(rec)) == digest(pins[filename]),
                 "Training receipt differs from the installed classic index",
             )
     elif pins is not None:
-        rec = pins[path.name]
+        rec = pins[filename]
     else:
         raise FileNotFoundError(
             f"Include {sidecar.name} or install the reader with {INDEX}"
@@ -273,7 +283,7 @@ def _receipt(root, name, number):
         rec["version"] == VERSION
         and rec["suite"] == name
         and rec["number"] == number
-        and rec["file"] == path.name
+        and rec["file"] == filename
         and rec["bytes"] == path.stat().st_size
         and (rec["episodes"], rec["steps"], rec["views"]) == size
         and 0 < rec["calls"] <= rec["views"]
@@ -313,7 +323,7 @@ class ClassicTraining(Training):
 
     def location(self, task_id, demo_id=0):
         shard, row, _, _ = locate(self.name, task_id, demo_id)
-        return self.root / self.name / shard_name(self.name, shard), f"data/demo_{row}"
+        return _path(self.root, self.name, shard), f"data/demo_{row}"
 
     def same_scene(self, task_id, demo_id=0):
         return locate(self.name, task_id, demo_id)[2].refs

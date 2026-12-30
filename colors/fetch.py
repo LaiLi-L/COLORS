@@ -211,15 +211,17 @@ def _gh_range(args, begin, end, out):
 
 def _transfer(target, row, release):
     if isinstance(release, str):
-        pattern = (
-            r"(?:CUBES-COLORS|colors_[a-z_]+)-(?:classic|tray)-1[.]1-[0-9]{3}[.]hdf5"
-            if release == TRAINING_TAG
-            else r"[a-z0-9_]+[.]hdf5"
-        )
+        if release == TRAINING_TAG:
+            from .training_paths import suite_ids
+
+            match = re.fullmatch(r"([A-Za-z-]+)_[0-9]{3}[.]hdf5", target.name)
+            valid_name = match is not None and match[1] in suite_ids()
+        else:
+            valid_name = re.fullmatch(r"[a-z0-9_]+[.]hdf5", target.name)
         require(
             release in (TAG, MATCHED_TAG, TRAINING_TAG)
             and target.name == row["file"]
-            and re.fullmatch(pattern, target.name),
+            and valid_name,
             "Invalid demonstration filename",
         )
         url = f"https://{REPO}/releases/download/{release}/{target.name}"
