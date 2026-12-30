@@ -1,5 +1,7 @@
 """Replay recorded controls from the actual training start in a fresh world."""
 
+from contextlib import nullcontext
+
 from .benchmark import load
 from .evaluate import horizon, score
 from .protocol import require
@@ -23,11 +25,23 @@ def replay_demo(
     Camera checks compare both upright frames at reset, mid-episode and the
     terminal state. GPU drivers can affect pixels independently of physics.
     """
+    suite = load(name, split="train")
+    task = suite.get_demo_task(task_id, demo_id)
+    handle = suite.open_demo(task_id, demo_id, root=root, verify=verify)
+    return _replay(suite.name, task_id, demo_id, task, handle, pixels)
+
+
+def _replay(
+    name, task_id, demo_id, task, handle, pixels, *, repeat_differences=0, monitor=None
+):
+    """Recreate a world from task metadata and apply only the recorded actions."""
     import numpy as np
 
     require(pixels in ("none", "checkpoints", "all"), "Unknown camera comparison mode")
-    suite = load(name, split="train")
-    task = suite.get_demo_task(task_id, demo_id)
+    require(
+        type(repeat_differences) is int and 0 <= repeat_differences <= 64,
+        "Invalid render repeat count",
+    )
     n = horizon(task)
     checks = (
         set()
@@ -36,27 +50,35 @@ def replay_demo(
     )
     frame_match = 0
     frame_errors = []
+    differences = []
     states = []
     peak = np.zeros(18)
     sim_error = None
-    with suite.open_demo(task_id, demo_id, root=root, verify=verify) as episode:
+    with handle as episode:
         require(
             episode.language == task.language and len(episode) == n,
             "Different replay prompt or duration",
         )
-        paired = suite.name == "colors_matched" and not episode.dense
-        if suite.name == "colors_matched":
+        sparse = not episode.dense
+        if "states" in episode._group and "terminal/states" in episode._group:
             trace = episode._group
             truth = np.vstack([trace["states"][:], trace["terminal/states"][:]])
             require(
-                truth.shape == (n + 1, 71) and np.isfinite(truth).all(),
+                truth.shape == (n + 1, 19 + 13 * len(task.objects))
+                and np.isfinite(truth).all(),
                 "Invalid recorded state",
             )
             sim_error = 0.0
         recorded = None
-        if paired and checks:
+        if sparse and checks:
             checks.intersection_update(episode.camera_steps)
-            recorded = episode.decisions(wrist=True)
+            from .demo_reader import VIEWS
+
+            recorded = episode._group["cameras"]
+            require(
+                all(len(recorded[k]) == len(episode.camera_steps) for k in VIEWS),
+                "Incorrect sparse camera count",
+            )
         with task.make_env() as w:
 
             def compare(i, obs, offset):
@@ -76,32 +98,81 @@ def replay_demo(
                 from .openpi import payload
 
                 views = payload(w)
-                if recorded is not None:
-                    obs = recorded["terminal" if i == n else "obs"]
-                    offset = Ellipsis if i == n else episode.camera_steps.index(i)
-                for key, view in (
-                    ("rgb", "observation/image"),
-                    ("wrist_rgb", "observation/wrist_image"),
+                for col, (key, view) in enumerate(
+                    (
+                        ("rgb", "observation/image"),
+                        ("wrist_rgb", "observation/wrist_image"),
+                    )
                 ):
-                    error = np.abs(views[view].astype(np.int16) - obs[key][offset])
+                    saved = (
+                        obs[key][offset]
+                        if recorded is None
+                        else recorded[VIEWS[col]][episode.camera_steps.index(i)]
+                    )
+                    error = np.abs(views[view].astype(np.int16) - saved)
                     frame_errors.append(float(error.mean()))
-                    frame_match += int(not error.any())
+                    exact = not error.any()
+                    frame_match += int(exact)
+                    if not exact:
+                        detail = dict(
+                            step=i,
+                            view=key,
+                            channels=int(np.count_nonzero(error)),
+                            maximum=int(error.max()),
+                            total=int(error.sum()),
+                        )
+                        if repeat_differences:
+                            from .openpi import WRIST
+                            from .vision import resize
+                            from hashlib import sha256
+
+                            before = np.r_[w.d.time, w.d.qpos, w.d.qvel]
+                            original = views[view]
+                            same = variable = repeat_peak = 0
+                            variants = {sha256(original).hexdigest()}
+                            for _ in range(repeat_differences):
+                                again = resize(w.render(("desk", WRIST)[col]))
+                                variants.add(sha256(again).hexdigest())
+                                same += int(np.array_equal(again, saved))
+                                delta = np.abs(original.astype(np.int16) - again)
+                                variable += int(delta.any())
+                                repeat_peak = max(repeat_peak, int(delta.max()))
+                            require(
+                                np.array_equal(
+                                    before, np.r_[w.d.time, w.d.qpos, w.d.qvel]
+                                ),
+                                "Renderer changed physics",
+                            )
+                            detail.update(
+                                repeats=repeat_differences,
+                                reproduced=same,
+                                changed=variable,
+                                variants=len(variants),
+                                spread=repeat_peak,
+                            )
+                        differences.append(detail)
 
             chunks = (
                 (episode.trajectory(),)
-                if paired or not checks
+                if sparse or not checks
                 else episode.windows(50, wrist=True)
             )
-            for chunk in chunks:
-                for offset, action in enumerate(chunk["actions"]):
-                    compare(len(states), chunk["obs"], offset)
-                    w.step(action)
-                if "terminal" in chunk:
-                    compare(n, chunk["terminal"], Ellipsis)
+            guard = monitor(w, n) if monitor is not None else nullcontext()
+            with guard as contacts:
+                for chunk in chunks:
+                    for offset, action in enumerate(chunk["actions"]):
+                        compare(len(states), chunk["obs"], offset)
+                        w.step(action)
+                    if "terminal" in chunk:
+                        compare(n, chunk["terminal"], Ellipsis)
+            peak_arena = int(w.d.maxuse_arena)
+            warnings = int(sum(w.d.warning.number))
     result = score(task, states)
     drift = float(peak.max())
     result_row = dict(
-        suite=suite.name,
+        suite=name,
+        peak_arena=peak_arena,
+        simulator_warnings=warnings,
         task_id=task_id,
         demo_id=demo_id,
         episode_id=task.episode_id,
@@ -119,6 +190,10 @@ def replay_demo(
             max_mean_absolute_error=max(frame_errors, default=None),
         ),
     )
+    if contacts is not None:
+        result_row["contacts"] = contacts
+    if differences:
+        result_row["cameras"]["differences"] = differences
     if sim_error is not None:
         result_row.update(
             max_simulator_error=sim_error, simulator_match=sim_error <= 1e-9

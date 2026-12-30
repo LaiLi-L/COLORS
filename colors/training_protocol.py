@@ -13,15 +13,22 @@ from .matched import NAME as MATCHED
 from .mixture import _attributes, _record_attributes, _training
 from .protocol import require
 from .station import canonical, digest
+from .training_design import (
+    COPIES,
+    CORE,
+    LENGTH,
+    ORDER,
+    PAIRS,
+    planned_tasks,
+    read_plan,
+    scenes,
+)
 
-PAIRS = "colors_pairs"
-CORE = "colors_core"
-ORDER = "colors_order_language"
-LENGTH = "colors_length"
 PROTOCOLS = ("independent", "joint")
-EDITIONS = ("1.0",)
-SOURCES = (CUBES, PAIRS, CORE, ORDER, LENGTH, MATCHED)
+EDITIONS = ("1.0", "1.2")
+SOURCES = (*COPIES, MATCHED)
 SCHEMA = "colors-training-plan-1"
+_CLASSIC_PLAN = Path(__file__).with_name("resources") / "classic-plan.json"
 _UNITS = {
     CUBES: "layout",
     PAIRS: "visible_color_shape",
@@ -44,7 +51,12 @@ class _Row:
 @lru_cache(maxsize=12)
 def _source(edition, name):
     """Group by actual physical objects. Families can span multiple cube resets."""
-    tasks = _training(name)
+    classic = edition == "1.2" and name in COPIES
+    if classic:
+        plan = read_plan(_CLASSIC_PLAN)
+        tasks = planned_tasks(plan, name)
+    else:
+        tasks = _training(name)
     groups = {}
     refs = set()
     for tid, did, task in tasks:
@@ -56,17 +68,20 @@ def _source(edition, name):
         row = _Row(ref, digest(record), frozenset(visible), steps, layout)
         groups.setdefault(digest(record["objects"]), []).append(row)
     spec = describe(name)
-    copies = spec.demos_per_task
+    copies = COPIES[name] if classic else spec.demos_per_task
     require(
         refs
         == {(name, i, j) for i in range(spec.splits["train"]) for j in range(copies)},
         "Incomplete training registry",
     )
     blocks = tuple(tuple(rows) for rows in groups.values())
-    if name == MATCHED:
-        from .matched_data import _cohorts
+    if classic or name == MATCHED:
+        if classic:
+            expected = (s.refs for s in scenes(name))
+        else:
+            from .matched_data import _cohorts
 
-        expected = _cohorts().values()
+            expected = _cohorts().values()
         require(
             {frozenset(r.ref[1:] for r in g) for g in blocks}
             == {frozenset(g) for g in expected},
@@ -218,11 +233,12 @@ def _selection(suite, protocol, sources):
     return tuple(n for n in SOURCES if n in names)
 
 
-def training_plan(suite, protocol="independent", *, sources=None, edition="1.0"):
+def training_plan(suite, protocol="independent", *, sources=None, edition="1.2"):
     """Plan training for one evaluation target, without loading pixels or robot data.
 
     Independent uses only the target. Joint defaults to all six sources. If
-    provided, sources is the complete list including the target.
+    provided, sources is the complete list including the target. Choose edition
+    '1.0' for the original release or '1.2' for the expanded data and revised trays.
     """
     suite = suite_name(suite)
     names = _selection(suite, protocol, sources)

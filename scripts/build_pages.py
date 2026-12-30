@@ -97,6 +97,7 @@ def _assets(catalog):
         "home.css",
         "home.js",
         "leaderboard.css",
+        "training-data.js",
         "leaderboard-data.js",
         "leaderboard.js",
         "catalog.js",
@@ -209,7 +210,7 @@ class Links(HTMLParser):
 
 
 def _entry(page, catalog):
-    prefix = catalog["release"] + "/blob/v1.1.0/"
+    prefix = catalog["release"] + "/blob/v1.2.0/"
     page = re.sub(
         r'href="[^"]+\.md" data-guide="([^"]+)"',
         lambda m: f'href="{prefix}{m[1]}" data-guide="{m[1]}"',
@@ -261,6 +262,10 @@ def stage(output, *, samples=None):
                 )
             Links(files).feed(data.decode("utf8"))
         contents[name] = data
+    from scripts.build_training_catalog import javascript as training_inventory
+
+    if contents["training-data.js"].decode("utf8").splitlines() != training_inventory().splitlines():
+        raise ValueError("Training downloads differ from the published indexes")
     approved = javascript(board_data()).encode("utf8")
     if contents["leaderboard-data.js"].replace(b"\r\n", b"\n") != approved:
         raise ValueError("Leaderboard differs from the reviewed records")

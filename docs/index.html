@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Explore COLORS Benchmark for language-guided robot manipulation with six suites, 7,640 dual-camera demonstrations and an offline scene editor.">
+  <meta name="description" content="Explore COLORS Benchmark for language-guided robot manipulation with six suites, 20,520 dual-camera demonstrations and an offline scene editor.">
   <title>COLORS Benchmark</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="home.css">
@@ -13,6 +13,7 @@
   <script defer src="cubes/data.js"></script>
   <script defer src="cubes/viewer.js" data-media="cubes/" data-start="visible"></script>
   <script defer src="catalog.js"></script>
+  <script defer src="training-data.js"></script>
   <script defer src="samples.js"></script>
   <script defer src="home.js"></script>
   <script defer src="leaderboard-data.js"></script>
@@ -179,7 +180,7 @@
             <a id="studio-task" href="downloads/COLORS-Studio-Web.html">Open task in Studio Web ↗</a>
             <a id="recording-link" href="recordings.html" data-zh="查看示教实录 ↗">Explore recordings ↗</a>
             <a href="benchmark-roadmap.md" data-guide="docs/benchmark-roadmap.md" data-zh="分区设计 ↗">Splits ↗</a>
-            <a href="dataset.md" data-guide="docs/dataset.md" data-zh="数据指南 ↗">Dataset guide ↗</a>
+            <a id="edition-guide" href="classic-training.md" data-zh="数据指南 ↗">Dataset guide ↗</a>
           </div>
         </div>
       </div>
@@ -292,7 +293,7 @@
         <div class="resources">
           <a href="training-protocols.md" data-guide="docs/training-protocols.md" data-board-doc="training-protocols" data-zh="训练协议 ↗">Training protocols ↗</a>
           <a href="leaderboard.md" data-guide="docs/leaderboard.md" data-board-doc="leaderboard" data-zh="投稿与复核指南 ↗">Submission guide ↗</a>
-          <a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/COLORS-Training-1.1.0.zip" data-zh="训练工具包 ↓">Training kit ↓</a>
+          <a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/COLORS-Training-1.2.0.zip" data-zh="训练工具包 ↓">Training kit ↓</a>
         </div>
       </details>
     </div>
@@ -341,7 +342,7 @@
         <div class="resources">
           <a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Props-1.0.0.zip" data-zh="全部套件的 STL 和 STEP 道具 ↓">All STL and STEP props ↓</a>
           <a id="studio-archive" href="downloads/COLORS-Studio-0.3.0.html" download data-zh="历史版本 0.3.0 ↓">Archive 0.3.0 ↓</a>
-          <a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.1.0">Release v1.1.0 ↗</a>
+          <a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.2.0">Release v1.2.0 ↗</a>
           <a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/SHA256SUMS.txt" data-zh="v1.0.0 校验清单 ↓">v1.0.0 checksums ↓</a>
         </div>
       </details>
@@ -454,7 +455,15 @@
     <h3 id="data-title" data-zh="下载训练数据">Download data</h3>
     <button data-dismiss aria-label="Close" data-label-zh="关闭"><svg class="icon"><use href="#close"/></svg></button>
   </div>
-  <p class="annotation"><span id="data-version"></span> · HDF5 · <span data-zh="20 Hz 控制">20 Hz control</span> · <a href="https://github.com/LaiLi-L/COLORS/blob/main/DATA-LICENSE.md">CC BY 4.0 ↗</a></p>
+  <div class="dataset-meta">
+    <label><span data-zh="数据版本">Data edition</span>
+      <select id="data-edition">
+        <option value="1.2">v1.2</option>
+        <option value="1.0">v1.0</option>
+      </select>
+    </label>
+    <p class="annotation">HDF5 · <span data-zh="20 Hz 控制">20 Hz control</span> · <a href="https://github.com/LaiLi-L/COLORS/blob/main/DATA-LICENSE.md">CC BY 4.0 ↗</a></p>
+  </div>
   <div class="modes" id="data-scopes" role="group" aria-label="Download scope" data-label-zh="下载范围">
     <button data-scope="file" aria-pressed="true" data-zh="单个文件">One file</button>
     <button data-scope="suite" aria-pressed="false" data-zh="整套数据">Full suite</button>
@@ -462,7 +471,7 @@
   </div>
   <div id="data-fields">
     <label><span data-zh="套件">Suite</span><select id="data-suite"></select></label>
-    <label id="file-field"><span data-zh="训练任务编号">Training task IDs</span><select id="data-file"></select></label>
+    <label id="file-field"><span id="file-label">Shard</span><select id="data-file"></select></label>
   </div>
   <div id="data-totals" aria-live="polite" aria-atomic="true">
     <strong id="data-selection"></strong>
@@ -470,9 +479,14 @@
   </div>
   <p id="camera-rate" class="annotation"></p>
   <p id="split-advice" class="hint" hidden>
-    <span data-zh="标准评测按套件分别训练。混用全部六套数据，会在训练中见到 Primitives-Contrasts 留出的 120 种组合中的 101 种。">Train each suite separately for standard scores. Mixing all six exposes 101 of the 120 held-out Primitives-Contrasts combinations during training.</span>
-    <a id="mix-guide" href="https://github.com/LaiLi-L/COLORS/blob/main/docs/matched.md#training-coverage" data-zh="检查训练组合 ↗">Check overlap ↗</a>
+    <span data-zh="训练前请选择 Independent 或 Joint。直接合并六套会覆盖 Contrasts 的 101 种测试组合。Joint 为当前目标自动过滤冲突初态。">Choose Independent or Joint before training. Pooling all six suites directly exposes 101 of the 120 held-out Contrasts combinations. Joint removes conflicting scenes for your target.</span>
+    <a id="mix-guide" href="training-protocols.md" data-board-doc="training-protocols" data-zh="训练协议 ↗">Training protocols ↗</a>
   </p>
+  <details id="tray-upgrade" class="expand" hidden>
+    <summary data-zh="已有 v1.0 配对数据？仅更新托盘 · 495 MB">Already have Contrasts v1.0? Update trays only · 495 MB</summary>
+    <p data-zh="运行下面的命令下载 12 份托盘示教。读取时用 original_root 指向原来存放 108 个复用文件的文件夹。">Download 12 updated files. Pass the folder with the 108 reusable files as original_root when opening the plan.</p>
+    <div class="code"><pre><code id="update-command">colors-bench fetch --suite colors_matched --edition 1.2 --updates --root DATA</code></pre><button id="copy-update" data-zh="复制">Copy</button></div>
+  </details>
   <div id="direct-download">
     <a class="pill primary" id="file-link" download><svg class="icon"><use href="#save"/></svg><span data-zh="下载 HDF5">Download HDF5</span></a>
     <button id="copy-url" data-zh="复制链接">Copy link</button>
@@ -495,11 +509,11 @@
   <div class="file-tools">
     <a id="url-list" download data-zh="下载链接清单 ↓">URL list ↓</a>
     <a id="checksum-list" download data-zh="校验清单 ↓">Checksums ↓</a>
-    <a href="dataset.md" data-guide="docs/dataset.md" data-zh="数据指南 ↗">Dataset guide ↗</a>
+    <a id="edition-guide" href="classic-training.md" data-zh="数据指南 ↗">Dataset guide ↗</a>
   </div>
   <details id="data-import" class="expand">
       <summary data-zh="导入已下载的文件">Import downloaded files</summary>
-      <p data-zh="将所选范围的 HDF5 放在同一目录，在此目录执行命令，原地校验并写入索引。读取时可用 COLORS_DATA 指向该目录。">Run this in the folder containing all selected HDF5 files to verify them and add the index in place. Set COLORS_DATA to that folder when reading the dataset.</p>
+      <p id="import-info"></p>
     <div class="code"><code id="import-command"></code><button id="copy-import" data-zh="复制">Copy</button></div>
   </details>
 </dialog>
@@ -508,7 +522,7 @@
     <h3 id="install-title" data-zh="安装 COLORS">Get started with COLORS</h3>
     <button data-dismiss aria-label="Close" data-label-zh="关闭"><svg class="icon"><use href="#close"/></svg></button>
   </div>
-  <p data-zh="建议使用新的 Python 3.11 环境。选择所需功能，复制命令即可安装 v1.1.0。">Start with a fresh Python 3.11 environment. Choose a package and copy the commands to install v1.1.0.</p>
+  <p data-zh="建议使用新的 Python 3.11 环境。选择所需功能，复制命令即可安装 v1.2.0。">Start with a fresh Python 3.11 environment. Choose a package and copy the commands to install v1.2.0.</p>
   <div class="modes" id="packages" role="group" aria-label="Package" data-label-zh="安装选项">
     <button data-package="base" aria-pressed="true" data-zh="任务目录">Catalog</button>
     <button data-package="data" aria-pressed="false" data-zh="示教">Data</button>
@@ -516,7 +530,7 @@
   </div>
   <div class="code"><pre><code id="install-code"></code></pre><button id="copy-install" data-zh="复制">Copy</button></div>
   <p id="install-hint"></p>
-  <div class="resources"><a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.1.0" data-zh="所有下载 ↗">All downloads ↗</a><a href="installation.md" data-guide="docs/installation.md" data-zh="安装指南 ↗">Installation guide ↗</a><a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/COLORS-Training-1.1.0.zip" data-zh="训练工具包 ↓">Training kit ↓</a></div>
+  <div class="resources"><a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.2.0" data-zh="所有下载 ↗">All downloads ↗</a><a href="installation.md" data-guide="docs/installation.md" data-zh="安装指南 ↗">Installation guide ↗</a><a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/COLORS-Training-1.2.0.zip" data-zh="训练工具包 ↓">Training kit ↓</a></div>
 </dialog>
 <dialog id="media-dialog" aria-labelledby="media-title">
   <div class="dialog-head">

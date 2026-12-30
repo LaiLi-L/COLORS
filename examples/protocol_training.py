@@ -2,47 +2,9 @@
 
 import argparse
 from pathlib import Path
-from random import Random
-
-import numpy as np
 
 import colors
-
-
-def shuffled_refs(train, seed, *, rank=0, workers=1):
-    """Keep prompts together and allocate disjoint whole scenes to data workers."""
-    if type(workers) is not int or type(rank) is not int or not 0 <= rank < workers:
-        raise ValueError("Choose a worker index in [0, workers)")
-    rng = Random(seed)
-    groups = list(train.scene_refs())
-    rng.shuffle(groups)
-    for group in groups[rank::workers]:
-        yield from rng.sample(group, len(group))
-
-
-def tensors_for_episode(row):
-    """Use the field names and True-for-padding convention of examples.action_chunks."""
-    obs = row["obs"]
-    result = {
-        "language": [obs["language"]] * len(row["time"]),
-        "observation.state": np.ascontiguousarray(obs["proprio"], dtype=np.float32),
-        "action": np.ascontiguousarray(row["actions"], dtype=np.float32),
-        "action_is_pad": ~row["mask"],
-    }
-    for camera, key in (("desk", "rgb"), ("wrist", "wrist_rgb")):
-        if key in obs:
-            result["observation.images." + camera] = np.ascontiguousarray(
-                obs[key].transpose(0, 3, 1, 2)
-            )
-    return result
-
-
-def batches(train, *, refs=None, steps=20, stride=None, trim_hold=True, wrist=True):
-    """Emit one demonstration at a time. Task identifiers stay outside the policy input."""
-    for row in train.iter_chunks(
-        refs, steps=steps, stride=stride, trim_hold=trim_hold, wrist=wrist
-    ):
-        yield tensors_for_episode(row)
+from examples.training_windows import batches, shuffled_refs
 
 
 def epoch(data, *, seed, rank=0, workers=1, wrist=False):
@@ -68,7 +30,7 @@ def main():
         "--suite", choices=colors.list_suites(category="benchmark", series="all")
     )
     origin.add_argument("--plan", type=Path, help="load an existing training manifest")
-    parser.add_argument("--edition", choices=("1.0",))
+    parser.add_argument("--edition", choices=("1.0", "1.2"))
     parser.add_argument("--protocol", choices=("independent", "joint"))
     parser.add_argument("--root", type=Path)
     parser.add_argument(
@@ -84,7 +46,7 @@ def main():
         plan = colors.read_training_plan(args.plan)
     else:
         plan = colors.training_plan(
-            args.suite, args.protocol or "independent", edition=args.edition or "1.0"
+            args.suite, args.protocol or "independent", edition=args.edition or "1.2"
         )
     if args.out:
         plan.write(args.out)

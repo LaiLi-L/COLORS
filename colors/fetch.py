@@ -34,6 +34,7 @@ from .protocol import require
 REPO = "github.com/LaiLi-L/COLORS"
 TAG = "v0.3.0"
 MATCHED_TAG = "v1.0.0"
+TRAINING_TAG = "v1.2.0"
 BLOCK_BYTES = 8 << 20
 API = f"/repos/{REPO.removeprefix('github.com/')}/releases/assets/"
 RESOURCES = Path(__file__).parent / "resources"
@@ -108,7 +109,7 @@ def _check(path, row):
 
 def _release(tag=TAG):
     """Use the public HTTPS endpoint by default. GitHub CLI is an opt-in transport."""
-    require(tag in (TAG, MATCHED_TAG), "Unknown data release")
+    require(tag in (TAG, MATCHED_TAG, TRAINING_TAG), "Unknown data release")
     mode = os.getenv("COLORS_DOWNLOAD", "https")
     if mode == "https":
         return tag
@@ -210,10 +211,15 @@ def _gh_range(args, begin, end, out):
 
 def _transfer(target, row, release):
     if isinstance(release, str):
+        pattern = (
+            r"(?:CUBES-COLORS|colors_[a-z_]+)-(?:classic|tray)-1[.]1-[0-9]{3}[.]hdf5"
+            if release == TRAINING_TAG
+            else r"[a-z0-9_]+[.]hdf5"
+        )
         require(
-            release in (TAG, MATCHED_TAG)
+            release in (TAG, MATCHED_TAG, TRAINING_TAG)
             and target.name == row["file"]
-            and re.fullmatch(r"[a-z0-9_]+[.]hdf5", target.name),
+            and re.fullmatch(pattern, target.name),
             "Invalid demonstration filename",
         )
         url = f"https://{REPO}/releases/download/{release}/{target.name}"
@@ -382,12 +388,26 @@ def fetch_demos(
         root = os.getenv("COLORS_MATCHED_DATA")
     index, files = _plan(spec, _selection(spec, task_id))
     root = release_root(root)
+    return _retrieve(
+        root,
+        index,
+        files,
+        MATCHED_TAG if matched else TAG,
+        source,
+        dry_run,
+        progress,
+        workers,
+    )
+
+
+def _retrieve(root, index, files, tag, source, dry_run, progress, workers):
+    """Install a verified selection, sharing resumable blocks across all editions."""
     require(
         root.suffix.lower() != ".zip" and (not root.exists() or root.is_dir()),
         "Supply a data directory",
     )
-    installed = root / index.name
-    if installed.exists() or installed.is_symlink():
+    installed = root / index.name if index is not None else None
+    if installed is not None and (installed.exists() or installed.is_symlink()):
         require(
             installed.is_file()
             and not installed.is_symlink()
@@ -397,7 +417,7 @@ def fetch_demos(
             f"Different catalog at {installed}. Choose a separate directory using --root.",
         )
     needed = peak = 0
-    pins = None
+    pins = {}
     ranges = {}
     for row in files:
         path = root / row["file"]
@@ -407,10 +427,15 @@ def fetch_demos(
         else:
             row["status"] = "missing"
             if source is None:
-                if pins is None:
-                    filename = "matched-ranges.json" if matched else "ranges.json"
-                    pins = json.loads((RESOURCES / filename).read_text(encoding="utf8"))
-                blocks = ranges[path.name] = _blocks(root, row, pins)
+                origin = row.get("tag", tag)
+                if origin not in pins:
+                    filename = {
+                        TAG: "ranges.json",
+                        MATCHED_TAG: "matched-ranges.json",
+                        TRAINING_TAG: "training-ranges.json",
+                    }[origin]
+                    pins[origin] = json.loads((RESOURCES / filename).read_bytes())
+                blocks = ranges[path.name] = _blocks(root, row, pins[origin])
                 cached = row["cached_bytes"] = sum(b.size for b in blocks if b.cached())
                 needed += row["bytes"] - cached
                 peak = max(peak, needed + row["bytes"])
@@ -422,15 +447,15 @@ def fetch_demos(
         return result
     root.mkdir(parents=True, exist_ok=True)
     require(
-        disk_usage(root).free >= peak + index.stat().st_size,
+        disk_usage(root).free >= peak + (index.stat().st_size if index else 0),
         "Insufficient space for the selected data",
     )
     with TemporaryDirectory(prefix=".fetch-", dir=root) as tmp:
         stage = Path(tmp)
-        release = None
+        releases = {}
 
         def ensure_catalog():
-            if not installed.exists():
+            if installed is not None and not installed.exists():
                 _install(copyfile(index, stage / index.name), installed)
 
         for row in files:
@@ -438,9 +463,12 @@ def fetch_demos(
                 continue
             path = stage / row["file"]
             if source is None:
-                if release is None and row["cached_bytes"] < row["bytes"]:
-                    release = _release(MATCHED_TAG) if matched else _release()
-                _download(path, row, release, progress, ranges[path.name], workers)
+                origin = row.get("tag", tag)
+                if origin not in releases and row["cached_bytes"] < row["bytes"]:
+                    releases[origin] = _release() if origin == TAG else _release(origin)
+                _download(
+                    path, row, releases.get(origin), progress, ranges[path.name], workers
+                )
             else:
                 copyfile(Path(source) / path.name, path)
             _check(path, row)

@@ -1,6 +1,6 @@
 # 训练协议
 
-[English](training-protocols.md) · [数据目录](dataset.md) · [训练示例](../examples/protocol_training.py) · [提交成绩](leaderboard.zh-CN.md)
+[English](training-protocols.md) · [数据目录](classic-training.zh-CN.md) · [训练示例](../examples/protocol_training.py) · [提交成绩](leaderboard.zh-CN.md)
 
 训练前先选定评测目标。每份标准成绩绑定一个目标套件、一个数据版本、一套训练协议和一份策略摘要。
 
@@ -11,27 +11,27 @@
 
 每次 Joint 训练对应一个评测目标。换目标时重新生成清单，按新清单训练。直接拼接六套训练数据得到的权重不能标为 Joint。
 
-## 数据版本 1.0
+## 选择数据版本
 
-v1.1.0 工具使用 7,640 条示教。生成清单只需安装基础包。读取示教需要安装数据依赖并下载相应分片。
+原版 7,640 条示教使用 `edition="1.0"`。扩充版读取器默认使用 `edition="1.2"`，共 20,520 条示教，包含修订的托盘轨迹。生成清单使用安装包内的任务登记表和采集时实际采用的布局，无需仿真、图像或联网。
 
-| 评测目标 | Independent 示教 | Joint 示教 | Joint 初态 |
-| --- | ---: | ---: | ---: |
-| Cubes-Colors | 1,000 | 7,640 | 2,520 |
-| Primitives-Color&Shape | 180 | 764 | 344 |
-| Primitives-Color&Shape&Space | 180 | 2,192 | 1,464 |
-| Primitives-Order | 120 | 7,640 | 2,520 |
-| Primitives-Length | 160 | 7,520 | 2,510 |
-| Primitives-Contrasts | 6,000 | 7,496 | 2,376 |
+| 评测目标 | Independent 1.0 | Joint 1.0 | Independent 1.2 | Joint 1.2 | Joint 1.2 初态数 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cubes-Colors | 1,000 | 7,640 | 3,000 | 20,520 | 5,440 |
+| Primitives-Color&Shape | 180 | 764 | 2,880 | 4,414 | 2,002 |
+| Primitives-Color&Shape&Space | 180 | 2,192 | 2,880 | 13,320 | 3,544 |
+| Primitives-Order | 120 | 7,640 | 2,880 | 20,520 | 5,440 |
+| Primitives-Length | 160 | 7,520 | 2,880 | 17,640 | 5,200 |
+| Primitives-Contrasts | 6,000 | 7,496 | 6,000 | 16,952 | 3,656 |
 
-以 Contrasts 为目标时，Joint 从 7,640 条中排除 144 条，保留 7,496 条。过滤后的指令中没有出现 120 个测试留出组合中的任何一个。
+每行单独选取，不同行可重复使用同一条示教。以 Contrasts 1.2 为例，20,520 条候选中有 2,304 条直接命中留出条件，另有 1,264 条与它们共享初态。保留的 16,952 条中，120 个测试组合的暴露数为 0。
 
 ## 读取清单
 
 ```python
 import colors
 
-plan = colors.training_plan("colors_matched", "joint", edition="1.0")
+plan = colors.training_plan("colors_matched", "joint", edition="1.2")
 plan.write("contrasts-joint.json")
 print(plan.demonstrations, plan.checksum)
 print(plan.manifest()["breakdown"]["colors_pairs"])
@@ -42,11 +42,11 @@ for batch in data.iter_chunks(scene, steps=20, stride=20):
     print(batch["obs"]["language"], batch["actions"].shape)
 ```
 
-如果 Contrasts 文件单独存放，请在调用 `plan.open` 时加上 `original_root="ORIGINAL"`。[训练工具包](https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/COLORS-Training-1.1.0.zip) 提供全部 12 份标准清单与以下示例。
+全部文件在 `DATA` 下时可省略 `original_root`。1.0 的 `root` 指向经典套件目录，若 Contrasts 单独存放，就通过 `original_root` 指定。1.2 的各套文件放入相应子目录，12 个托盘修订文件放入 `DATA/colors_matched`。其他 108 个 Contrasts 文件可以继续从 `ORIGINAL` 读取。
 
 ```sh
 colors-bench train-plan --suite colors_pairs --edition 1.0
-colors-bench train-plan --suite colors_matched --protocol joint --edition 1.0 --out plan.json
+colors-bench train-plan --suite colors_matched --protocol joint --edition 1.2 --out plan.json
 python -m examples.protocol_training --plan plan.json --root DATA --single
 ```
 
@@ -54,7 +54,7 @@ python -m examples.protocol_training --plan plan.json --root DATA --single
 
 用 `colors.read_training_plan("plan.json")` 从冻结的登记表重建清单。读取器核对目标、数据版本、训练来源、受保护的评测回合、任务绑定和保留顺序。手工改动后即使重算摘要也会被拒绝。逐条读取和批量读取都核对实际任务与选定引用是否一致。
 
-每条引用为 `(source, task_id, demo_id)`。通过 `data.refs()` 或 `data.scene_refs()` 遍历，然后调用 `data.open_demo(*ref)`、`data.get_demo_task(*ref)` 或 `data.same_scene(*ref)`。同一 HDF5 文件里可能同时有已保留和已排除的行，训练时始终通过清单读取。
+每条引用为 `(source, task_id, demo_id)`。通过 `data.refs()` 或 `data.scene_refs()` 遍历，然后调用 `data.open_demo(*ref)`、`data.get_demo_task(*ref)` 或 `data.same_scene(*ref)`。同一 HDF5 文件里可能同时有已保留和已排除的行，训练时始终通过清单读取。底层 `load_training` 仍按两个编号读取一个套件的完整训练集。
 
 ## 留出规则
 

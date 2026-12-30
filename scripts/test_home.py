@@ -159,7 +159,7 @@ def check_packages(page):
         code = page.inner_text("#install-code")
         spec = "" if key == "base" else f"[{key}]"
         assert f'pip install "colors-bench{spec} @ ' in code
-        assert "v1.1.0/colors_bench-1.1.0-py3-none-any.whl" in code
+        assert "v1.2.0/colors_bench-1.2.0-py3-none-any.whl" in code
         if key == "sim":
             assert "doctor --sim" in code
         if key == "data":
@@ -180,6 +180,43 @@ def check_downloads(page):
     page.locator("#download-data").click()
     assert page.locator("#data-dialog").is_visible()
     assert page.locator("#data-suite option").count() == 6
+    assert page.input_value("#data-edition") == "1.2"
+    assert "150 demos" in page.inner_text("#data-size")
+    assert "--edition 1.2 --shard 0 --root DATA" in page.inner_text("#data-command")
+    page.select_option("#data-suite", "colors_matched")
+    page.select_option("#data-file", "9")
+    assert page.get_attribute("#file-link", "href").endswith(
+        "/v1.2.0/colors_matched-tray-1.1-009.hdf5"
+    )
+    page.select_option("#data-file", "10")
+    assert page.get_attribute("#file-link", "href").endswith(
+        "/v1.0.0/colors_matched_10_demo.hdf5"
+    )
+    page.locator('[data-scope="suite"]').click()
+    assert page.is_visible("#tray-upgrade")
+    assert "6,000 demos" in page.inner_text("#data-size")
+    page.locator("#tray-upgrade summary").click()
+    page.locator("#copy-update").click()
+    assert "--updates --root DATA" in page.evaluate("window.copied")
+    page.locator('[data-scope="all"]').click()
+    assert page.inner_text("#data-size") == "20,520 demos · 328 files · 49.35 GB"
+    assert page.inner_text("#data-command").count("--edition 1.2 --all --root DATA") == 6
+    page.locator("#data-browser summary").click()
+    rows = page.evaluate("PORTAL.suites.flatMap(s=>TRAINING[s.id]?.files || [])")
+    base = page.evaluate("PORTAL.release + '/releases/download/'")
+    urls = [base + r["tag"] + "/" + r["file"] for r in rows]
+    assert len(set(urls)) == 328 and sum("/v1.2.0/" in u for u in urls) == 220
+    assert page.locator("#data-files a").evaluate_all("els=>els.map(a=>a.href)") == urls
+    hashes = [f"{r['sha256']}  {r['file']}" for r in rows]
+    for selector, expected in (("#url-list", urls), ("#checksum-list", hashes)):
+        with page.expect_download() as event:
+            page.locator(selector).click()
+        assert event.value.path().read_text(encoding="utf8").splitlines() == expected
+    fits(page)
+    page.locator("#data-browser summary").click()
+    page.locator('[data-scope="file"]').click()
+    page.select_option("#data-suite", "CUBES-COLORS")
+    page.select_option("#data-edition", "1.0")
     assert "50 demos" in page.inner_text("#data-size")
     page.locator("#copy-url").click()
     assert page.evaluate("copied === document.querySelector('#file-link').href")
@@ -222,7 +259,7 @@ def check_downloads(page):
     page.locator('[data-scope="all"]').click()
     assert page.locator("#split-advice").is_visible()
     assert "101 of the 120" in page.inner_text("#split-advice")
-    assert page.get_attribute("#mix-guide", "href") == "matched.md#training-coverage"
+    assert page.get_attribute("#mix-guide", "href") == "training-protocols.md"
     assert page.inner_text("#data-size") == "7,640 demos · 186 files · 16.34 GB"
     assert page.inner_text("#data-command").count(" --all") == 6
     assert page.inner_text("#import-command").count(" --source . --root .") == 6
@@ -242,6 +279,7 @@ def check_downloads(page):
     fits(page)
     page.keyboard.press("Escape")
     assert page.evaluate("document.activeElement.id === 'download-data'")
+    page.select_option("#data-edition", "1.2", force=True)
 
 
 def check_kit(page, suite, *, chinese=False):
@@ -351,7 +389,7 @@ def check_props(page):
 
 def check_suites(page):
     assert page.locator("#suites button").count() == 9
-    assert "7,640" in page.inner_text("#overview")
+    assert "20,520" in page.inner_text("#overview")
     for i in range(9):
         select_suite(page, i)
         suite = page.evaluate("i => PORTAL.suites[i]", i)
@@ -361,6 +399,7 @@ def check_suites(page):
         assert page.locator("#suites button").nth(i).text_content() == suite["name"]
         assert page.inner_text("#suite-title") == suite["name"]
         if suite["demonstrations"]:
+            suite["demonstrations"] = page.evaluate("k=>TRAINING[k].demonstrations", suite["id"])
             n = suite["splits"]["train"]
             count = page.inner_text("#count")
             assert count.startswith(f"{suite['demonstrations']:,} demos · {n} ")
@@ -452,7 +491,7 @@ def check_suites(page):
                 page.locator("#suite-download").click()
                 assert page.locator("#data-suite").input_value() == suite["id"]
                 assert page.inner_text("#data-title") == "下载训练数据"
-                assert "180 条示教" in page.inner_text("#data-size")
+                assert "2,880 条示教" in page.inner_text("#data-size")
                 fits(page)
                 page.keyboard.press("Escape")
                 assert page.inner_text("#aim") == suite["aim"]
@@ -488,6 +527,7 @@ def check_handoff(page, errors):
     assert "get_task(19)" in page.inner_text("#snippet")
     last.first.click()
     assert page.locator("#data-dialog").is_visible()
+    assert page.input_value("#data-edition") == "1.0"
     assert page.locator("#data-file").input_value() == "19"
     assert page.get_attribute("#file-link", "href").endswith("/cubes_19_demo.hdf5")
     page.keyboard.press("Escape")
@@ -617,7 +657,7 @@ def check_study_links(browser):
     assert page.input_value("#data-suite") == "colors_matched"
     page.locator('[data-scope="all"]').click()
     assert "101 种" in page.inner_text("#split-advice")
-    assert page.get_attribute("#mix-guide", "href") == "matched.md#训练覆盖"
+    assert page.get_attribute("#mix-guide", "href") == "training-protocols.zh-CN.md"
     fits(page)
     page.locator('[data-scope="file"]').click()
     assert not page.is_visible("#split-advice")

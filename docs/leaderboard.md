@@ -2,6 +2,8 @@
 
 [简体中文](leaderboard.zh-CN.md) · [Training protocols](training-protocols.md)
 
+Data edition 1.2 uses the same evaluation episodes as edition 1.0. Select the edition recorded in the training plan when submitting.
+
 A leaderboard compares runs with the **same suite, training data edition and protocol**. Independent and Joint have separate rankings. Joint uses the six-source plan filtered for that target. The primary metric is the fraction of episodes that satisfy both process and terminal checks. All scheduled episodes count, including policy errors. Ties share a rank, so two first-place results are followed by third place.
 
 | Suite | Ranked episodes | Control shown alongside |

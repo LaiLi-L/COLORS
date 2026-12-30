@@ -35,11 +35,11 @@ print(len(colors.evaluation_plan(name)))
 
 ## 合并训练集前先查重
 
-标准结果使用各套件自己的训练分区。混合训练会改变哪些组合在测试前已经出现。以下命令在本地查询所选训练分区的示教清单。
+[Independent 和 Joint](training-protocols.zh-CN.md) 分开计分。Independent 使用目标套件自身的训练分区。Joint 按评测目标从六套示教中去除冲突的整组初态。以下命令检查过滤前的重叠，再为指定目标生成训练清单。
 
 ```sh
-colors-bench check-mix --suite colors_pairs --train colors_pairs colors_core
-colors-bench check-mix --suite colors_length --train colors_length colors_order_language --json
+colors-bench check-mix --edition 1.2 --suite colors_pairs --train colors_pairs colors_core
+colors-bench train-plan --edition 1.2 --suite colors_pairs --protocol joint --out pairs.json
 ```
 
 例如，单独使用 `colors_pairs` 时，六个测试配对都从训练场景中留出。加入 `colors_core` 的训练分区后，这六个配对都能在训练中看到。选择训练集时可据此区分已见组合和新组合。

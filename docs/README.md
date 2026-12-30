@@ -1,9 +1,10 @@
 # COLORS 使用指南
 
-[English](../README.md) · [项目首页](../README.zh-CN.md) · [下载](https://github.com/LaiLi-L/COLORS/releases/tag/v1.1.0) · [本地预览](index.html)
+[English](../README.md) · [项目首页](../README.zh-CN.md) · [下载](https://github.com/LaiLi-L/COLORS/releases/tag/v1.2.0) · [本地预览](index.html)
 
 | 使用场景 | 入口 |
 | --- | --- |
+| 下载 1.2 示教 | [分片、相机与动作窗口](classic-training.zh-CN.md) |
 | 选择训练数据 | [Independent 与 Joint](training-protocols.zh-CN.md) |
 | 提交模型成绩 | [排行榜](https://laili-l.github.io/COLORS/#leaderboard) · [审核与排名](leaderboard.zh-CN.md) |
 | 浏览任务，跨套件编辑场景，生成多任务对照 | 用浏览器打开 [COLORS Studio Beta](downloads/COLORS-Studio-Web.html) · [任务集使用说明](studio.md#中文说明) |

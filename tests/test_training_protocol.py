@@ -1,4 +1,4 @@
-"""Suite holdouts, complete scene groups and guarded access."""
+"""Cross-release holdouts, complete scene groups and guarded access."""
 
 from contextlib import contextmanager
 from dataclasses import replace
@@ -11,13 +11,19 @@ import colors
 from colors.cli import main
 from colors.matched import NAME as MATCHED
 from colors.station import digest
-from colors.training_protocol import CUBES, PAIRS, CORE, ORDER, LENGTH
+from colors.training_design import CUBES, PAIRS, CORE, ORDER, LENGTH
 from colors.training_protocol import SOURCES, _guard, _Row
 
 
 @pytest.mark.parametrize(
     ("edition", "single", "counts", "groups"),
     [
+        (
+            "1.2",
+            [3000, 2880, 2880, 2880, 2880, 6000],
+            [20520, 4414, 13320, 20520, 17640, 16952],
+            [5440, 2002, 3544, 5440, 5200, 3656],
+        ),
         (
             "1.0",
             [1000, 180, 180, 120, 160, 6000],
@@ -61,14 +67,14 @@ def test_frozen_counts_and_complete_target(edition, single, counts, groups):
 def test_explicit_refs_never_bypass_a_group_exclusion(tmp_path):
     plan = colors.training_plan(MATCHED, "joint")
     breakdown = plan.manifest()["breakdown"]
-    assert sum(r["direct"] for r in breakdown.values()) == 144
-    assert sum(r["companions"] for r in breakdown.values()) == 0
-    assert breakdown[CORE]["kept"] == 106 and breakdown[PAIRS]["kept"] == 110
+    assert sum(r["direct"] for r in breakdown.values()) == 2304
+    assert sum(r["companions"] for r in breakdown.values()) == 1264
+    assert breakdown[CORE]["kept"] == 904 and breakdown[PAIRS]["kept"] == 1288
     view = plan.open(root=tmp_path)
-    assert len(view) == 7496
+    assert len(view) == 16952
     witness = (PAIRS, 144, 0)
     whole = colors.training_plan(PAIRS).open(root=tmp_path).same_scene(*witness)
-    assert len(whole) == 1
+    assert len(whole) == 2
     for blocked in (
         *whole,
         (CORE, -1, 0),
@@ -152,7 +158,7 @@ def test_recompute_instead_of_trusting_imports(tmp_path, capsys):
     plan = colors.read_training_plan(path)
     assert receipt == plan.manifest()
     assert plan == colors.training_plan(MATCHED, "joint", sources=[PAIRS, MATCHED])
-    assert plan.demonstrations == 6110 and plan.sources == (PAIRS, MATCHED)
+    assert plan.demonstrations == 7288 and plan.sources == (PAIRS, MATCHED)
     with pytest.raises(FileExistsError):
         plan.write(path)
     receipt["kept"] += 1
@@ -172,7 +178,9 @@ def test_manifest_and_observation_are_bound_even_without_file_hashing(
     view = plan.open(root=tmp_path)
     ref = next(view.refs())
     reader = view._reader(CUBES)
-    wrong = reader.get_demo_task(1, 0)
+    from colors.training_design import scenes
+
+    wrong = scenes(CUBES)[0].prompts(1)[0]
 
     @contextmanager
     def wrong_demo(*args, **kwargs):
@@ -208,26 +216,31 @@ def test_evaluation_binding_and_legacy_runs(tmp_path):
         colors.audit_evaluation(tmp_path)
 
 
-def test_published_binding_rejects_unknown_editions():
-    plan = colors.training_plan(MATCHED, "joint")
-    assert plan.edition == "1.0"
-    assert plan.checksum == "db892ea56d45bc6f10173470bd52a6ec4186bc814da55303db736f8220017c1e"
+def test_installed_check_mix_matches_registered_protocol_before_filtering(capsys):
+    main(
+        [
+            "check-mix", "--edition", "1.2", "--suite", MATCHED, "--train", *SOURCES, "--json"
+        ]
+    )
+    raw = json.loads(capsys.readouterr().out)
+    plan = colors.training_plan(MATCHED, "joint").manifest()
+    assert raw["exposed"] == plan["test_exposed_before"] == 101
+    assert raw["held_out"] == plan["held_out"] == 120
+    assert sum(x["episodes"] for x in raw["sources"].values()) == 20520
+    assert plan["test_exposed_after"] == 0
     with pytest.raises(ValueError, match="edition"):
-        colors.training_plan(MATCHED, "joint", edition="9.9")
+        colors.check_mixture(MATCHED, SOURCES, edition="1.1")
+    with pytest.raises(ValueError, match="edition"):
+        colors.check_mixture(MATCHED, SOURCES, edition="1.2", classic_plan="custom.json")
 
 
-def test_complete_shard_read_when_data_installed():
-    import os
-
-    if not all(os.environ.get(k) for k in ("COLORS_DATA", "COLORS_MATCHED_DATA")):
-        pytest.skip("Requires the six demonstration suites")
-    from examples.protocol_training import first_resets, batches
-
-    plan = colors.training_plan(MATCHED, "joint")
-    view = plan.open()
-    refs = [group[0] for group in first_resets(view)]
-    assert tuple(r[0] for r in refs) == SOURCES
-    for ref, batch in zip(refs, batches(view, refs=refs, wrist=True), strict=True):
-        assert batch["action"].shape[1:] == (20, 7)
-        assert batch["language"][0] == view.get_demo_task(*ref).language
-        assert (~batch["action_is_pad"]).any()
+def test_joint_is_versioned_and_preserves_the_original_selection():
+    original = colors.training_plan(MATCHED, "joint", edition="1.0")
+    current = colors.training_plan(MATCHED, "joint", edition="1.2")
+    assert original.checksum == (
+        "db892ea56d45bc6f10173470bd52a6ec4186bc814da55303db736f8220017c1e"
+    )
+    assert current == colors.training_plan(MATCHED, "joint")
+    assert current.checksum != original.checksum
+    with pytest.raises(ValueError, match="edition"):
+        colors.training_plan(MATCHED, "joint", edition="1.1")

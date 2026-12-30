@@ -26,7 +26,7 @@ Start here
   doctor              Check the installation, optionally with --sim
 
 Training data
-  fetch               Retrieve a checked shard by training task ID
+  fetch               Retrieve a shard, a suite or the Contrasts tray updates
   demos               Locate or verify HDF5 files
   materialize         Export one Primitives-Contrasts demo with 20 Hz RGB
   replay-demo         Run recorded actions and compare states and both cameras
@@ -146,8 +146,8 @@ def parser():
     plan.add_argument(
         "--edition",
         choices=EDITIONS,
-        default="1.0",
-        help="training data edition (default: 1.0)",
+        default="1.2",
+        help="1.0 for the original data, 1.2 for the expanded collection",
     )
     plan.add_argument(
         "--sources",
@@ -163,6 +163,13 @@ def parser():
         "check-mix", help="check complete training splits against test holdouts"
     )
     mix.add_argument("--suite", type=suite_name, choices=TARGETS, required=True)
+    version = mix.add_mutually_exclusive_group()
+    version.add_argument(
+        "--edition", choices=EDITIONS, help="training data edition (default: 1.0)"
+    )
+    version.add_argument(
+        "--classic-plan", help="custom training plan JSON for the five classic suites"
+    )
     mix.add_argument(
         "--train",
         nargs="+",
@@ -189,15 +196,22 @@ def parser():
         default=CUBES,
         choices=list_suites(category="benchmark", series="all"),
     )
+    fetch.add_argument(
+        "--edition", choices=EDITIONS, help="1.0 by task, 1.2 by shard or update"
+    )
     select = fetch.add_mutually_exclusive_group(required=True)
-    select.add_argument("--task-id", type=int, help="training task to include")
+    select.add_argument("--task-id", type=int, help="data 1.0 training task")
+    select.add_argument("--shard", type=int, help="data 1.2 shard, numbered from 0")
+    select.add_argument(
+        "--updates", action="store_true", help="only the 12 revised Contrasts files"
+    )
     select.add_argument(
         "--all", action="store_true", help="get all training files for this suite"
     )
     fetch.add_argument(
         "--root",
         type=Path,
-        help="destination, defaults to COLORS_DATA or runs/demonstrations",
+        help="destination, defaults to COLORS_DATA (1.0) or COLORS_TRAINING_DATA (1.2)",
     )
     fetch.add_argument(
         "--source",
@@ -875,7 +889,9 @@ def execute(a):
     elif a.command == "check-mix":
         from .mixture import check_mixture
 
-        report = check_mixture(a.suite, a.train)
+        report = check_mixture(
+            a.suite, a.train, edition=a.edition, classic_plan=a.classic_plan
+        )
         if a.json:
             print(json.dumps(report, indent=2))
         else:
@@ -962,15 +978,28 @@ def execute(a):
             )
 
         try:
-            result = fetch_demos(
-                a.suite,
-                a.task_id,
+            options = dict(
                 root=a.root,
                 source=a.source,
                 dry_run=a.dry_run,
                 progress=progress,
                 workers=a.workers,
             )
+            edition = a.edition or (
+                "1.2" if a.shard is not None or a.updates else "1.0"
+            )
+            if edition == "1.2":
+                from .training_fetch import fetch_training
+
+                if a.task_id is not None:
+                    raise ValueError("Data 1.2 uses --shard or --all")
+                result = fetch_training(
+                    a.suite, a.shard, updates_only=a.updates, **options
+                )
+            else:
+                if a.shard is not None or a.updates:
+                    raise ValueError("Data 1.0 uses --task-id or --all")
+                result = fetch_demos(a.suite, a.task_id, **options)
         except OSError as exc:
             raise ValueError(str(exc)) from exc
         for row in result["files"]:

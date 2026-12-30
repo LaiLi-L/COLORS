@@ -1,5 +1,9 @@
 # 训练示教
 
+This guide describes data edition 1.0. For 1.2, see [training data](classic-training.md) and [training protocols](training-protocols.md).
+
+本页说明数据版 1.0。数据版 1.2 请看[示教读取](classic-training.zh-CN.md)和[训练协议](training-protocols.zh-CN.md)。
+
 [配对系列的双频相机与控制步](matched.md) · [经典系列的时间窗口与同图采样](sampling.md)
 
 [安装](getting-started.md) · [套件与分区](benchmark-roadmap.md) · [读取示例](../examples/read_demos.py) · [接入评测](evaluation.md)

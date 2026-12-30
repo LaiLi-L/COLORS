@@ -1,5 +1,9 @@
 # Training windows · 训练窗口
 
+This page covers data edition 1.0. See [training data 1.2](classic-training.md) for the new collection and [training plans](training-protocols.md) for both editions.
+
+本页对应数据版 1.0。另见[数据版 1.2](classic-training.zh-CN.md)和[两版训练协议](training-protocols.zh-CN.md)。
+
 [Training data](dataset.md) · [Evaluation](evaluation.md) · [中文说明](#中文说明)
 
 For a single reader across all six training suites, see [PyTorch action chunks](action-chunks.md). For several prompts on one Primitives-Contrasts layout, see [paired training batches](matched.md#paired-training-batches).
@@ -63,7 +67,7 @@ assert sum(r.start == 0 for r in refs) == 16
 
 Use the mean loss over valid steps in each window, then average windows if each window should carry equal weight. Record the seed, epoch, window width, visit count and sampling method with the training run.
 
-Standard evaluations use each suite’s own training split. When given several suite names, `TrainingSampler` checks each relevant holdout with `colors.check_mixture`. Overlap raises an error by default. For a separately reported mixed-data experiment, inspect the exposure first, explicitly set `allow_overlap=True` and retain `sampler.mixtures`. Exposure checks cover complete registered splits. They do not account for external pretraining data.
+Independent uses each suite’s own training split. For Joint, construct a [target-specific plan](training-protocols.md) and read through that plan. When given several suite names, `TrainingSampler` checks each relevant holdout with `colors.check_mixture`. Overlap raises an error by default. For a separately reported mixed-data experiment, inspect the exposure first, explicitly set `allow_overlap=True` and retain `sampler.mixtures`. Exposure checks cover complete registered splits. They do not account for external pretraining data.
 
 ## Compare four instructions from the same reset
 
@@ -106,4 +110,4 @@ for ref, sample in read_windows(refs[:1]):
 
 同图四问使用 `contrasts`，每次选用 Order 或 Length 其中一套。Order 有 30 组四步指令，Length 有 10 组单步与 30 组双步指令。每组四条指令共享初始布局，操作步数相同，每个操作位置都能覆盖四个物体。读取时 `read_contrasts` 对照真实起点图像和本体状态，指定 `wrist=True` 时一并检查腕部相机和末端位姿。首个动作之后各条轨迹可以分开。
 
-训练器按 `[start, stop)` 读取原始数据，只在真实末尾返回 `terminal`。分块预测时不要给模型输入未来图像、未来状态或回合编号。多套件混训前先查 [留出组合暴露](benchmark-roadmap.md)。默认拒绝有留出冲突的组合，另列实验时才显式设置 `allow_overlap=True` 并保留检查结果。
+训练器按 `[start, stop)` 读取原始数据，只在真实末尾返回 `terminal`。分块预测时不要给模型输入未来图像、未来状态或回合编号。标准 Joint 训练使用[目标清单](training-protocols.zh-CN.md)。另做多套件混训实验前先查 [留出组合暴露](benchmark-roadmap.md)。默认拒绝有留出冲突的组合，另列实验时才显式设置 `allow_overlap=True` 并保留检查结果。

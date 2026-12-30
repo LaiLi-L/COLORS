@@ -123,6 +123,12 @@ def _validate_trace(arrays):
 
 def write_episode(g, task, tid, physics, cameras, *, dense=None):
     arrays, views = _source(task, physics, cameras)
+    full = None if dense is None else _source(task, physics, dense, dense=True)[1]
+    return write_record(g, task, tid, arrays, views, full=full)
+
+
+def write_record(g, task, tid, arrays, views, *, full=None):
+    """Write one verified motion and its registered 1 Hz and optional 20 Hz views."""
     proprio = _validate_trace(arrays)
     states, pose, actions = (arrays[k] for k in ("states", "pose", "actions"))
     g.attrs.update(
@@ -164,8 +170,7 @@ def write_episode(g, task, tid, physics, cameras, *, dense=None):
         views={k: _array_id(v) for k, v in views.items()},
         arrays={k: _array_id(v) for k, v in arrays.items()},
     )
-    if dense is not None:
-        _, full = _source(task, physics, dense, dense=True)
+    if full is not None:
         proof["dense"] = {}
         for k, seq in full.items():
             require(

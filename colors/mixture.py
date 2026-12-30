@@ -34,9 +34,11 @@ def _training(source):
             yield i, j, suite.get_demo_task(i, j)
 
 
-def check_mixture(suite, train):
+def check_mixture(suite, train, *, edition=None, classic_plan=None):
     """Check semantic exposure in the release plans, without accessing robot data.
 
+    Select edition="1.2" to inspect the expanded collection. The default is
+    the original training registry. A custom classic_plan selects its own files.
     Counts use distinct held-out keys. Each hit retains the first training demo
     and one test episode with the same key. A match need not have the same pixels.
     """
@@ -49,6 +51,20 @@ def check_mixture(suite, train):
         and set(train) <= set(list_suites(category="benchmark", series="all")),
         "Expected distinct training suites",
     )
+    require(edition in (None, "1.0", "1.2"), "Unknown training data edition")
+    require(
+        edition is None or classic_plan is None,
+        "Choose a registered data edition or a custom plan",
+    )
+    if edition == "1.2":
+        from pathlib import Path
+
+        classic_plan = Path(__file__).with_name("resources") / "classic-plan.json"
+    catalog = None
+    if classic_plan is not None:
+        from .training_design import COPIES, read_plan, planned_tasks
+
+        catalog = read_plan(classic_plan)
     pairs = suite == "colors_pairs"
     length = suite == "colors_length"
     goals, layouts = {}, {}
@@ -62,7 +78,13 @@ def check_mixture(suite, train):
     for source in train:
         hits, segments, scenes = {}, {}, {}
         episodes = too_long = 0
-        for i, j, t in _training(source):
+        if catalog is not None and source in COPIES:
+            tasks = planned_tasks(catalog, source)
+            expected = len(load(source, split="train")) * COPIES[source]
+        else:
+            tasks = _training(source)
+            expected = describe(source).demonstrations
+        for i, j, t in tasks:
             visible, plan, layout = _attributes(t)
             episodes += 1
             ref = dict(task_id=i, demo_id=j, episode_id=t.episode_id)
@@ -83,7 +105,7 @@ def check_mixture(suite, train):
                                     **ref, test_episode=goals[key], key=key, start=start
                                 ),
                             )
-        require(episodes == describe(source).demonstrations, "Incomplete training plan")
+        require(episodes == expected, "Incomplete training plan")
         total.update(hits)
         overlap |= bool(hits or scenes or too_long)
         sources[source] = dict(
@@ -99,7 +121,7 @@ def check_mixture(suite, train):
                 including_contiguous_segments=len(hits.keys() | segments.keys()),
                 segment_witnesses=[segments[k] for k in sorted(segments)],
             )
-    return dict(
+    result = dict(
         suite=suite,
         split="test",
         unit="visible_color_shape" if pairs else "ordered_target_plan",
@@ -108,3 +130,8 @@ def check_mixture(suite, train):
         overlap=overlap,
         sources=sources,
     )
+    if catalog is not None:
+        result.update(
+            classic_version=catalog["version"], classic_checksum=catalog["checksum"]
+        )
+    return result

@@ -13,9 +13,11 @@ from .assessment import evaluation_plan
 from .runner import audit_evaluation, evaluate_suite
 from .task_config import load_task, load_task_set, task_reference
 from .fetch import fetch_demos
+from .training import load_training
+from .training_fetch import fetch_training, training_files
 from .training_protocol import read_training_plan, training_plan
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 
 def compare(task, axis):
@@ -27,6 +29,9 @@ def compare(task, axis):
 
 __all__ = [
     "load",
+    "load_training",
+    "fetch_training",
+    "training_files",
     "training_plan",
     "read_training_plan",
     "compare",

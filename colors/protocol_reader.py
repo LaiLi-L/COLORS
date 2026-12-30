@@ -9,37 +9,11 @@ from .demo_reader import _integer
 from .matched import NAME as MATCHED
 from .protocol import require
 from .station import HZ, digest
+from .training import Training, _iter_chunks, _original_directory, load_training
 
 
-def _stamp(path):
-    try:
-        stat = path.stat()
-    except FileNotFoundError:
-        return None
-    return stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
-
-
-def _iter_chunks(view, refs, steps, stride, wrist, trim_hold, verify):
-    """Verify each unchanged file once per pass."""
-    seen = {}
-    for ref in refs:
-        ref = tuple(ref)
-        path, _ = view.location(*ref)
-        if verify:
-            stamp = (_stamp(path), _stamp(view._evidence(path, *ref)))
-        with view.open_demo(*ref, verify=verify and seen.get(path) != stamp) as reader:
-            batch = reader.chunks(
-                steps, stride=stride, wrist=wrist, trim_hold=trim_hold
-            )
-        if verify:
-            seen[path] = stamp
-        source, tid, did = ref
-        batch["source"] = source
-        yield {"task_id": tid, "demo_id": did, **batch}
-
-
-class _Original:
-    """Read the registered files for a single suite."""
+class _Original(Training):
+    """Adapt the original 1.0 files without selecting any revised tray files."""
 
     def __init__(self, name, root):
         from .cube_data import demo_root, release_root
@@ -49,8 +23,7 @@ class _Original:
         if name == MATCHED and root is None:
             root = os.environ.get("COLORS_MATCHED_DATA")
         self.root = demo_root(root) if name == CUBES else release_root(root)
-        if (self.root / name).is_dir():
-            self.root = self.root / name
+        self.root = _original_directory(self.root, name)
 
     def location(self, task_id, demo_id):
         from .cube_data import is_archive, task_file
@@ -73,7 +46,7 @@ class _Original:
 
         name = {CUBES: "index.json", MATCHED: MATCHED_INDEX}.get(self.name, INDEX)
         index = path.parent / name
-        return index if index.is_file() else path.with_suffix(".json")
+        return index if index.is_file() else super()._evidence(path)
 
 
 class ProtocolReader:
@@ -114,9 +87,13 @@ class ProtocolReader:
     def _reader(self, source):
         if source not in self._readers:
             original = self._original if source == MATCHED else None
-            self._readers[source] = _Original(
-                source, original if original is not None else self._root
-            )
+            if self.plan.edition == "1.0":
+                reader = _Original(
+                    source, original if original is not None else self._root
+                )
+            else:
+                reader = load_training(source, root=self._root, original_root=original)
+            self._readers[source] = reader
         return self._readers[source]
 
     def same_scene(self, source, task_id, demo_id):
@@ -126,8 +103,13 @@ class ProtocolReader:
         return self._reader(source)._evidence(path)
 
     def _resolve(self, source, task_id, demo_id):
+        from .matched_tray import TASKS
+
         ref = self._ref(source, task_id, demo_id)
-        return ref, self._reader(source)
+        reader = self._reader(source)
+        if source == MATCHED and self.plan.edition == "1.2" and ref[1] in TASKS:
+            require(reader.revised_tray, "Edition 1.2 requires the revised tray files")
+        return ref, reader
 
     def location(self, source, task_id, demo_id):
         ref, reader = self._resolve(source, task_id, demo_id)

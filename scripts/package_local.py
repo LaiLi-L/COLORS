@@ -51,7 +51,7 @@ SOURCE = {
     "tests": {".py"},
     "leaderboard/verified": {".json"},
 }
-NOTE = """COLORS Benchmark 1.1.0
+NOTE = """COLORS Benchmark 1.2.0
 
 Open README.md for setup, examples, data downloads and evaluation.
 中文说明见 README.zh-CN.md。用浏览器打开 docs/index.html 查看项目和离线示例。
@@ -59,15 +59,14 @@ Open README.md for setup, examples, data downloads and evaluation.
 docs/matched.md 介绍 Primitives-Contrasts 的对照协议、采样和相机时间轴。
 docs/benchmark-roadmap.md 介绍各套任务的划分和计分方法。
 包内有源码、示例、协议、测试、安装脚本、依赖锁、文档及 wheel。
-将 COLORS_DATA 指向示教目录。六套基准均可用 colors-bench fetch 按训练任务下载。
+数据版 1.2 的六套训练数据按分片下载。可用 COLORS_TRAINING_DATA 统一指定根目录。
 SHA256SUMS 列出包内各文件的校验值。
 
 按需读取训练示教
     python -m pip install ".[data]"
-    colors-bench fetch --suite CUBES-COLORS --task-id 0
-    如已下载 HDF5，可在 fetch 命令后加 --source 并指定文件夹。
-    colors-bench demos --suite CUBES-COLORS --task-id 0 --verify
-    见 docs/dataset.md。
+    colors-bench fetch --suite CUBES-COLORS --edition 1.2 --shard 0 --root DATA
+    python -m examples.training_windows --root DATA
+    见 docs/classic-training.zh-CN.md。使用原版 1.0 文件时参见 docs/dataset.md。
 
 轻量试用
     uv sync --frozen
@@ -110,6 +109,9 @@ def source_paths(root):
         ):
             raise ValueError("Invalid source path")
         parent = path.parent.as_posix()
+        if name == "docs/downloads/COLORS-One-Scene.zip":
+            result[name] = root / path
+            continue
         if parent == "docs/downloads/props":
             if not re.fullmatch(r"[a-zA-Z0-9_-]+-(stl|step)\.zip", path.name):
                 continue

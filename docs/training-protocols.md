@@ -1,6 +1,6 @@
 # Training protocols
 
-[简体中文](training-protocols.zh-CN.md) · [Data layout](dataset.md) · [Training example](../examples/protocol_training.py) · [Submit a result](leaderboard.md)
+[简体中文](training-protocols.zh-CN.md) · [Data layout](classic-training.md) · [Training example](../examples/protocol_training.py) · [Submit a result](leaderboard.md)
 
 Choose the evaluation suite before training. Each standard result is identified by the target suite, data edition, training protocol and policy digest.
 
@@ -11,27 +11,27 @@ Choose the evaluation suite before training. Each standard result is identified 
 
 A Joint run answers one target's generalization question. For another target, construct its plan and train under that plan. A checkpoint trained on an unrestricted concatenation cannot be relabeled as Joint.
 
-## Data edition 1.0
+## Choose the data edition
 
-The v1.1.0 tools work with 7,640 demonstrations. Build a plan offline with the base package. To read the selected demonstrations, install the data dependencies and download the corresponding files.
+Use `edition="1.0"` with the original 7,640 demonstrations. The expanded reader defaults to `edition="1.2"` for the 20,520 demonstrations with revised tray trajectories. Planning uses the installed registry and accepted layout attempts. It needs no simulation, camera files or network access.
 
-| Evaluation target | Independent demos | Joint demos | Joint resets |
-| --- | ---: | ---: | ---: |
-| Cubes-Colors | 1,000 | 7,640 | 2,520 |
-| Primitives-Color&Shape | 180 | 764 | 344 |
-| Primitives-Color&Shape&Space | 180 | 2,192 | 1,464 |
-| Primitives-Order | 120 | 7,640 | 2,520 |
-| Primitives-Length | 160 | 7,520 | 2,510 |
-| Primitives-Contrasts | 6,000 | 7,496 | 2,376 |
+| Evaluation target | Independent 1.0 | Joint 1.0 | Independent 1.2 | Joint 1.2 | Joint 1.2 resets |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cubes-Colors | 1,000 | 7,640 | 3,000 | 20,520 | 5,440 |
+| Primitives-Color&Shape | 180 | 764 | 2,880 | 4,414 | 2,002 |
+| Primitives-Color&Shape&Space | 180 | 2,192 | 2,880 | 13,320 | 3,544 |
+| Primitives-Order | 120 | 7,640 | 2,880 | 20,520 | 5,440 |
+| Primitives-Length | 160 | 7,520 | 2,880 | 17,640 | 5,200 |
+| Primitives-Contrasts | 6,000 | 7,496 | 6,000 | 16,952 | 3,656 |
 
-For Contrasts, Joint excludes 144 of the 7,640 demonstrations. The remaining 7,496 contain none of the 120 held-out test combinations in their commanded steps.
+Each row is a separate selection. Joint selections can reuse demonstrations. For example, the Contrasts 1.2 selection starts from 20,520 demonstrations. Direct matches remove 2,304. Another 1,264 share those resets. The remaining 16,952 contain none of the 120 test combinations.
 
 ## Read a training plan
 
 ```python
 import colors
 
-plan = colors.training_plan("colors_matched", "joint", edition="1.0")
+plan = colors.training_plan("colors_matched", "joint", edition="1.2")
 plan.write("contrasts-joint.json")
 print(plan.demonstrations, plan.checksum)
 print(plan.manifest()["breakdown"]["colors_pairs"])
@@ -42,11 +42,11 @@ for batch in data.iter_chunks(scene, steps=20, stride=20):
     print(batch["obs"]["language"], batch["actions"].shape)
 ```
 
-If you store Contrasts separately, pass `original_root="ORIGINAL"` to `plan.open`. The [training kit](https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/COLORS-Training-1.1.0.zip) includes all 12 standard plans and the example below.
+Omit `original_root` when all files are under `DATA`. For 1.0 use the original classic data folder and, if separate, the Contrasts folder as `original_root`. For 1.2 put the expanded files in their suite folders, including the 12 revised tray shards in `DATA/colors_matched`. The other 108 Contrasts shards may remain in `ORIGINAL`.
 
 ```sh
 colors-bench train-plan --suite colors_pairs --edition 1.0
-colors-bench train-plan --suite colors_matched --protocol joint --edition 1.0 --out plan.json
+colors-bench train-plan --suite colors_matched --protocol joint --edition 1.2 --out plan.json
 python -m examples.protocol_training --plan plan.json --root DATA --single
 ```
 
@@ -54,7 +54,7 @@ The example reads one permitted demonstration per contributing source. Omit `--s
 
 Use `colors.read_training_plan("plan.json")` to reconstruct the selection from the frozen registry. The loader checks the target, edition, source set, holdout roster, task bindings and ordered selection digests. It rejects edited manifests even if their checksums were recomputed. Reading a shard checks the recorded task against its selected reference. Explicit samples and bulk reads share this check.
 
-Each reference is `(source, task_id, demo_id)`. Iterate `data.refs()` or `data.scene_refs()` and call `data.open_demo(*ref)`, `data.get_demo_task(*ref)` or `data.same_scene(*ref)`. Some HDF5 files contain both included and excluded rows. Use the plan reader for every epoch.
+Each reference is `(source, task_id, demo_id)`. Iterate `data.refs()` or `data.scene_refs()` and call `data.open_demo(*ref)`, `data.get_demo_task(*ref)` or `data.same_scene(*ref)`. Some HDF5 files contain both included and excluded rows. Use the plan reader for every epoch. The low-level `load_training` interface still reads one complete collection with two-index references.
 
 ## Holdout rules
 

@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -39,7 +39,7 @@ def ensure_fit(page):
 def check(page, root, report=None, summary=None):
     page.goto(
         (root / "index.html").resolve().as_uri()
-        + "?rank=colors_matched&training=joint#leaderboard"
+        + "?rank=colors_matched&training=joint&edition=1.0#leaderboard"
     )
     page.evaluate("document.fonts.ready")
     assert page.locator("#board-suite").input_value() == "colors_matched"
@@ -116,15 +116,13 @@ def check(page, root, report=None, summary=None):
         for bad in (
             dict(base, primary=49),
             dict(base, control=-1),
-            dict(base, edition="9.9"),
+            dict(base, edition="1.1"),
             dict(base, protocol="joint"),
             dict(base, plan="0" * 64),
             dict(base, policy="local/file"),
         ):
             upload.set_input_files(file(bad))
-            page.wait_for_function(
-                "document.querySelector('#board-feedback').textContent.length>0"
-            )
+            expect(page.locator("#board-feedback")).not_to_be_empty()
             assert page.locator("#board-preview").is_hidden()
         if summary:
             upload.set_input_files(file(dict(summary, secret="private value")))
@@ -147,9 +145,7 @@ def check(page, root, report=None, summary=None):
         assert json.loads(d.value.path().read_bytes()) == base
         d.value.delete()
         page.locator("#board-logo").set_input_files(file({"bad": True}))
-        page.wait_for_function(
-            "document.querySelector('#board-feedback').textContent.length>0"
-        )
+        expect(page.locator("#board-feedback")).not_to_be_empty()
         assert page.locator("#board-logo-note").is_hidden()
         page.locator("#board-logo").set_input_files(root / "hero" / "red.jpg")
         page.locator("#board-logo-note").wait_for()

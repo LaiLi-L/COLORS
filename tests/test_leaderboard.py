@@ -91,7 +91,7 @@ def test_public_asset_is_reproducible_without_an_external_service():
         dict(control=21),
         dict(primary=3.5),
         dict(primary=True),
-        dict(edition="9.9"),
+        dict(edition="1.1"),
         dict(plan="a" * 64),
         dict(protocol="global"),
         dict(protocol="joint"),
@@ -277,7 +277,7 @@ def test_complete_run_to_review_and_regrade(tmp_path, monkeypatch):
             LENGTH,
             policy,
             resume=True,
-            **dict(kwargs, training_plan=colors.training_plan(LENGTH, "joint")),
+            **dict(kwargs, training_plan=colors.training_plan(LENGTH)),
         )
     colors.evaluate_suite(LENGTH, policy, resume=True, **kwargs)
     main(export)

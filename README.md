@@ -3,11 +3,11 @@
 <p align="center">
 <strong>Compositional Learning of Object Relations and Sequences</strong><br>
 A tabletop manipulation benchmark for language-guided object selection and action sequences.<br>
-6 benchmark suites · 7,640 demonstrations · 3 diagnostic suites
+6 benchmark suites · 20,520 demonstrations · 3 diagnostic suites
 </p>
 
 <p align="center">
-<a href="https://laili-l.github.io/COLORS/">Project page</a>　·　<a href="#quickstart">Quickstart</a>　·　<a href="#suites-and-splits">Suites</a>　·　<a href="#demonstrations">Data</a>　·　<a href="#evaluation">Evaluation</a>　·　<a href="https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html">Studio Beta</a>　·　<a href="https://laili-l.github.io/COLORS/#leaderboard">Leaderboard</a>　·　<a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.1.0">Download 1.1</a>　·　<a href="README.zh-CN.md">简体中文</a>
+<a href="https://laili-l.github.io/COLORS/">Project page</a>　·　<a href="#quickstart">Quickstart</a>　·　<a href="#suites-and-splits">Suites</a>　·　<a href="#demonstrations">Data</a>　·　<a href="#evaluation">Evaluation</a>　·　<a href="https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html">Studio Beta</a>　·　<a href="https://laili-l.github.io/COLORS/#leaderboard">Leaderboard</a>　·　<a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.2.0">Download 1.2</a>　·　<a href="README.zh-CN.md">简体中文</a>
 </p>
 
 <!-- matched-heading -->
@@ -30,7 +30,7 @@ Change *red* to *blue* while keeping the scene fixed. Does the robot switch obje
 
 <!-- /cubes-heading -->
 
-**Color selection**　`CUBES-COLORS`　·　20 color sets　·　60 test episodes　·　1,000 demonstrations
+**Color selection**　`CUBES-COLORS`　·　20 color sets　·　60 test episodes　·　3,000 demonstrations
 
 Change one word in the instruction and keep the initial scene fixed. The robot must pick up the requested cube and hold it for one second.
 
@@ -102,10 +102,10 @@ Train on one or two actions and evaluate on sequences of three or four. This dem
 
 **Print a scene.** In Studio, select **Download props → Current scene → 1:1 sheet**. Print at 100% on A4 or US Letter and check the 100 mm ruler. [Cubes-Colors STL](docs/downloads/props/CUBES-COLORS-stl.zip) · [Cubes-Colors STEP](docs/downloads/props/CUBES-COLORS-step.zip) · [Dimensions and setup](docs/studio.md#printable-props)
 
-**Explore the catalog.** Use Python 3.11 in a fresh environment. The base package includes the task registry and Studio. [Installation guide](docs/installation.md) · [Source package](https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/COLORS-Source-1.1.0.zip)
+**Explore the catalog.** Use Python 3.11 in a fresh environment. The base package includes the task registry and Studio. [Installation guide](docs/installation.md) · [Source package](https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/COLORS-Source-1.2.0.zip)
 
 ```sh
-python -m pip install "https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/colors_bench-1.1.0-py3-none-any.whl"
+python -m pip install "https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/colors_bench-1.2.0-py3-none-any.whl"
 colors-bench list --series all
 colors-bench compare --axis color
 colors-bench task --suite CUBES-COLORS --task-id 0 --variant green --out green.json
@@ -130,16 +130,16 @@ colors-bench studio --open
 
 ## Suites and splits
 
-Task and demonstration IDs start at zero within each split. Use the stable ID in the Python API and CLI. The counts below distinguish training tasks, recorded demonstrations and evaluation episodes.
+Task and demonstration IDs start at zero within each split. Use the stable ID in the Python API and CLI. The table shows training data edition 1.2 and the shared evaluation registry.
 
 | Suite and ID | Train tasks | Demos | Validation tasks | Evaluation |
 | --- | ---: | ---: | ---: | --- |
 | Primitives-Contrasts<br>`colors_matched` | 120 | 6,000 | 120 | 1,440 in-distribution + 1,440 held-out |
-| Cubes-Colors<br>`CUBES-COLORS` | 20 | 1,000 | — | 60 main + 20 color swaps |
-| Primitives-Color&Shape<br>`colors_pairs` | 180 | 180 | 60 | 60 in-distribution + 60 held-out |
-| Primitives-Color&Shape&Space<br>`colors_core` | 180 | 180 | 60 | 540 in-distribution + 540 held-out |
-| Primitives-Order<br>`colors_order_language` | 12 | 120 | 12 | 36 seen + 36 held-out orders |
-| Primitives-Length<br>`colors_length` | 16 | 160 | 16 | 16 short + 48 long sequences |
+| Cubes-Colors<br>`CUBES-COLORS` | 20 | 3,000 | — | 60 main + 20 color swaps |
+| Primitives-Color&Shape<br>`colors_pairs` | 180 | 2,880 | 60 | 60 in-distribution + 60 held-out |
+| Primitives-Color&Shape&Space<br>`colors_core` | 180 | 2,880 | 60 | 540 in-distribution + 540 held-out |
+| Primitives-Order<br>`colors_order_language` | 12 | 2,880 | 12 | 36 seen + 36 held-out orders |
+| Primitives-Length<br>`colors_length` | 16 | 2,880 | 16 | 16 short + 48 long sequences |
 
 Cubes-Colors uses all 20 three-color subsets of a six-color palette. Each subset has a fixed left-to-right order. The initial positions vary by up to 10 mm along both horizontal axes. A swap exchanges two colors while keeping the geometry, starting coordinates and instruction fixed.
 
@@ -149,45 +149,44 @@ The six colored cells describe color, shape, space, operation, sequence and the 
 
 ## Demonstrations
 
-[Replay checks](docs/replay-checks.md) cover 7,640 scripted demonstrations. Start with two different destinations for the same red cube, then check camera pairs and grasp commands across the training set.
-
-**Matched series.** [Primitives-Contrasts](https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0) provides 50 scripted demonstrations per instruction. All 6,000 have 20 Hz controls and states, 1 Hz paired camera frames and a terminal observation. Demo 0 for every instruction also stores both cameras at 20 Hz. Render additional frames from saved simulation states with the `sim` extra. [Reading and export](docs/matched.md) · [Same-scene batches](docs/sampling.md)
-
-**Classic collection.** The [classic datasets](https://github.com/LaiLi-L/COLORS/releases/tag/v0.3.0) contain 1,640 demonstrations. The scripted Panda expert recorded 424,000 control steps at 20 Hz. Each episode contains an instruction, two synchronized RGB streams, robot state and seven-dimensional actions. Download individual training tasks over HTTPS, or replace `--task-id 0` with `--all` to fetch a suite.
+**One scene, three instructions.** Fetch the first Cubes-Colors shard to try 150 demonstrations across 50 scenes. The snippet below prints three different requests with the same initial camera views and robot state.
 
 ```sh
-python -m pip install "colors-bench[data] @ https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/colors_bench-1.1.0-py3-none-any.whl"
-colors-bench fetch --suite colors_matched --task-id 0
-colors-bench demos --suite colors_matched --task-id 0 --verify
-colors-bench fetch --suite CUBES-COLORS --task-id 0 --dry-run
-colors-bench fetch --suite CUBES-COLORS --task-id 0
-colors-bench demos --suite CUBES-COLORS --task-id 0 --verify
+python -m pip install "colors-bench[data] @ https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/colors_bench-1.2.0-py3-none-any.whl"
+colors-bench fetch --suite CUBES-COLORS --edition 1.2 --shard 0 --root DATA
 ```
 
 ```python
 import colors
 
-train = colors.load("CUBES-COLORS", split="train")
-demo = train.get_demo(0, 49, wrist=True)
-print(demo["obs"]["language"])
-print(demo["obs"]["rgb"].shape)  # (200, 224, 224, 3)
-print(demo["actions"].shape)     # (200, 7)
+plan = colors.training_plan("CUBES-COLORS", "independent", edition="1.2")
+data = plan.open(root="DATA")
+scene = next(data.scene_refs())
+for row in data.iter_chunks(scene, steps=20, wrist=True):
+    print(row["obs"]["language"], row["actions"].shape, row["mask"].sum())
 ```
 
-Use each demonstration's instruction. A single cube scene contains demonstrations for all three colors. The observation at step `t` precedes action `t`. The final observation is stored separately in `demo["terminal"]`. See [windowed reads](examples/read_demos.py) and the [HDF5 schema](docs/dataset.md#hdf5-字段).
+[Download data](https://laili-l.github.io/COLORS/?download=1#benchmark) · [Training kit](https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/COLORS-Training-1.2.0.zip) · [Camera timing and action windows](docs/classic-training.md) · [Training protocols](docs/training-protocols.md)
 
-The [PyTorch example](docs/action-chunks.md) reads all six suites from the original HDF5 files. It pairs each image with the next action chunk and marks padding on the final chunk.
+Edition **1.2** includes 20,520 scripted demonstrations, 5,440 suite-local resets and 6,264,000 control steps. Controls and robot states are recorded at 20 Hz. Both cameras have a full-rate example for every instruction. Other camera streams run at 4 Hz in the five classic suites and 1 Hz in Contrasts. The reader aligns each image with the next action window and marks padding. The [training example](examples/protocol_training.py) keeps shared scenes together when shuffling and distributing data.
 
-With the current source tree, [inspect robot states without decoding images](docs/action-chunks.md#read-controls-or-decisions-without-pytorch) or [train through one second of steady holding](docs/action-chunks.md#shorten-the-hold-in-cubes-colors) on Cubes-Colors.
+| Download | Command |
+| --- | --- |
+| One suite | `colors-bench fetch --suite colors_pairs --edition 1.2 --all --root DATA` |
+| Only the 12 updated Contrasts files | `colors-bench fetch --suite colors_matched --edition 1.2 --updates --root DATA` |
+| Estimate the download first | Append `--dry-run` to either command. |
 
-Choose a [training protocol](docs/training-protocols.md) before training. The [training kit](https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/COLORS-Training-1.1.0.zip) includes all 12 standard plans and a reader example. **Independent** trains on the target suite. **Joint** filters all six suites for one target and keeps complete scene groups. For Primitives-Contrasts on v1.0, Joint keeps 7,496 demonstrations and excludes all 120 held-out combinations.
+If you already have Contrasts v1.0, pass its folder as `original_root` when opening the updated plan. This reuses 108 files. The [1.0 data guide](docs/dataset.md) and [replay checks](docs/replay-checks.md) cover the original 7,640 demonstrations.
+
+### Choose the training protocol
+
+**Independent** trains on the target suite. **Joint** selects whole scenes from all six suites for one target. For Primitives-Contrasts, Joint keeps 16,952 demonstrations and excludes all 120 held-out combinations from commanded steps. Use the same plan for preprocessing, training and evaluation.
 
 ```sh
-colors-bench train-plan --suite colors_matched --protocol joint --edition 1.0 --out plan.json
-python -m examples.protocol_training --plan plan.json --root DATA --single
+colors-bench train-plan --suite colors_matched --protocol joint --edition 1.2 --out plan.json
 ```
 
-Pass the same plan to evaluation. The [leaderboard guide](docs/leaderboard.md) covers model reports, team attribution and verification. Use [check-mix](docs/matched.md#training-coverage) to inspect exposure before filtering.
+The training kit includes 24 standard plans for data editions 1.0 and 1.2, a file inventory with SHA-256 checksums and the [submission guide](docs/leaderboard.md). The [leaderboard](https://laili-l.github.io/COLORS/#leaderboard) compares policies within one suite, data edition and protocol.
 
 ## Evaluation
 

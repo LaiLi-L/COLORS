@@ -2,7 +2,28 @@
 
 [English](installation.md) · [首页](../README.zh-CN.md) · [任务表](tasks.md) · [示教](dataset.md) · [配对实验](matched.md) · [评测](evaluation.md)
 
-在 [Studio Web 的任务库](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library)可以直接编辑九套任务的副本。离线使用时，在[官网](https://laili-l.github.io/COLORS/#studio)点「下载离线版」。要在相同的编辑器中运行仿真，请[从源码安装](#从源码安装)。v1.1.0 的 wheel 包含 Studio Beta，v1.0.0 入门包保留原版编辑器。浏览本地项目页可打开 [index.html](index.html)，保留相邻目录。
+在 [Studio Web 的任务库](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library)可以直接编辑九套任务的副本。离线使用时，在[官网](https://laili-l.github.io/COLORS/#studio)点「下载离线版」。要在相同的编辑器中运行仿真，请[从源码安装](#从源码安装)。v1.2.0 的 wheel 包含 Studio Beta，v1.0.0 入门包保留原版编辑器。浏览本地项目页可打开 [index.html](index.html)，保留相邻目录。
+
+## 训练数据 1.2
+
+```sh
+python -m pip install "colors-bench[data] @ https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/colors_bench-1.2.0-py3-none-any.whl"
+colors-bench fetch --suite CUBES-COLORS --edition 1.2 --shard 0 --root DATA
+```
+
+```python
+import colors
+
+plan = colors.training_plan("CUBES-COLORS", "independent", edition="1.2")
+data = plan.open(root="DATA")
+scene = next(data.scene_refs())
+for row in data.iter_chunks(scene, steps=20, wrist=True):
+    print(row["obs"]["language"], row["actions"].shape, row["mask"].sum())
+```
+
+[训练清单](training-protocols.zh-CN.md) · [完整套件与托盘更新](classic-training.zh-CN.md) · [提交成绩](leaderboard.zh-CN.md)
+
+以下按题下载示例使用数据版 1.0。
 
 ## 选择安装范围
 
@@ -19,7 +40,7 @@
 在新环境运行以下命令，下载配对系列第 0 题的 50 条示教并启动 Studio。第一个分片约 43 MB。中断后可重跑同一条命令续传。
 
 ```sh
-python -m pip install "colors-bench[data] @ https://github.com/LaiLi-L/COLORS/releases/download/v1.1.0/colors_bench-1.1.0-py3-none-any.whl"
+python -m pip install "colors-bench[data] @ https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/colors_bench-1.2.0-py3-none-any.whl"
 colors-bench fetch --suite colors_matched --task-id 0
 colors-bench demos --suite colors_matched --task-id 0 --verify
 colors-bench studio --open
@@ -44,9 +65,9 @@ python3.11 -m venv colors-env
 进入 wheel 所在目录，从以下命令中选一条。若下载的是其他版本，请替换文件名。
 
 ```sh
-python -m pip install colors_bench-1.1.0-py3-none-any.whl
-python -m pip install "colors_bench-1.1.0-py3-none-any.whl[data]"
-python -m pip install "colors_bench-1.1.0-py3-none-any.whl[sim]"
+python -m pip install colors_bench-1.2.0-py3-none-any.whl
+python -m pip install "colors_bench-1.2.0-py3-none-any.whl[data]"
+python -m pip install "colors_bench-1.2.0-py3-none-any.whl[sim]"
 ```
 
 在源码目录也可以选用 `python -m pip install .`、`python -m pip install ".[data]"` 或 `python -m pip install ".[sim]"`。通过 pip 在 Windows 上安装仿真依赖后，先运行 `python -m colors doctor --prepare-windows`。这条命令会按 MuJoCo 3.2.3 安装记录核验 DLL，补齐 robosuite 1.5.1 需要的文件，保留已有文件。

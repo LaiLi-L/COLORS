@@ -42,7 +42,7 @@ for task in tasks:
 
 The same 6,000 demonstrations can be counted by reset. On 780 layouts the expert answers four prompts each. On 360 more it answers all eight. For every training instruction the target appears in each of the four slots 12 or 13 times.
 
-For the standard comparison, train on this suite alone. The table shows how many held-out instructions would enter training if you added complete training splits from other suites. Each distinct color, shape and destination triple counts once, irrespective of layout.
+[Independent](training-protocols.md) uses this suite alone. Joint retains 16,952 demonstrations in edition 1.2 or 7,496 in edition 1.0. Both Joint plans exclude every held-out Contrasts command. The table shows how many held-out instructions would enter training if you added complete training splits from other suites. Each distinct color, shape and destination triple counts once, irrespective of layout.
 
 | Training splits | Seen in training | Still held out |
 | --- | ---: | ---: |
@@ -169,6 +169,6 @@ Every shard has a `data` group with `demo_0` through `demo_49`. Each demo stores
 
 按初态统计，780 个布局各有 4 条指令，360 个布局各有 8 条指令，合计 6,000 条示教。每条训练指令的目标在四个位置各出现 12 或 13 次。可在[同一初态下只换落点](https://laili-l.github.io/COLORS/recordings.html#study=control&task=4&with=3&step=55&view=desk)，对照两条示教从闭爪到放置的动作。
 
-标准评测单独使用本套件的训练集。保持训练指令中的颜色、形状和落点不变，即使物体坐标不同，也计为同一种组合。加入 `colors_pairs` 会覆盖 120 种留出组合中的 70 种，改为加入 `colors_core` 会覆盖 74 种。合并六套训练分区后去重，共覆盖 101 种，剩下 19 种仍未见。运行[上面的两条命令](#training-coverage)可在下载前复核，附加 `--json` 可查看命中的示教和评测回合。
+[Independent](training-protocols.zh-CN.md) 使用本套件的训练集。Joint 在数据版 1.2 保留 16,952 条，在 1.0 保留 7,496 条，两版均排除全部留出指令。以下统计描述过滤前的交叉暴露。保持训练指令中的颜色、形状和落点不变，即使物体坐标不同，也计为同一种组合。加入 `colors_pairs` 会覆盖 120 种留出组合中的 70 种，改为加入 `colors_core` 会覆盖 74 种。合并六套训练分区后去重，共覆盖 101 种，剩下 19 种仍未见。运行[上面的两条命令](#training-coverage)可在下载前复核，附加 `--json` 可查看命中的示教和评测回合。
 
 [查看配对评测指标](paired-evaluation.md#中文摘要)

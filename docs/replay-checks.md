@@ -1,5 +1,9 @@
 # Checking the demonstrations
 
+This page covers data edition 1.0. See [training data 1.2](classic-training.md) for the new collection and [training plans](training-protocols.md) for both editions.
+
+本页对应数据版 1.0。另见[数据版 1.2](classic-training.zh-CN.md)和[两版训练协议](training-protocols.zh-CN.md)。
+
 [中文说明](#中文说明) · [Training data](dataset.md) · [Evaluation protocol](../protocols/matched-1.0.md)
 
 ## Change the destination
