@@ -391,7 +391,12 @@ def recorded(config):
     frames, wrist, commands, openings = [], [], [], []
     streams = (("rgb", frames), ("wrist_rgb", wrist))
     try:
-        suite = load(name, split="train")
+        if name == NAME:
+            from .training import load_training
+
+            suite = load_training(name)
+        else:
+            suite = load(name, split="train")
         with suite.open_demo(tid, di) as episode:
             require(
                 episode.language == task.language and len(episode) == n,
@@ -425,7 +430,8 @@ def recorded(config):
     except FileNotFoundError as exc:
         if name == NAME:
             raise MissingRecording(
-                "Set COLORS_DATA to the directory containing the matched training files."
+                f"Run colors-bench fetch --suite Primitives-Contrasts --task-id {tid} "
+                "or set COLORS_TRAINING_DATA to your training data root."
             ) from exc
         raise MissingRecording(
             f"Run colors-bench fetch --suite {name} --task-id {tid} in the Studio working directory."

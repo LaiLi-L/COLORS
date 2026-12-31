@@ -173,7 +173,7 @@ def test_unavailable_training_file_explains_how_to_configure_the_local_reader(
     monkeypatch.setenv("COLORS_DATA", str(tmp_path))
     monkeypatch.delenv("COLORS_MATCHED_DATA", raising=False)
     config = colors.task_reference("colors_matched", 0, demo_id=0)
-    with pytest.raises(workbench.MissingRecording, match="COLORS_DATA") as error:
+    with pytest.raises(workbench.MissingRecording, match="COLORS_TRAINING_DATA") as error:
         workbench.recorded(config)
     assert str(tmp_path) not in str(error.value)
 
@@ -242,7 +242,7 @@ def test_training_viewer_reads_only_stored_camera_ticks(monkeypatch, dense):
         yield reader
 
     monkeypatch.setattr(
-        type(colors.load("colors_matched", split="train")), "open_demo", recorded_start
+        type(colors.load_training("colors_matched")), "open_demo", recorded_start
     )
     monkeypatch.setattr(workbench, "_encode", int)
     preview = workbench.recorded(ref)
@@ -430,12 +430,13 @@ def test_registered_reference_never_accepts_a_replaced_goal():
             colors.load_task(dict(config, **change))
 
 
-def test_studio_1_0_archive_matches_the_release():
-    archive = DOCS / "downloads/COLORS-Studio-1.0.0.html"
-    # Published in SHA256SUMS.txt with the v1.0.0 release.
-    assert hashlib.sha256(archive.read_bytes()).hexdigest() == (
-        "a3ff5fbdb1cf061f5fb6c6ce07f952e118f6bbf06d7f5de01a106d24a0e70f7d"
-    )
+def test_studio_download_and_catalog_share_one_build():
+    from scripts.build_pages import _json
+
+    web = (DOCS / "downloads/COLORS-Studio-Web.html").read_bytes()
+    catalog = _json("catalog.js", "PORTAL")
+    assert catalog["tag"] == "v1.2.0"
+    assert catalog["studio"] == {"bytes": len(web), "sha256": hashlib.sha256(web).hexdigest()}
 
 
 def test_portable_export_stays_identical_to_current_web_runtime(tmp_path):

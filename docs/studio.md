@@ -4,7 +4,7 @@
 
 ## Edit tasks across suites
 
-For the current editor, [open the task library](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library) or choose **Download HTML** on the [project page](https://laili-l.github.io/COLORS/#studio). For live simulation, [install from source](installation.md#install-from-the-source-tree-with-uv) and launch `Start COLORS Studio.cmd` on Windows or `sh studio.sh` on Linux or macOS. The v1.0.0 wheel and quickstart kit keep the release edition.
+For the current editor, [open the task library](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library) or choose **Download HTML** on the [project page](https://laili-l.github.io/COLORS/#studio). For live simulation, [install from source](installation.md#install-from-the-source-tree-with-uv) and launch `Start COLORS Studio.cmd` on Windows or `sh studio.sh` on Linux or macOS.
 
 The [web editor](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html) and local Studio use the same task format. Start in **Task library**, choose any of the six benchmark suites or three diagnostics, select a split and task, then click **Edit a copy**. In **Compare**, activate A or B first.
 
@@ -23,7 +23,7 @@ For **Primitives-Contrasts**, choose **Train**, **Validation**, **Seen** or **He
 3. Move an object in one copy. Choose **Task list → Use current layout**, select the other copies and click **Apply**. Each keeps its own instruction and undo history. Studio checks object order, colors, shapes, shades, sizes and placement constraints before enabling each row. Cube scenes also share the seed and jitter.
 4. Choose **Export set** to save the edited tasks. **Restore links** recovers the original references during this session. To reopen the originals later, save a separate copy of the set before editing.
 
-Get these controls in [Studio Web or Download HTML](https://laili-l.github.io/COLORS/#studio), or run `python -m colors studio --open` from the current source checkout. The [1.0.0 release](https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0) includes the editor from that release.
+Get these controls in [Studio Web or Download HTML](https://laili-l.github.io/COLORS/#studio), or run `python -m colors studio --open` from the current source checkout.
 
 ## One start, four actions
 
@@ -92,7 +92,7 @@ Use **Add to set** to keep the exact registered reference from the library or th
 
 **Export config** saves the current task to `task.json`. **Export set** saves the ordered collection to `tasks.json`. Save before closing or refreshing the browser. Importing a set validates all entries before replacing the list. One set holds 1–256 tasks in up to 1 MiB.
 
-Use the 1.0 Python package to load custom placements and task sets. Index 0 is the first entry.
+Use the 1.2 Python package to load custom placements and task sets. Index 0 is the first entry.
 
 ```python
 import colors
@@ -115,7 +115,7 @@ colors-bench demo --config tasks.json --task-id 2 --no-video
 
 ## 中文说明
 
-用[网页版任务库](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library)或[官网下载的离线版](https://laili-l.github.io/COLORS/#studio)体验当前编辑器。需要仿真时请[从源码安装](getting-started.md#从源码安装)，在 Windows 双击 `Start COLORS Studio.cmd`，在 Linux 或 macOS 运行 `sh studio.sh`。v1.0.0 的 wheel 和入门包保留发布时的编辑器。
+用[网页版任务库](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library)或[官网下载的离线版](https://laili-l.github.io/COLORS/#studio)体验当前编辑器。需要仿真时请[从源码安装](getting-started.md#从源码安装)，在 Windows 双击 `Start COLORS Studio.cmd`，在 Linux 或 macOS 运行 `sh studio.sh`。
 
 网页版、离线 HTML 和本机 Studio 共用同一编辑器。从「任务库」选套件、分区和题号，点「编辑副本」即可修改场景。混合形状任务可调整物体位置、形状、颜色与每一步的操作对象和目标位置。方向键每次移动 1 毫米，按住 Shift 每次移动 10 毫米。
 
@@ -133,7 +133,7 @@ colors-bench demo --config tasks.json --task-id 2 --no-video
 
 在一题中移动物体后，打开「任务清单 → 同步当前布局」，勾选其余副本并应用。Studio 会检查物体顺序、颜色、形状、明暗、大小和位置约束。方块场景还会同步随机种子与扰动范围。每一题可独立撤销和重做。需要长期保留原题时，先单独导出一份原始任务集。「恢复原始引用」只在当前会话可用。
 
-这些功能可在[官网的网页版和「下载离线版」](https://laili-l.github.io/COLORS/#studio)使用，也可在最新源码目录运行 `python -m colors studio --open`。v1.0.0 安装包和入门包保留发布时的编辑器。
+这些功能可在[官网的网页版和「下载离线版」](https://laili-l.github.io/COLORS/#studio)使用，也可在最新源码目录运行 `python -m colors studio --open`。
 
 ## 示教回放
 

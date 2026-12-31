@@ -55,25 +55,23 @@ python -m examples.training_windows --root DATA
 python -m examples.training_windows --suite colors_matched --root DATA --single
 ```
 
-用 `--single` 可以单独读取一条示教。Contrasts 的完整同场景组涉及多个分片。默认只需 NumPy 和 h5py 等读取依赖。加上 `--torch` 可用 PyTorch 在 CPU 上组批。也可设置环境变量 `COLORS_TRAINING_DATA` 统一指定数据目录，或用 `COLORS_CLASSIC_DATA`、`COLORS_MATCHED_DATA` 分别指定。原有 `colors.load(name, split="train")` 仍使用发布版登记表。
+用 `--single` 可以单独读取一条示教。Contrasts 的完整同场景组涉及多个分片。默认只需 NumPy 和 h5py 等读取依赖。加上 `--torch` 可用 PyTorch 在 CPU 上组批。也可设置环境变量 `COLORS_TRAINING_DATA` 统一指定数据目录，或用 `COLORS_CLASSIC_DATA`、`COLORS_MATCHED_DATA` 分别指定。
 
-## 复用已有的 Contrasts 数据
+## 读取 Primitives-Contrasts
 
-托盘更新涉及 120 个训练文件中的 12 个，每个文件替换 50 条放置示教。搬运和释放动作有调整，登记的初态、指令、抓取到抬起的动作和夹爪开合时序保持一致。其余 108 个原始文件可直接复用，总数仍为 6,000 条。
+120 个分片各包含一条训练指令的 50 条示教。下载工具把它们放在 `DATA/Primitives-Contrasts` 下。以下示例读取托盘放置任务 9。
 
-把修订文件放在 `DATA/Primitives-Contrasts` 下。原版单独存放时，用 `original_root` 指定已有的目录。放在一起时省略这个参数。目录中有任一修订文件或对应索引时，所有托盘任务均使用修订版，缺少指定文件时会报错。只选择原始目录即可复现原版。
+配对评测使用相同的初态和指令集合。训练时把同一初态下的四条或八条指令作为一组。
 
 ```sh
-colors-bench fetch --suite colors_matched --edition 1.2 --updates --root DATA
+colors-bench fetch --suite Primitives-Contrasts --task-id 9 --root DATA
 ```
 
 ```python
 import colors
 
-train = colors.load_training(
-    "colors_matched", root="DATA", original_root="ORIGINAL"
-)
-print(train.revised_tray, train.location(9, 0)[0].name)
+train = colors.load_training("Primitives-Contrasts", root="DATA")
+print(train.location(9, 0)[0].name)
 ```
 
 修订动作将托盘松爪目标点上移 34 毫米，发出三次张爪指令后开始抬手。验收会独立回放每条修订示教，按原有时间戳核对两路相机，并以 500 Hz 检查接触。12 份修订文件沿用原来 Contrasts 的相机设置。
@@ -84,7 +82,7 @@ print(train.revised_tray, train.location(9, 0)[0].name)
 
 ```sh
 python -m examples.verify_training --suite CUBES-COLORS --root DATA
-python -m examples.verify_training --root DATA --original-root ORIGINAL
+python -m examples.verify_training --root DATA
 ```
 
 第二条命令检查全部六套数据，包括 208 个经典分片、12 个修订版托盘文件和 108 个原版 Contrasts 文件。如果六套数据都在 `DATA` 下，且 Contrasts 文件都位于 `DATA/Primitives-Contrasts`，可以省略 `--original-root`。

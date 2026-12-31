@@ -2,7 +2,7 @@
 
 [English](installation.md) · [首页](../README.zh-CN.md) · [任务表](tasks.md) · [示教](dataset.md) · [配对实验](matched.md) · [评测](evaluation.md)
 
-在 [Studio Web 的任务库](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library)可以直接编辑九套任务的副本。离线使用时，在[官网](https://laili-l.github.io/COLORS/#studio)点「下载离线版」。要在相同的编辑器中运行仿真，请[从源码安装](#从源码安装)。v1.2.0 的 wheel 包含 Studio Beta，v1.0.0 入门包保留原版编辑器。浏览本地项目页可打开 [index.html](index.html)，保留相邻目录。
+在 [Studio Web 的任务库](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library)可以直接编辑九套任务的副本。离线使用时，在[官网](https://laili-l.github.io/COLORS/#studio)点「下载离线版」。要在相同的编辑器中运行仿真，请[从源码安装](#从源码安装)。v1.2.0 的 wheel 包含 Studio Beta，[快速上手包](https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/COLORS-Quickstart-1.2.0.zip)可离线打开。浏览本地项目页可打开 [index.html](index.html)，保留相邻目录。
 
 ## 训练数据 1.2
 
@@ -23,7 +23,7 @@ for row in data.iter_chunks(scene, steps=20, wrist=True):
 
 [训练清单](training-protocols.zh-CN.md) · [完整套件与托盘更新](classic-training.zh-CN.md) · [提交成绩](leaderboard.zh-CN.md)
 
-以下按题下载示例使用数据版 1.0。
+按任务下载默认选择第 0 条示教所在的分片。用 `--demo-id` 可指定另一条示教。
 
 ## 选择安装范围
 
@@ -150,7 +150,7 @@ colors-bench studio --offline studio.html
 
 源码版自检还会显示该场景的 [MuJoCo 工作区](https://mujoco.readthedocs.io/en/3.2.3/modeling.html#memory-allocation)使用峰值和容量。每个仿真环境为接触、约束和临时计算预留 32 MiB。报告中的 `physical.peak_arena_bytes` 和 `physical.arena_bytes` 只统计这部分，电脑还需为 Python、模型、渲染和数据留出空间。
 
-仿真演示完成后打开终端输出的 `index.html`。使用 `--no-video` 可直接查看关键帧。需要编码视频时，请安装 FFmpeg 并将其加入 PATH。经典示教目录用 `COLORS_DATA` 指定，配对系列另存时用 `COLORS_MATCHED_DATA` 指向包含 `matched-index.json` 的目录。
+仿真演示完成后打开终端输出的 `index.html`。使用 `--no-video` 可直接查看关键帧。需要编码视频时，请安装 FFmpeg 并将其加入 PATH。用 `COLORS_TRAINING_DATA` 指向包含六个套件文件夹的数据目录。
 
 ## 选一条指令
 

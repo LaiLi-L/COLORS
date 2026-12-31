@@ -117,7 +117,7 @@ def parser():
     )
     listing.add_argument("--all", action="store_true", help="include task generators")
     listing.add_argument(
-        "--series", choices=("classic", "matched", "all"), default="classic"
+        "--series", choices=("classic", "matched", "all"), default="all"
     )
     compare = sub.add_parser("compare", help="inspect one matched intervention")
     compare.add_argument("--split", choices=("id", "test"), default="id")
@@ -147,7 +147,7 @@ def parser():
         "--edition",
         choices=EDITIONS,
         default="1.2",
-        help="1.0 for the original data, 1.2 for the expanded collection",
+        help="training data edition (default: 1.2)",
     )
     plan.add_argument(
         "--sources",
@@ -165,7 +165,7 @@ def parser():
     mix.add_argument("--suite", type=suite_name, choices=TARGETS, required=True)
     version = mix.add_mutually_exclusive_group()
     version.add_argument(
-        "--edition", choices=EDITIONS, help="training data edition (default: 1.0)"
+        "--edition", choices=EDITIONS, help="training data edition (default: 1.2)"
     )
     version.add_argument(
         "--classic-plan", help="custom training plan JSON for the five classic suites"
@@ -197,10 +197,11 @@ def parser():
         choices=list_suites(category="benchmark", series="all"),
     )
     fetch.add_argument(
-        "--edition", choices=EDITIONS, help="1.0 by task, 1.2 by shard or update"
+        "--edition", choices=("1.2",), default="1.2", help="published training data"
     )
     select = fetch.add_mutually_exclusive_group(required=True)
-    select.add_argument("--task-id", type=int, help="data 1.0 training task")
+    select.add_argument("--task-id", type=int, help="shard containing a training task's demo")
+    fetch.add_argument("--demo-id", type=int, help="demo within --task-id (default: 0)")
     select.add_argument("--shard", type=int, help="data 1.2 shard, numbered from 0")
     select.add_argument(
         "--updates", action="store_true", help="only the 12 revised Contrasts files"
@@ -211,7 +212,7 @@ def parser():
     fetch.add_argument(
         "--root",
         type=Path,
-        help="destination, defaults to COLORS_DATA (1.0) or COLORS_TRAINING_DATA (1.2)",
+        help="destination, defaults to COLORS_TRAINING_DATA or COLORS_DATA/training-1.2",
     )
     fetch.add_argument(
         "--source",
@@ -289,9 +290,10 @@ def parser():
         choices=list_suites(category="benchmark", series="all"),
     )
     demos.add_argument("--task-id", type=int)
+    demos.add_argument("--demo-id", type=int, help="demo within --task-id (default: 0)")
     demos.add_argument("--root", type=Path)
     demos.add_argument(
-        "--verify", action="store_true", help="check SHA-256 and every instruction"
+        "--verify", action="store_true", help="check the complete file against its published SHA-256"
     )
     dense = sub.add_parser(
         "materialize", help="write one Primitives-Contrasts demo at 20 Hz"
@@ -817,6 +819,12 @@ def execute(a):
             describe(s).record()
             for s in list_suites(series="all" if a.all else a.series)
         ]
+        from .training_fetch import training_files
+
+        for row in rows:
+            if row.get("demonstrations"):
+                total = sum(f["episodes"] for f in training_files(row["name"]))
+                row.update(demonstrations=total, demos_per_task=total // row["splits"]["train"])
         if a.all:
             rows.extend(
                 dict(name=s, category="generator")
@@ -890,7 +898,9 @@ def execute(a):
         from .mixture import check_mixture
 
         report = check_mixture(
-            a.suite, a.train, edition=a.edition, classic_plan=a.classic_plan
+            a.suite, a.train,
+            edition=None if a.classic_plan else (a.edition or "1.2"),
+            classic_plan=a.classic_plan,
         )
         if a.json:
             print(json.dumps(report, indent=2))
@@ -952,9 +962,11 @@ def execute(a):
         summary.pop("rows")
         print(json.dumps(summary, indent=2))
     elif a.command == "replay-demo":
-        from .playback import replay_demo
+        from .training import load_training
 
-        row = replay_demo(a.suite, a.task_id, a.demo_id, root=a.root, pixels=a.pixels)
+        row = load_training(a.suite, root=a.root).replay(
+            a.task_id, a.demo_id, pixels=a.pixels
+        )
         print(json.dumps(row, indent=2))
         cameras = row["cameras"]
         if not row["strict"] or (
@@ -985,21 +997,16 @@ def execute(a):
                 progress=progress,
                 workers=a.workers,
             )
-            edition = a.edition or (
-                "1.2" if a.shard is not None or a.updates else "1.0"
-            )
-            if edition == "1.2":
+            if a.task_id is not None:
+                result = fetch_demos(a.suite, a.task_id, demo_id=a.demo_id, **options)
+            else:
                 from .training_fetch import fetch_training
 
-                if a.task_id is not None:
-                    raise ValueError("Data 1.2 uses --shard or --all")
+                if a.demo_id is not None:
+                    raise ValueError("--demo-id requires --task-id")
                 result = fetch_training(
                     a.suite, a.shard, updates_only=a.updates, **options
                 )
-            else:
-                if a.shard is not None or a.updates:
-                    raise ValueError("Data 1.0 uses --task-id or --all")
-                result = fetch_demos(a.suite, a.task_id, **options)
         except OSError as exc:
             raise ValueError(str(exc)) from exc
         for row in result["files"]:
@@ -1012,28 +1019,11 @@ def execute(a):
 
         print(materialize(a.task_id, a.demo_id, a.out, root=a.root))
     elif a.command == "demos":
-        if a.suite != CUBES:
-            from .demonstrations import verify_files
+        from .training_fetch import installed_files
 
-            for path in verify_files(a.suite, a.task_id, root=a.root, verify=a.verify):
-                print("OK" if a.verify else "Found", path)
-            return
-        from .cube_data import demo_root, demo_path, is_archive, open_task, task_file
-
-        root = demo_root(a.root)
-        packed = is_archive(root)
-        for tid in range(20) if a.task_id is None else [a.task_id]:
-            if tid not in range(20):
-                raise ValueError("CUBES-COLORS task IDs run from 0 to 19")
-            if packed:
-                from .cube_archive import PREFIX
-
-                path = f"{root}!/{PREFIX}{task_file('.', tid).name}"
-            else:
-                path = demo_path(tid, root)
-            if a.verify or packed:
-                with open_task(tid, root, verify=a.verify):
-                    pass
+        for path in installed_files(
+            a.suite, a.task_id, demo_id=a.demo_id, root=a.root, verify=a.verify
+        ):
             print("OK" if a.verify else "Found", path)
     elif a.command == "demo":
         run_demo(a)

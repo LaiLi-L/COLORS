@@ -2,9 +2,9 @@
 
 [简体中文](leaderboard.zh-CN.md) · [Training protocols](training-protocols.md)
 
-Data edition 1.2 uses the same evaluation episodes as edition 1.0. Select the edition recorded in the training plan when submitting.
+The leaderboard uses data edition 1.2. Independent and Joint results are ranked separately for each of the six suites. Every submission must match its target and training plan.
 
-A leaderboard compares runs with the **same suite, training data edition and protocol**. Independent and Joint have separate rankings. Joint uses the six-source plan filtered for that target. The primary metric is the fraction of episodes that satisfy both process and terminal checks. All scheduled episodes count, including policy errors. Ties share a rank, so two first-place results are followed by third place.
+Joint uses the six-source plan filtered for that target. The primary metric is the fraction of episodes that satisfy both process and terminal checks. All scheduled episodes count, including policy errors. Ties share a rank, so two first-place results are followed by third place.
 
 | Suite | Ranked episodes | Control shown alongside |
 | --- | ---: | ---: |
@@ -40,7 +40,7 @@ Share a public GitHub, Hugging Face or Zenodo record containing the evaluation f
 
 ## Submit on the project page
 
-1. Open **Leaderboard**. Select the suite, training protocol and data edition used in the run.
+1. Open **Leaderboard** and select the suite and training protocol used in the run.
 2. Choose **Submit a result** and import `evaluation/summary.json`. The page reads this file on the device. Check the two success counts.
 3. Supply a model and version, a public team or author name, the integer parameter count and the evidence link. A team can use its institution name. A logo or avatar is optional.
 4. For an image, choose PNG, JPEG or WebP. Save the prepared `logo.png` and attach that exact file to the GitHub issue or include it in the evidence directory. The page fits the artwork into a transparent 96 × 96 square and includes its SHA-256 in the report.

@@ -66,7 +66,7 @@ SHA256SUMS 列出包内各文件的校验值。
     python -m pip install ".[data]"
     colors-bench fetch --suite CUBES-COLORS --edition 1.2 --shard 0 --root DATA
     python -m examples.training_windows --root DATA
-    见 docs/classic-training.zh-CN.md。使用原版 1.0 文件时参见 docs/dataset.md。
+    见 docs/classic-training.zh-CN.md 及 docs/training-protocols.zh-CN.md。
 
 轻量试用
     uv sync --frozen

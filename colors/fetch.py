@@ -33,7 +33,6 @@ from .protocol import require
 
 REPO = "github.com/LaiLi-L/COLORS"
 TAG = "v0.3.0"
-MATCHED_TAG = "v1.0.0"
 TRAINING_TAG = "v1.2.0"
 BLOCK_BYTES = 8 << 20
 API = f"/repos/{REPO.removeprefix('github.com/')}/releases/assets/"
@@ -109,7 +108,7 @@ def _check(path, row):
 
 def _release(tag=TAG):
     """Use the public HTTPS endpoint by default. GitHub CLI is an opt-in transport."""
-    require(tag in (TAG, MATCHED_TAG, TRAINING_TAG), "Unknown data release")
+    require(tag in (TAG, TRAINING_TAG), "Unknown data release")
     mode = os.getenv("COLORS_DOWNLOAD", "https")
     if mode == "https":
         return tag
@@ -219,7 +218,7 @@ def _transfer(target, row, release):
         else:
             valid_name = re.fullmatch(r"[a-z0-9_]+[.]hdf5", target.name)
         require(
-            release in (TAG, MATCHED_TAG, TRAINING_TAG)
+            release in (TAG, TRAINING_TAG)
             and target.name == row["file"]
             and valid_name,
             "Invalid demonstration filename",
@@ -372,29 +371,44 @@ def _install(source, target):
 
 
 def fetch_demos(
+    name, task_id, *, demo_id=None, root=None, source=None, dry_run=False,
+    progress=None, workers=2,
+):
+    """Fetch the 1.2 shard containing a demonstration, or all shards for task_id=None.
+
+    A task can span many files. By default select only its first demonstration.
+    The returned file record includes the resolved shard number and SHA-256.
+    """
+    from .training_fetch import demonstration_shard, fetch_training
+
+    number = demonstration_shard(name, task_id, demo_id)
+    return fetch_training(
+        name, number, root=root, source=source, dry_run=dry_run,
+        progress=progress, workers=workers,
+    )
+
+
+def _fetch_registered(
     name, task_id, *, root=None, source=None, dry_run=False, progress=None, workers=2
 ):
-    """Retrieve one training shard, or all of one suite when task_id is None.
-
-    The release index is shipped with the Python package. Data files are
-    compared against that index even when supplied by an offline mirror.
-    Verified files and completed ranges survive an interrupted download.
-    """
+    """Resolve the original task registry for local samplers and archive imports."""
     require(
         type(workers) is int and workers in (1, 2), "Use one or two download workers"
     )
     spec = describe(name)
     require(spec.demonstrations > 0, "Diagnostic suites have no training data")
     matched = spec.name == "colors_matched"
-    if matched and root is None:
-        root = os.getenv("COLORS_MATCHED_DATA")
+    if matched:
+        require(source is not None or dry_run, "Use fetch_training for Contrasts downloads")
+        if root is None:
+            root = os.getenv("COLORS_MATCHED_DATA")
     index, files = _plan(spec, _selection(spec, task_id))
     root = release_root(root)
     return _retrieve(
         root,
         index,
         files,
-        MATCHED_TAG if matched else TAG,
+        None if matched else TAG,
         source,
         dry_run,
         progress,
@@ -433,7 +447,7 @@ def _retrieve(root, index, files, tag, source, dry_run, progress, workers):
                 if origin not in pins:
                     filename = {
                         TAG: "ranges.json",
-                        MATCHED_TAG: "matched-ranges.json",
+                        None: "matched-ranges.json",
                         TRAINING_TAG: "training-ranges.json",
                     }[origin]
                     pins[origin] = json.loads((RESOURCES / filename).read_bytes())

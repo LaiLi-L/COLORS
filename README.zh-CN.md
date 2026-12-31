@@ -93,7 +93,8 @@
 | 读取数据 | 下载[一条示教](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-sample.zip)或[全部八条 · 7.2 MB](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-control-8.zip)，均附 HDF5 和 Python 脚本。[读取数组](docs/scene-sample.md#中文说明) · [检查初态](docs/replay-checks.md#中文说明) |
 | 浏览更多任务 | [188 条实录](https://laili-l.github.io/COLORS/recordings.html)提供桌面和腕部画面、20 Hz 控制轨迹及 CSV 导出。 |
 | 编辑任务 | 在 [Studio Beta 任务库](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library)选择套件，点「编辑副本」，修改后导出 JSON。[下载离线版](https://laili-l.github.io/COLORS/#studio) · [从源码运行仿真](docs/getting-started.md#从源码安装) |
-| 复现发布版本 | [v1.0.0 入门包](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip)包含发布时的 Studio Beta、四份任务集和一条完整训练示教。 |
+| 离线试用 | [快速上手包](https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/COLORS-Quickstart-1.2.0.zip)含 Studio Beta、四组任务、示教和读取示例。 |
+| 实物复现 | [STL + STEP](https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/COLORS-Props-1.2.0.zip) · [SHA-256](https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/SHA256SUMS.txt) |
 
 **批量编辑**　在对照播放器中点「用 Studio 打开全部八题」，选择[「任务清单 → 转为可编辑副本」](docs/studio.md#中文说明)。如需从 20 个布局生成 240 道自定义题，在新会话中选择「Cubes-Colors → 编辑全部 20 题」，再点「任务清单 → 全选 → 所有目标 × 四种动作 → 应用」，最后点「导出整套」。
 
@@ -173,12 +174,12 @@ for row in data.iter_chunks(scene, steps=20, wrist=True):
 | 下载范围 | 命令 |
 | --- | --- |
 | 完整套件 | `colors-bench fetch --suite colors_pairs --edition 1.2 --all --root DATA` |
-| 仅 12 个 Contrasts 托盘更新文件 | `colors-bench fetch --suite colors_matched --edition 1.2 --updates --root DATA` |
+| 下载一条示教所在的分片 | `colors-bench fetch --suite Primitives-Contrasts --task-id 9 --demo-id 0 --root DATA` |
 | 先估算下载量 | 在命令末尾加 `--dry-run`。 |
 
 文件名由套件名和三位分片编号组成，例如 `Cubes-Colors_000.hdf5`。每套从 `000` 开始，编号只标识文件。一个分片可以包含多条指令。组合套件名中的 `&` 在文件名中写成 `-`。
 
-已有 Contrasts v1.0 时，打开训练清单时用 `original_root` 指向原目录，即可复用其中 108 个文件。[1.0 数据指南](docs/dataset.md)与[回放检查](docs/replay-checks.md#中文说明)对应原版的 7,640 条示教。
+任务编号和分片编号分别从 0 开始。一个任务可能分布在多个分片。按任务下载时默认选择第 0 条示教所在的分片，指定 `--demo-id` 可选择其他示教。详见[数据指南](docs/dataset.md)和[回放校验](docs/replay-checks.md)。
 
 ### 选择训练协议
 
@@ -188,7 +189,7 @@ for row in data.iter_chunks(scene, steps=20, wrist=True):
 colors-bench train-plan --suite colors_matched --protocol joint --edition 1.2 --out plan.json
 ```
 
-训练工具包包含数据版本 1.0 与 1.2 的 24 份标准清单、含 SHA-256 的文件目录和[成绩提交指南](docs/leaderboard.zh-CN.md)。[排行榜](https://laili-l.github.io/COLORS/#leaderboard)按套件、数据版本和训练协议分组。
+训练工具包包含六套任务的 12 份标准清单、带 SHA-256 的文件目录和[成绩提交指南](docs/leaderboard.zh-CN.md)。[排行榜](https://laili-l.github.io/COLORS/#leaderboard)按套件和训练协议分别排名。
 
 ## 接入评测
 
@@ -196,10 +197,10 @@ colors-bench train-plan --suite colors_matched --protocol joint --edition 1.2 --
 
 用[配对评测示例](docs/paired-evaluation.md#中文摘要)比较两个策略在同一批场景上的得分变化，按布局整块重采样，保留块内全部问题和换位。
 
-在训练前选择[训练协议](docs/training-protocols.zh-CN.md)。[训练工具包](https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/COLORS-Training-1.2.0.zip)包含六套共 12 份标准清单和读取示例。**Independent** 只用目标套件。**Joint** 针对一个目标过滤全部六套训练数据，同一初态的指令整组保留或移除。以 v1.0 的 Primitives-Contrasts 为目标时，Joint 保留 7,496 条示教，120 个测试留出组合均未出现。
+**Independent** 只用目标套件。**Joint** 针对评测目标过滤六套训练数据，将同一初态下的指令整组保留或移除。以 Primitives-Contrasts 为目标时，Joint 保留 16,952 条示教，覆盖的测试留出组合为 0/120。
 
 ```sh
-colors-bench train-plan --suite colors_matched --protocol joint --edition 1.0 --out plan.json
+colors-bench train-plan --suite colors_matched --protocol joint --edition 1.2 --out plan.json
 python -m examples.protocol_training --plan plan.json --root DATA --single
 ```
 

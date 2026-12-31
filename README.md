@@ -96,7 +96,8 @@ Train on one or two actions and evaluate on sequences of three or four. This dem
 | Read the data | [One episode](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-sample.zip) or [all eight · 7.2 MB](https://laili-l.github.io/COLORS/downloads/samples/colors_matched-control-8.zip). Each download includes HDF5 and a Python reader. [Read the arrays](docs/scene-sample.md) · [Check the inputs](docs/replay-checks.md) |
 | Explore more tasks | [188 recordings](https://laili-l.github.io/COLORS/recordings.html) with desk and wrist cameras, 20 Hz controls and CSV export. |
 | Edit tasks | [Studio Beta](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library). Select a suite, choose **Edit a copy** and export JSON. [Download HTML](https://laili-l.github.io/COLORS/#studio) · [Run the simulator from source](docs/installation.md#install-from-the-source-tree-with-uv) |
-| Reproduce the release | [v1.0.0 quickstart kit](https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip) with the release edition of Studio Beta, four task sets and a complete training episode. |
+| Try it offline | [Quickstart kit](https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/COLORS-Quickstart-1.2.0.zip) with Studio Beta, four task sets, a demonstration and a Python reader. |
+| Reproduce the props | [STL + STEP](https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/COLORS-Props-1.2.0.zip) · [SHA-256](https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/SHA256SUMS.txt) |
 
 **Edit a set.** In the comparison player, choose **Open all 8 in Studio** and then [**Task list → Make editable**](docs/studio.md#edit-a-pair-or-a-whole-scene). To build 240 custom tasks from 20 cube layouts, start a new session and choose **Cubes-Colors → Edit all 20 tasks**. In **Task list**, select **All → All targets × 4 actions → Apply**, then **Export set**.
 
@@ -173,12 +174,12 @@ Edition **1.2** includes 20,520 scripted demonstrations, 5,440 suite-local reset
 | Download | Command |
 | --- | --- |
 | One suite | `colors-bench fetch --suite colors_pairs --edition 1.2 --all --root DATA` |
-| Only the 12 updated Contrasts files | `colors-bench fetch --suite colors_matched --edition 1.2 --updates --root DATA` |
+| Shard containing a demonstration | `colors-bench fetch --suite Primitives-Contrasts --task-id 9 --demo-id 0 --root DATA` |
 | Estimate the download first | Append `--dry-run` to either command. |
 
 Each filename combines the suite name and a three-digit shard number, such as `Cubes-Colors_000.hdf5`. Numbering starts at `000` within each suite. A shard can hold several instructions. Filenames use a hyphen in place of `&`.
 
-If you already have Contrasts v1.0, pass its folder as `original_root` when opening the updated plan. This reuses 108 files. The [1.0 data guide](docs/dataset.md) and [replay checks](docs/replay-checks.md) cover the original 7,640 demonstrations.
+Task IDs and shard numbers each start at 0. A task can span multiple shards. Fetching by task selects the shard containing demo 0 by default. Pass `--demo-id` to select another demonstration. See [Data guide](docs/dataset.md) and [Replay checks](docs/replay-checks.md).
 
 ### Choose the training protocol
 
@@ -188,7 +189,7 @@ If you already have Contrasts v1.0, pass its folder as `original_root` when open
 colors-bench train-plan --suite colors_matched --protocol joint --edition 1.2 --out plan.json
 ```
 
-The training kit includes 24 standard plans for data editions 1.0 and 1.2, a file inventory with SHA-256 checksums and the [submission guide](docs/leaderboard.md). The [leaderboard](https://laili-l.github.io/COLORS/#leaderboard) compares policies within one suite, data edition and protocol.
+The training kit includes 12 standard plans across six suites, a file inventory with SHA-256 checksums and the [submission guide](docs/leaderboard.md). The [leaderboard](https://laili-l.github.io/COLORS/#leaderboard) ranks results by suite and training protocol.
 
 ## Evaluation
 

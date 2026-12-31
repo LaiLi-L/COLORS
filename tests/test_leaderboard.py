@@ -25,12 +25,12 @@ from scripts.build_leaderboard import OUTPUT, board_data, javascript, ranked
 
 
 def example(**changes):
-    p = colors.training_plan(CUBES, edition="1.0")
+    p = colors.training_plan(CUBES, edition="1.2")
     row = dict(
         schema=SCHEMA,
         suite=CUBES,
         protocol="independent",
-        edition="1.0",
+        edition="1.2",
         model="Test 1",
         team="Test Group",
         parameters=12345,
@@ -67,13 +67,15 @@ def test_public_asset_is_reproducible_without_an_external_service():
         (48, 16),
         (1440, 1440),
     ]
-    assert [s["plans"]["1.0"]["joint"]["kept"] for s in actual["suites"]] == [
-        7640,
-        764,
-        2192,
-        7640,
-        7520,
-        7496,
+    assert list(actual["editions"]) == list(actual["published"]) == ["1.2"]
+    assert all(list(s["plans"]) == ["1.2"] for s in actual["suites"])
+    assert [s["plans"]["1.2"]["joint"]["kept"] for s in actual["suites"]] == [
+        20520,
+        4414,
+        13320,
+        20520,
+        17640,
+        16952,
     ]
     assert denominators(CUBES) == (("main", 60), ("swap", 20))
 
@@ -110,7 +112,7 @@ def test_public_schema_rejects_ambiguous_or_private_fields(change):
 
 
 def test_ranking_with_ties_is_per_track_and_uses_only_primary_successes(tmp_path):
-    joint = colors.training_plan(CUBES, "joint", edition="1.0")
+    joint = colors.training_plan(CUBES, "joint", edition="1.2")
     cards = [
         reviewed(1, primary=25),
         reviewed(2, primary=40, control=9),
@@ -250,7 +252,7 @@ def test_complete_run_to_review_and_regrade(tmp_path, monkeypatch):
     kwargs = dict(
         out=run,
         policy_id=digest("test-only"),
-        training_plan=colors.training_plan(LENGTH, edition="1.0"),
+        training_plan=colors.training_plan(LENGTH, edition="1.2"),
     )
     report = tmp_path / "report.json"
     final = tmp_path / "27.json"
@@ -277,7 +279,7 @@ def test_complete_run_to_review_and_regrade(tmp_path, monkeypatch):
             LENGTH,
             policy,
             resume=True,
-            **dict(kwargs, training_plan=colors.training_plan(LENGTH)),
+            **dict(kwargs, training_plan=colors.training_plan(LENGTH, edition="1.0")),
         )
     colors.evaluate_suite(LENGTH, policy, resume=True, **kwargs)
     main(export)

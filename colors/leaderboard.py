@@ -18,7 +18,9 @@ from .cubes import SUITE as CUBES
 from .protocol import require
 from .runner import audit_evaluation
 from .station import canonical, digest
-from .training_protocol import EDITIONS, PROTOCOLS, SOURCES, training_plan
+from .training_protocol import PROTOCOLS, SOURCES, training_plan
+
+PUBLISHED_EDITIONS = ("1.2",)
 
 SCHEMA = "colors-result-1"
 FIELDS = frozenset(
@@ -124,7 +126,7 @@ def validate_submission(row, *, reviewed=False):
     )
     require(
         row["suite"] in SOURCES
-        and row["edition"] in EDITIONS
+        and row["edition"] in PUBLISHED_EDITIONS
         and row["protocol"] in PROTOCOLS,
         "Unknown result track",
     )

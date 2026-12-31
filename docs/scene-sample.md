@@ -46,4 +46,4 @@ Each cell gives the **training task ID / source demo ID**. Import `tasks.json` i
 
 `tasks.json` 可整组导入 Studio，顺序对应 `scene.hdf5` 中的八个回合。每条示教有 200 个动作，控制频率 20 Hz。原始数据每秒保存一对相机图像，另存一对末态图像。读取脚本将每对动作前画面与后续 20 个动作配对。视频中相邻原始画面之间的帧由 MuJoCo 根据保存的状态重建。
 
-Data and video © 2026 LaiLi-L, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [source collection](https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0) supplies the eight episodes. This sample groups them in one file and includes rendered video previews. The reader uses the MIT license.
+Data and video © 2026 LaiLi-L, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [source collection](https://github.com/LaiLi-L/COLORS/releases/tag/v1.2.0) supplies the eight episodes. This sample groups them in one file and includes rendered video previews. The reader uses the MIT license.

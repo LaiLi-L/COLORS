@@ -18,7 +18,7 @@ from .cube_data import open_task, release_root
 from .cubes import SUITE as CUBES
 from .demonstrations import demonstration_tasks
 from .evaluate import horizon
-from .fetch import fetch_demos
+from .fetch import _fetch_registered as fetch_demos
 from .mixture import check_mixture
 from .protocol import require
 from .station import HZ, seed_for

@@ -43,13 +43,13 @@ def same_scene(task_id, demo_id=0):
 def decision_batch(task_id, demo_id=0, *, root=None, wrist=True, verify=True):
     """Read four or eight different prompts and validate the shared reset."""
     import numpy as np
-    from .benchmark import load
+    from .training import load_training
     from .matched import NAME
 
-    train = load(NAME, split="train")
+    train = load_training(NAME, root=root)
     rows = []
     for tid, di in same_scene(task_id, demo_id):
-        with train.open_demo(tid, di, root=root, verify=verify) as sample:
+        with train.open_demo(tid, di, verify=verify) as sample:
             row = sample.decisions(wrist=wrist)
             if rows:
                 require(
@@ -67,16 +67,16 @@ def decision_batch(task_id, demo_id=0, *, root=None, wrist=True, verify=True):
 
 def iter_decisions(task_id, *, root=None, wrist=True, verify=True):
     """Stream all 50 demonstrations of one instruction with one file verification."""
-    from .benchmark import load
-    from .demonstrations import _station_file
+    from .training import load_training
     from .matched import NAME
 
-    train = load(NAME, split="train")
-    keys = train.demo_groups(task_id)
-    with _station_file(train, task_id, root=root, verify=verify) as h:
-        for demo_id, key in enumerate(keys):
-            reader = MatchedReader(h[key], train.get_demo_task(task_id, demo_id))
-            yield reader.decisions(wrist=wrist)
+    train = load_training(NAME, root=root)
+    with train.open_demo(task_id, 0, verify=verify) as first:
+        yield first.decisions(wrist=wrist)
+        group = first._group.parent
+        for demo_id in range(1, train.demos_per_task):
+            task = train.get_demo_task(task_id, demo_id)
+            yield MatchedReader(group[f"demo_{demo_id}"], task).decisions(wrist=wrist)
 
 
 def materialize(task_id, demo_id, out, *, root=None):
@@ -85,7 +85,7 @@ def materialize(task_id, demo_id, out, *, root=None):
     from tempfile import TemporaryDirectory
     import h5py
     import numpy as np
-    from .benchmark import load
+    from .training import load_training
     from .matched import NAME, VERSION
     from .station import digest
 
@@ -96,13 +96,13 @@ def materialize(task_id, demo_id, out, *, root=None):
         and not dest.exists(),
         "Choose a new HDF5 file",
     )
-    train = load(NAME, split="train")
+    train = load_training(NAME, root=root)
     task = train.get_demo_task(task_id, demo_id)
     dest.parent.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=dest.parent) as folder:
         path = Path(folder) / "dense.hdf5"
         with (
-            train.open_demo(task_id, demo_id, root=root) as episode,
+            train.open_demo(task_id, demo_id) as episode,
             h5py.File(path, "x") as h,
         ):
             sample = episode.read(wrist=True)

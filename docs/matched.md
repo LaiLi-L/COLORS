@@ -42,7 +42,7 @@ for task in tasks:
 
 The same 6,000 demonstrations can be counted by reset. On 780 layouts the expert answers four prompts each. On 360 more it answers all eight. For every training instruction the target appears in each of the four slots 12 or 13 times.
 
-[Independent](training-protocols.md) uses this suite alone. Joint retains 16,952 demonstrations in edition 1.2 or 7,496 in edition 1.0. Both Joint plans exclude every held-out Contrasts command. The table shows how many held-out instructions would enter training if you added complete training splits from other suites. Each distinct color, shape and destination triple counts once, irrespective of layout.
+[Independent](training-protocols.md) uses this suite alone. Joint retains 16,952 demonstrations in 3,656 complete scenes and excludes every held-out Contrasts command. The table shows how many held-out instructions would enter training if you added complete training splits from other suites. Each distinct color, shape and destination triple counts once, irrespective of layout.
 
 | Training splits | Seen in training | Still held out |
 | --- | ---: | ---: |
@@ -89,20 +89,20 @@ colors-bench check-catalog --suite colors_matched
 
 The 6,000 training demonstrations cover 1,140 initial scenes. Each scene carries four or eight instructions with identical reset states and initial camera views. The [collection protocol](../protocols/matched-1.0.md) specifies the pre-grasp motion, alignment and tilt checks applied to each demonstration.
 
-Install the [data package](installation.md#install-from-the-release) and run the commands below. Each [release shard](https://github.com/LaiLi-L/COLORS/releases/tag/v1.0.0) holds 50 demonstrations for one training instruction. The CLI downloads `matched-index.json` and checks SHA-256 hashes. Repeating a command resumes an interrupted transfer. The first task takes about 43 MB. All 120 shards together take 5.17 GB.
+Install the [data package](installation.md#install-from-the-release). Each [release shard](https://github.com/LaiLi-L/COLORS/releases/tag/v1.2.0) holds 50 demonstrations for one training instruction. The CLI checks every file against the SHA-256 digest in the package. Repeat a command to resume an interrupted transfer.
 
 ```sh
 colors-bench fetch --suite colors_matched --task-id 0 --root data
 colors-bench demos --suite colors_matched --task-id 0 --root data --verify
 ```
 
-Use `--all` in place of `--task-id 0` to fetch the complete suite. An explicit `root` takes precedence over `COLORS_MATCHED_DATA` and `COLORS_DATA`. The [gallery](recordings.html#suite=colors_matched) shows demo 0 for every instruction.
+Use `--all` in place of `--task-id 0` to fetch the complete suite. An explicit `root` takes precedence over `COLORS_TRAINING_DATA`. The [gallery](recordings.html#suite=colors_matched) shows demo 0 for every instruction.
 
 ```python
 import colors
 
-train = colors.load("colors_matched", split="train")
-with train.open_demo(0, 1, root="data") as demo:
+train = colors.load_training("Primitives-Contrasts", root="data")
+with train.open_demo(0, 1) as demo:
     batch = demo.decisions(wrist=True)
     print(batch["obs"]["language"])
     print(batch["obs"]["rgb"].shape)        # (10, 224, 224, 3)
@@ -163,12 +163,12 @@ Every shard has a `data` group with `demo_0` through `demo_49`. Each demo stores
 
 本系列把 6 种颜色、4 种几何形状和 10 个目的地组成的 240 种指令均分为训练可见和评测留出两半。训练包含 120 条语义指令，每条 50 次示教。验证集含 30 个独立布局，每个布局 4 条指令，共 120 个回合。主评测包含 360 个八问场景，每条指令执行 12 次。用 `colors.compare` 改一个词或在指令不变时轮换物体位置。
 
-运行 `colors-bench fetch --suite colors_matched --task-id 0 --root data` 下载第 0 题，也可通过 `COLORS_MATCHED_DATA` 指定默认目录。全部示教保留 20 Hz 的动作和状态。每条指令的第 0 条示教还提供 20 Hz 双相机实帧。其余示教按 1 Hz 存双相机实帧，`decisions()` 将每对画面与随后一秒的 20 个动作对齐。安装仿真依赖后可以按原状态逐步渲染，使用 `materialize` 导出独立的双相机全帧文件。
+运行 `colors-bench fetch --suite colors_matched --task-id 0 --root data` 下载第 0 题，也可通过 `COLORS_TRAINING_DATA` 指定默认目录。全部示教保留 20 Hz 的动作和状态。每条指令的第 0 条示教还提供 20 Hz 双相机实帧。其余示教按 1 Hz 存双相机实帧，`decisions()` 将每对画面与随后一秒的 20 个动作对齐。安装仿真依赖后可以按原状态逐步渲染，使用 `materialize` 导出独立的双相机全帧文件。
 
 ### 训练覆盖
 
 按初态统计，780 个布局各有 4 条指令，360 个布局各有 8 条指令，合计 6,000 条示教。每条训练指令的目标在四个位置各出现 12 或 13 次。可在[同一初态下只换落点](https://laili-l.github.io/COLORS/recordings.html#study=control&task=4&with=3&step=55&view=desk)，对照两条示教从闭爪到放置的动作。
 
-[Independent](training-protocols.zh-CN.md) 使用本套件的训练集。Joint 在数据版 1.2 保留 16,952 条，在 1.0 保留 7,496 条，两版均排除全部留出指令。以下统计描述过滤前的交叉暴露。保持训练指令中的颜色、形状和落点不变，即使物体坐标不同，也计为同一种组合。加入 `colors_pairs` 会覆盖 120 种留出组合中的 70 种，改为加入 `colors_core` 会覆盖 74 种。合并六套训练分区后去重，共覆盖 101 种，剩下 19 种仍未见。运行[上面的两条命令](#training-coverage)可在下载前复核，附加 `--json` 可查看命中的示教和评测回合。
+[Independent](training-protocols.zh-CN.md) 使用本套件的训练集。Joint 保留 16,952 条示教，排除全部留出指令。以下统计描述过滤前的交叉暴露。保持训练指令中的颜色、形状和落点不变，即使物体坐标不同，也计为同一种组合。加入 `colors_pairs` 会覆盖 120 种留出组合中的 70 种，改为加入 `colors_core` 会覆盖 74 种。合并六套训练分区后去重，共覆盖 101 种，剩下 19 种仍未见。运行[上面的两条命令](#training-coverage)可在下载前复核，附加 `--json` 可查看命中的示教和评测回合。
 
 [查看配对评测指标](paired-evaluation.md#中文摘要)

@@ -55,25 +55,23 @@ python -m examples.training_windows --root DATA
 python -m examples.training_windows --suite colors_matched --root DATA --single
 ```
 
-Use `--single` for one demonstration. A full Contrasts group draws instructions from several shards. Add `--torch` to collate on the CPU with PyTorch. The default path uses NumPy and h5py. Set `COLORS_TRAINING_DATA` to use a common root. The reader also recognizes `COLORS_CLASSIC_DATA` and `COLORS_MATCHED_DATA` for separate collections. Existing calls to `colors.load(name, split="train")` use the original release registry.
+Use `--single` for one demonstration. A full Contrasts group draws instructions from several shards. Add `--torch` to collate on the CPU with PyTorch. The default path uses NumPy and h5py. Set `COLORS_TRAINING_DATA` to use a common root. The reader also recognizes `COLORS_CLASSIC_DATA` and `COLORS_MATCHED_DATA` for separate collections.
 
-## Reuse an existing Contrasts download
+## Read Primitives-Contrasts
 
-The tray update changes the transport and release in 12 of 120 training files. It keeps the registered resets, prompts, pick actions through lift, gripper timing and 6,000-episode count. Each updated file replaces 50 placements. The reader uses the other 108 original files unchanged.
+Each of the 120 files contains 50 demonstrations for one instruction. Fetch the tray placement at task 9 into `DATA/Primitives-Contrasts`.
 
-Put the revised files in `DATA/Primitives-Contrasts`. If the original download is in a separate folder, point `original_root` to it. Omit that argument when both are together. Selecting a folder with a revised file or its index selects the revision for all tray tasks. A missing revised tray file raises an error. Selecting the original folder alone loads the original release.
+Keep all four or eight demonstrations from one initial scene together when sampling for training.
 
 ```sh
-colors-bench fetch --suite colors_matched --edition 1.2 --updates --root DATA
+colors-bench fetch --suite Primitives-Contrasts --task-id 9 --root DATA
 ```
 
 ```python
 import colors
 
-train = colors.load_training(
-    "colors_matched", root="DATA", original_root="ORIGINAL"
-)
-print(train.revised_tray, train.location(9, 0)[0].name)
+train = colors.load_training("Primitives-Contrasts", root="DATA")
+print(train.location(9, 0)[0].name)
 ```
 
 The revised schedule raises the tray release waypoint by 34 mm and begins withdrawal after three opening commands. The update checks every revised trajectory by fresh action replay, with both cameras at all stored timestamps and contacts at 500 Hz. The 12 files share the sensor configuration of the original Contrasts collection.
@@ -84,7 +82,7 @@ Run the offline verifier once after moving or downloading the files. It checks e
 
 ```sh
 python -m examples.verify_training --suite CUBES-COLORS --root DATA
-python -m examples.verify_training --root DATA --original-root ORIGINAL
+python -m examples.verify_training --root DATA
 ```
 
 The second command checks all six collections. It expects 208 classic shards, 12 revised tray files and 108 original Contrasts files. Omit `--original-root` when all six folders are under `DATA` and all Contrasts files are in `DATA/Primitives-Contrasts`.

@@ -11,7 +11,7 @@ if not defined COLORS_PYTHON (
 if not exist "%COLORS_PYTHON%" where /q "%COLORS_PYTHON%" 2>nul
 if errorlevel 1 (
     echo Run setup.ps1 in the project folder first.
-    echo For the offline editor, open docs\downloads\COLORS-Studio-1.0.0.html.
+    echo For the offline editor, open docs\downloads\COLORS-Studio-Web.html.
     pause
     exit /b 1
 )
@@ -22,7 +22,7 @@ if not defined COLORS_MATCHED_DATA if not defined COLORS_DATA if exist "data\mat
 if not defined COLORS_MATCHED_DATA if not defined COLORS_DATA if exist "..\data\matched-index.json" set "COLORS_MATCHED_DATA=%CD%\..\data"
 "%COLORS_PYTHON%" -m colors studio --open %*
 if errorlevel 1 (
-    echo Studio could not start. Check the message above or open docs\downloads\COLORS-Studio-1.0.0.html.
+    echo Studio could not start. Check the message above or open docs\downloads\COLORS-Studio-Web.html.
     pause
     exit /b 1
 )

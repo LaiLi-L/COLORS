@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 SCENE_KIT = "downloads/COLORS-One-Scene.zip"
-SCENE_KIT_SHA256 = "69ba98963caaa1fa562b7f4469c0fbb24ac830cdfb5be88e59a5f338bb6a4dad"
+SCENE_KIT_SHA256 = "2f70275e46960516edcddd89f291cd2499e8a913767f104e6dd9069f06480f55"
 STUDIO_WEB = "downloads/COLORS-Studio-Web.html"
 STUDIO_RELEASE = "downloads/COLORS-Studio-0.3.0.html"
 STUDIO_RELEASE_SHA256 = (
@@ -232,15 +232,18 @@ def _entry(page, catalog):
 def stage(output, *, samples=None):
     from scripts.build_leaderboard import board_data, javascript
 
+    from scripts.build_training_catalog import inventory
+
     catalog = _json("catalog.js", "PORTAL")
+    training = inventory()
     if (
         catalog["release"] != "https://github.com/LaiLi-L/COLORS"
-        or catalog["tag"] != "v1.0.0"
-        or any(
-            f["tag"] != ("v1.0.0" if s["id"] == "colors_matched" else "v0.3.0")
-            for s in catalog["suites"]
-            for f in s["files"]
-        )
+        or catalog["tag"] != "v1.2.0"
+        or catalog["dataset"] != "1.2"
+        or {s["id"]: s["demonstrations"] for s in catalog["suites"] if s["demonstrations"]}
+        != {name: row["demonstrations"] for name, row in training.items()}
+        or any("files" in suite for suite in catalog["suites"])
+        or any(f["tag"] != catalog["tag"] for s in training.values() for f in s["files"])
     ):
         raise ValueError("Unexpected dataset release mapping")
     files = _assets(catalog)

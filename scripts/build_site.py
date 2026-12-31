@@ -8,19 +8,18 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from shutil import copyfile
-from tempfile import TemporaryDirectory
 
 from colors import describe, list_suites, load, task_reference
-from colors.cube_data import DATA_VERSION
 from colors.cubes import SUITE
 from colors.difficulty import suite_profile
-from colors.fetch import MATCHED_TAG, REPO, TAG, fetch_demos
+from colors.fetch import REPO, TRAINING_TAG
 from colors.matched import NAME as MATCHED
 from colors.station import canonical
 from colors.props import assets, kit, FORMATS
 from colors.workbench import document, library_json
 from scripts.build_pages import STUDIO_RELEASE, STUDIO_WEB, validate_studio
 from scripts.suite_cards import graphics
+from scripts.build_training_catalog import inventory
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,32 +54,6 @@ def export_catalog(path, catalog):
     path.write_text(js, encoding="utf8", newline="\n")
 
 
-def training_files(spec):
-    """Publish the same file boundaries and digests as the CLI, independent of local caches."""
-    if not spec.demonstrations:
-        return []
-    with TemporaryDirectory() as empty:
-        rows = fetch_demos(spec.name, None, root=empty, dry_run=True)["files"]
-    n = spec.splits["train"]
-    files = []
-    for first, row in zip(range(0, n, spec.shard_size), rows, strict=True):
-        stop = min(first + spec.shard_size, n)
-        files.append(
-            dict(
-                file=row["file"],
-                tag=MATCHED_TAG if spec.name == MATCHED else TAG,
-                bytes=row["bytes"],
-                sha256=row["sha256"],
-                first=first,
-                last=stop - 1,
-                episodes=(stop - first) * spec.demos_per_task,
-            )
-        )
-    if sum(f["episodes"] for f in files) != spec.demonstrations:
-        raise ValueError(f"Unexpected training coverage for {spec.name}")
-    return files
-
-
 def prop_downloads(name, rows):
     files = {}
     for fmt in FORMATS:
@@ -104,6 +77,7 @@ def build():
     bundle = document(web=True).encode("utf8")
     details = dict(sha256=sha256(bundle).hexdigest(), bytes=len(bundle))
     layout_rows = {s["name"]: s["sections"] for s in json.loads(library_json())}
+    training = inventory()
     suites = []
     for name in sorted(
         list_suites(series="all"), key=lambda key: not describe(key).demonstrations
@@ -150,8 +124,7 @@ def build():
                 if spec.demonstrations
                 else None,
                 splits=spec.splits,
-                demonstrations=spec.demonstrations,
-                files=training_files(spec),
+                demonstrations=training[name]["demonstrations"] if name in training else 0,
                 props=prop_downloads(name, layout_rows.get(name)),
                 category=spec.category,
             )
@@ -172,11 +145,11 @@ def build():
     ]
     catalog = dict(
         release=f"https://{REPO}",
-        tag=MATCHED_TAG,
+        tag=TRAINING_TAG,
         studio=details,
         suites=suites,
         rows=rows,
-        dataset=DATA_VERSION,
+        dataset="1.2",
     )
     previews = DOCS / "cubes" / "inputs"
     previews.mkdir(exist_ok=True)

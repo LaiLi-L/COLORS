@@ -78,7 +78,7 @@ def test_matched_control_and_registered_references():
         with pytest.raises(ValueError):
             colors.load(NAME, **kw)
     plan = colors.fetch_demos(NAME, 0, dry_run=True)
-    assert [r["file"] for r in plan["files"]] == ["colors_matched_00_demo.hdf5"]
+    assert [r["file"] for r in plan["files"]] == ["Primitives-Contrasts_000.hdf5"]
 
 
 def test_fixed_layout_retries_and_mixture():

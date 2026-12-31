@@ -83,33 +83,49 @@ def test_cli_selects_edition_without_confusing_tasks_and_shards(tmp_path, capsys
     main(args + ["--shard", "0"])
     assert "Cubes-Colors_000.hdf5" in capsys.readouterr().out
     main(args + ["--task-id", "0"])
-    assert "cubes_00_demo.hdf5" in capsys.readouterr().out
-    for extra in (["1.0", "--shard", "0"], ["1.2", "--task-id", "0"]):
+    assert "Cubes-Colors_000.hdf5" in capsys.readouterr().out
+    main(args + ["--edition", "1.2", "--task-id", "0", "--demo-id", "149"])
+    assert "Cubes-Colors_000.hdf5" in capsys.readouterr().out
+    for extra in (["--edition", "1.0", "--all"], ["--all", "--demo-id", "0"],
+                  ["--task-id", "0", "--demo-id", "150"]):
         with pytest.raises(SystemExit):
-            main(args + ["--edition", *extra])
+            main(args + extra)
+    from colors.classic_data import locate
+
+    for name in ("colors_pairs", "colors_core", "colors_length", "colors_order_language"):
+        for did in (0, 1, 9):
+            result = colors.fetch_demos(name, 0, demo_id=did, root=tmp_path, dry_run=True)
+            file, = result["files"]
+            assert file["shard"] == locate(name, 0, did)[0]
+            assert file["tag"] == "v1.2.0"
+    for tid in (0, 9, 119):
+        result = colors.fetch_demos(MATCHED, tid, demo_id=49, root=tmp_path, dry_run=True)
+        assert result["files"][0]["file"] == f"Primitives-Contrasts_{tid:03d}.hdf5"
     assert not list(tmp_path.iterdir())
 
 
-def test_mixed_release_fetch_checks_both_origins_and_resumes(tmp_path, monkeypatch):
+def test_fetch_checks_both_files_and_resumes(tmp_path, monkeypatch):
     a = b"paired control episode"
     b = b"updated tray episode"
     rows = [
         dict(
             file=f"fixture_{i}.hdf5",
-            tag=tag,
+            tag="v1.2.0",
             bytes=len(raw),
             sha256=sha256(raw).hexdigest(),
             episodes=1,
             shard=i,
         )
-        for i, (raw, tag) in enumerate(((a, "v1.0.0"), (b, "v1.2.0")))
+        for i, raw in enumerate((a, b))
     ]
     monkeypatch.setattr(download, "training_files", lambda _: [dict(x) for x in rows])
     monkeypatch.setattr(fetch, "RESOURCES", tmp_path)
     monkeypatch.setenv("COLORS_TRAINING_DATA", str(tmp_path / "data"))
-    for row, label in zip(rows, ("matched", "training")):
-        pins = dict(block_bytes=fetch.BLOCK_BYTES, files={row["file"]: [row["sha256"]]})
-        (tmp_path / (label + "-ranges.json")).write_text(json.dumps(pins), "utf8")
+    pins = dict(
+        block_bytes=fetch.BLOCK_BYTES,
+        files={r["file"]: [r["sha256"]] for r in rows},
+    )
+    (tmp_path / "training-ranges.json").write_text(json.dumps(pins), "utf8")
     called = []
     interrupted = True
 
@@ -118,9 +134,9 @@ def test_mixed_release_fetch_checks_both_origins_and_resumes(tmp_path, monkeypat
         assert tag == row["tag"]
 
         def read(start, stop, dest):
-            if tag == "v1.2.0" and interrupted:
+            if row["shard"] == 1 and interrupted:
                 raise TimeoutError
-            dest.write((a if tag == "v1.0.0" else b)[start:stop])
+            dest.write((a if row["shard"] == 0 else b)[start:stop])
             return True
 
         return read
@@ -136,7 +152,7 @@ def test_mixed_release_fetch_checks_both_origins_and_resumes(tmp_path, monkeypat
     result = colors.fetch_training(MATCHED, None)
     assert [f["status"] for f in result["files"]] == ["verified", "installed"]
     assert result["bytes"] == len(b)
-    assert [t for t, _ in called] == ["v1.0.0", "v1.2.0", "v1.2.0"]
+    assert [t for t, _ in called] == ["v1.2.0"] * 3
     assert (expected / rows[1]["file"]).read_bytes() == b
     assert colors.fetch_training(MATCHED, None)["bytes"] == 0
     assert colors.load_training(MATCHED).root == expected

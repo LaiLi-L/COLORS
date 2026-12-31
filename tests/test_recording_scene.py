@@ -30,6 +30,11 @@ def test_offline_kit(study):
     with ZipFile(BytesIO(raw)) as kit:
         assert kit.testzip() is None
         prefix = "One-Scene/"
+        assert kit.read(prefix + "README.md") == (DOCS / "scene-sample.md").read_text("utf8").encode()
+        assert b"/releases/tag/v1.2.0" in kit.read(prefix + "README.md")
+        for line in kit.read(prefix + "SHA256SUMS.txt").decode().splitlines():
+            expected, path = line.split("  ", 1)
+            assert sha256(kit.read(prefix + path)).hexdigest() == expected
         checks = kit.read(prefix + "CHECKSUMS.txt").decode().splitlines()
         paths = set()
         for line in checks:

@@ -37,8 +37,8 @@ def _training(source):
 def check_mixture(suite, train, *, edition=None, classic_plan=None):
     """Check semantic exposure in the release plans, without accessing robot data.
 
-    Select edition="1.2" to inspect the expanded collection. The default is
-    the original training registry. A custom classic_plan selects its own files.
+    Check the published 1.2 collection by default. A custom classic_plan
+    selects its own files. Explicit archival editions use their own registry.
     Counts use distinct held-out keys. Each hit retains the first training demo
     and one test episode with the same key. A match need not have the same pixels.
     """
@@ -56,7 +56,7 @@ def check_mixture(suite, train, *, edition=None, classic_plan=None):
         edition is None or classic_plan is None,
         "Choose a registered data edition or a custom plan",
     )
-    if edition == "1.2":
+    if edition == "1.2" or (edition is None and classic_plan is None):
         from pathlib import Path
 
         classic_plan = Path(__file__).with_name("resources") / "classic-plan.json"

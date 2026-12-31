@@ -71,28 +71,30 @@ def test_published_shards_match_training_plan():
 
 
 def test_home_downloads_match_the_cli(tmp_path):
-    from colors.fetch import MATCHED_TAG, REPO, TAG, fetch_demos
+    from colors.fetch import REPO, TRAINING_TAG, fetch_demos
+    from scripts.build_pages import _json
+
+    training = _json("training-data.js", "TRAINING")
 
     data = (DOCS / "catalog.js").read_text(encoding="utf8").strip()
     catalog = json.loads(data.removeprefix("const PORTAL = ").removesuffix(";"))
-    assert (catalog["release"], catalog["tag"]) == (f"https://{REPO}", MATCHED_TAG)
+    assert (catalog["release"], catalog["tag"]) == (f"https://{REPO}", TRAINING_TAG)
     names = set()
     for suite in catalog["suites"]:
-        files = suite["files"]
+        assert "files" not in suite
+        files = training.get(suite["id"], {}).get("files", [])
         if not suite["demonstrations"]:
             assert not files
             continue
         plan = fetch_demos(suite["id"], None, root=tmp_path, dry_run=True)
         assert sum(f["episodes"] for f in files) == suite["demonstrations"]
-        tasks = []
+        assert len(training[suite["id"]]["firstShard"]) == suite["splits"]["train"]
         for f, ref in zip(files, plan["files"], strict=True):
             assert all(f[k] == ref[k] for k in ("file", "bytes", "sha256"))
-            assert f["tag"] == (MATCHED_TAG if suite["id"] == "colors_matched" else TAG)
+            assert f["tag"] == TRAINING_TAG
             assert f["file"] not in names
             names.add(f["file"])
-            tasks.extend(range(f["first"], f["last"] + 1))
-        assert tasks == list(range(suite["splits"]["train"]))
-    assert len(names) == 186
+    assert len(names) == 328
 
 
 def test_home_uses_registered_tasks_and_the_offline_release():
@@ -114,7 +116,10 @@ def test_home_uses_registered_tasks_and_the_offline_release():
         assert entry["question"] and entry["aim"]
         assert entry["name"] == spec.title
         assert entry["splits"] == spec.splits
-        assert entry["demonstrations"] == spec.demonstrations
+        from colors.training_fetch import training_files
+
+        count = sum(x["episodes"] for x in training_files(spec.name)) if spec.demonstrations else 0
+        assert entry["demonstrations"] == count
         first = load(spec.name, split=entry["split"])[0]
         assert entry["language"] == first.language
         assert entry["episode_id"] == first.episode_id
@@ -198,16 +203,8 @@ def test_public_site_has_only_published_data_and_both_studios():
     assert "demos/colors_matched.mp4" in assets
     assert "recordings/colors_matched-119.mp4" in assets
     assert all((DOCS / path).is_file() for path in assets)
-    # Keep the original data release bit-for-bit pinned across versions.
-    files = [
-        [{k: v for k, v in f.items() if k != "tag"} for f in s["files"]]
-        for s in catalog["suites"]
-        if s["id"] != "colors_matched"
-    ]
-    assert (
-        digest(files)
-        == "33b1d2aff098d354e6ae18266f80be742e4ad0fe3a3c08bf38f7ffe0cb62ad71"
-    )
+    # Pin all six collections, their task-to-shard mappings and action counts.
+    assert digest(_json("training-data.js", "TRAINING")) == "8f61fa436dc266eaf5a0bc450d2a26bc62bf5c18ebd688a13173be3bd3d8a261"
 
 
 def test_home_includes_every_transition_and_local_typeface():

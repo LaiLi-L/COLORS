@@ -70,6 +70,51 @@ def training_files(name):
     return result
 
 
+def demonstration_shard(name, task_id, demo_id=None):
+    """Map a training task and its local demonstration ID to one published shard."""
+    from .catalog import describe
+    from .classic_data import locate
+    from .matched import REPEATS
+    from .training_design import COPIES
+
+    name = suite_name(name)
+    spec = describe(name)
+    require(spec.demonstrations > 0, "Diagnostic suites have no training data")
+    if task_id is None:
+        require(demo_id is None, "--demo-id requires --task-id")
+        return None
+    count = spec.splits["train"]
+    copies = REPEATS if name == NAME else COPIES[name]
+    if demo_id is None:
+        demo_id = 0
+    require(
+        type(task_id) is int and 0 <= task_id < count,
+        f"Expected a training task ID from 0 to {count - 1}",
+    )
+    require(
+        type(demo_id) is int and 0 <= demo_id < copies,
+        f"Expected a demonstration ID from 0 to {copies - 1}",
+    )
+    return task_id if name == NAME else locate(name, task_id, demo_id)[0]
+
+
+def installed_files(name, task_id=None, *, demo_id=None, root=None, verify=False):
+    """Locate the same files selected by fetch_demos, with optional full SHA-256."""
+    from .fetch import _check
+
+    number = demonstration_shard(name, task_id, demo_id)
+    rows = training_files(name)
+    folder = suite_directory(training_root(root), name)
+    require(not folder.is_symlink(), "Choose a regular suite folder")
+    for row in rows if number is None else [rows[number]]:
+        path = folder / row["file"]
+        if path.is_symlink() or not path.is_file():
+            raise FileNotFoundError(f"Missing {path}. Run colors-bench fetch first.")
+        if verify:
+            _check(path, row)
+        yield path
+
+
 def fetch_training(
     name,
     shard=0,

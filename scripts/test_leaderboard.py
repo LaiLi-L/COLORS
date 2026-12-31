@@ -45,17 +45,19 @@ def check(page, root, report=None, summary=None):
     assert page.locator("#board-suite").input_value() == "colors_matched"
     assert page.locator("[data-mode=joint]").get_attribute("aria-pressed") == "true"
     assert page.inner_text("#board-n") == "2,880"
-    assert "7,496" in page.inner_text("#board-description")
+    assert "16,952" in page.inner_text("#board-description")
     data = page.evaluate("COLORS_BOARD")
+    assert data["editions"] == data["published"] == ["1.2"]
+    assert page.locator("#board-edition").is_disabled()
     assert len(data["suites"]) == 6
     page.locator("#board-share").click()
     share = page.evaluate("window.savedText")
     assert (
-        share == "index.html?rank=colors_matched&training=joint&edition=1.0#leaderboard"
+        share == "index.html?rank=colors_matched&training=joint&edition=1.2#leaderboard"
     )
     page.locator("#board-rules summary").click()
     page.locator("#board-copy").click()
-    assert 'training_plan("colors_matched", "joint", edition="1.0")' in page.evaluate(
+    assert 'training_plan("colors_matched", "joint", edition="1.2")' in page.evaluate(
         "window.savedText"
     )
     page.locator("#board-rules summary").click()
@@ -89,7 +91,7 @@ def check(page, root, report=None, summary=None):
                         120,
                     }
         if len(data["editions"]) > 1:
-            page.select_option("#board-edition", "1.0")
+            page.select_option("#board-edition", "1.2")
         page.select_option("#board-suite", "colors_length")
         page.locator("[data-mode=independent]").click()
         # Local only. No traffic and no real issues, even when this exercises the final button.
@@ -101,9 +103,9 @@ def check(page, root, report=None, summary=None):
         base = report or dict(
             schema=data["schema"],
             suite="colors_length",
-            edition="1.0",
+            edition="1.2",
             protocol="independent",
-            plan=suite["plans"]["1.0"]["independent"]["checksum"],
+            plan=suite["plans"]["1.2"]["independent"]["checksum"],
             policy="a" * 64,
             results="b" * 64,
             primary=21,
@@ -116,6 +118,7 @@ def check(page, root, report=None, summary=None):
         for bad in (
             dict(base, primary=49),
             dict(base, control=-1),
+            dict(base, edition="1.0"),
             dict(base, edition="1.1"),
             dict(base, protocol="joint"),
             dict(base, plan="0" * 64),
@@ -189,7 +192,7 @@ def check(page, root, report=None, summary=None):
     page.evaluate("""() => {
        COLORS_BOARD.results.length=0;
        for(const [i,score] of [41,41,20].entries()) COLORS_BOARD.results.push({
-          suite:"colors_length", edition:"1.0", protocol:"independent", rank:[1,1,3][i],
+          suite:"colors_length", edition:"1.2", protocol:"independent", rank:[1,1,3][i],
           model:"Fixture " + (i+1) + " · " + "x".repeat(36), team:"Test <safe>", issue:20+i,
           logo_png:i==0 ? window.exampleLogo : null,
           verified_on:"2000-01-01", primary:score, control:9, parameters:7000000,

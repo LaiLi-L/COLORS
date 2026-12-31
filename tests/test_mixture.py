@@ -28,7 +28,7 @@ def test_exposure(suite, held_out, expected):
     if suite == "colors_length":
         row = r["sources"]["colors_order_language"]
         assert (
-            row["including_contiguous_segments"] == 36 and row["longer_than_two"] == 120
+            row["including_contiguous_segments"] == 36 and row["longer_than_two"] == 2880
         )
         assert len(row["segment_witnesses"]) == 24
 
@@ -63,9 +63,14 @@ def test_cli_exposure_witness_and_exit_code(capsys):
         main([*args, "colors_core"])
     assert exc.value.code == 1
     result = json.loads(capsys.readouterr().out)
-    suite = colors.load("colors_core", split="train")
+    from colors.fetch import RESOURCES
+    from colors.training_design import planned_tasks, read_plan
+
+    plan = read_plan(RESOURCES / "classic-plan.json")
+    assert result["classic_checksum"] == plan["checksum"]
+    tasks = {(tid, did): t for tid, did, t in planned_tasks(plan, "colors_core")}
     for w in result["sources"]["colors_core"]["witnesses"]:
-        t = suite.get_demo_task(w["task_id"], w["demo_id"])
+        t = tasks[w["task_id"], w["demo_id"]]
         assert w["episode_id"] == t.episode_id
         assert w["key"] in [[o["color"], o["shape"]] for o in t.record()["objects"]]
     for bad in ([], ["colors_core"] * 2, ["colors_twins"], "colors_pairs"):

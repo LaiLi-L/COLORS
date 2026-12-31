@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from colors import fetch, fetch_demos, list_suites
+from colors import fetch, fetch_demos, list_suites, training_files
+from colors.fetch import _fetch_registered
 from colors.cli import main
 from colors.cubes import SUITE
 from colors.cube_data import read_index
@@ -21,20 +22,21 @@ from colors.demonstrations import (
 
 
 def test_matched_release_and_data_root(tmp_path, monkeypatch):
-    monkeypatch.setenv("COLORS_DATA", str(tmp_path / "classic"))
-    monkeypatch.setenv("COLORS_MATCHED_DATA", str(tmp_path / "paired"))
+    monkeypatch.setenv("COLORS_TRAINING_DATA", str(tmp_path / "training"))
+    monkeypatch.setenv("COLORS_MATCHED_DATA", str(tmp_path / "archive"))
     monkeypatch.delenv("COLORS_DOWNLOAD", raising=False)
     plan = fetch_demos("colors_matched", None, dry_run=True)
-    assert len(plan["files"]) == 120 and plan["bytes"] == 5_170_662_197
-    assert Path(plan["root"]) == tmp_path / "paired"
+    expected = training_files("colors_matched")
+    assert len(plan["files"]) == 120 and plan["bytes"] == sum(r["bytes"] for r in expected)
+    assert Path(plan["root"]) == tmp_path / "training" / "Primitives-Contrasts"
     single = fetch_demos("colors_matched", 119, dry_run=True, root=tmp_path / "other")
-    assert Path(single["root"]) == tmp_path / "other"
+    assert Path(single["root"]) == tmp_path / "other" / "Primitives-Contrasts"
     row = single["files"][0]
-    assert row["file"] == "colors_matched_119_demo.hdf5"
+    assert row["file"] == "Primitives-Contrasts_119.hdf5"
     assert fetch._transfer(
-        tmp_path / row["file"], row, fetch._release(fetch.MATCHED_TAG)
+        tmp_path / row["file"], row, fetch._release(fetch.TRAINING_TAG)
     ).args[0] == (
-        "https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/colors_matched_119_demo.hdf5"
+        "https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/Primitives-Contrasts_119.hdf5"
     )
     assert not list(tmp_path.iterdir())
 
@@ -43,9 +45,9 @@ def test_plan_offline_is_exact(tmp_path, capsys):
     destination = tmp_path / "no-directory"
     main(["fetch", "--task-id", "19", "--root", str(destination), "--dry-run"])
     output = capsys.readouterr().out
-    assert "cubes_19_demo.hdf5" in output and not destination.exists()
+    assert "Cubes-Colors_019.hdf5" in output and not destination.exists()
     plan = fetch_demos(SUITE, None, dry_run=True, root=destination)
-    rows = read_index(fetch.RESOURCES)["files"]
+    rows = training_files(SUITE)
     assert plan["bytes"] == sum(row["bytes"] for row in rows)
     assert len(plan["files"]) == len(rows) == 20
     for n in [-1, True, 1.0, 20]:
@@ -97,20 +99,20 @@ def test_interruption_and_retry(assets, monkeypatch):
     monkeypatch.setattr(fetch, "_release", lambda: ("gh", {}))
     monkeypatch.setattr(fetch, "_download", broken)
     with pytest.raises(ValueError, match="SHA-256"):
-        fetch_demos(SUITE, None)
+        _fetch_registered(SUITE, None)
     assert {p.name for p in root.iterdir()} == {"index.json", "cubes_00_demo.hdf5"}
-    result = fetch_demos(SUITE, None, source=mirror)
+    result = _fetch_registered(SUITE, None, source=mirror)
     assert result["files"][0]["status"] == "verified"
     assert all(x["status"] == "installed" for x in result["files"][1:])
-    assert fetch_demos(SUITE, None)["bytes"] == 0
+    assert _fetch_registered(SUITE, None)["bytes"] == 0
     file = root / "cubes_01_demo.hdf5"
     file.write_bytes(b"x" * file.stat().st_size)
     with pytest.raises(ValueError, match="SHA-256"):
-        fetch_demos(SUITE, 1, source=mirror)
+        _fetch_registered(SUITE, 1, source=mirror)
     assert file.read_bytes().startswith(b"x")
     (root / "index.json").write_text("{}", encoding="utf8")
     with pytest.raises(ValueError, match="Different catalog"):
-        fetch_demos(SUITE, 0, source=mirror)
+        _fetch_registered(SUITE, 0, source=mirror)
 
 
 def test_station_shard_boundaries(assets):
@@ -132,15 +134,15 @@ def test_station_shard_boundaries(assets):
     index = fetch.RESOURCES / INDEX
     index.write_text(json.dumps(dict(dataset=VERSION, files=[row])), encoding="utf8")
     (mirror / filename).write_bytes(b"data")
-    result = fetch_demos(name, 39, root=root, source=mirror)
+    result = _fetch_registered(name, 39, root=root, source=mirror)
     assert result["files"][0]["file"] == filename
-    assert fetch_demos(name, 20, root=root)["bytes"] == 0
+    assert _fetch_registered(name, 20, root=root)["bytes"] == 0
     with pytest.raises(ValueError, match="Missing"):
-        fetch_demos(name, 40, root=root, dry_run=True)
+        _fetch_registered(name, 40, root=root, dry_run=True)
     row["first_task"] = 40
     index.write_text(json.dumps(dict(dataset=VERSION, files=[row])), encoding="utf8")
     with pytest.raises(ValueError, match="match"):
-        fetch_demos(name, 20, root=root, dry_run=True)
+        _fetch_registered(name, 20, root=root, dry_run=True)
 
 
 def test_gh_only_uses_fixed_tag_repo_and_asset(assets, monkeypatch):
@@ -148,7 +150,7 @@ def test_gh_only_uses_fixed_tag_repo_and_asset(assets, monkeypatch):
     mirror, root = assets
     monkeypatch.setattr(fetch, "which", lambda _: None)
     with pytest.raises(FileNotFoundError, match="GitHub CLI"):
-        fetch_demos(SUITE, 0, root=root)
+        _fetch_registered(SUITE, 0, root=root)
     assert not list(root.iterdir())
     monkeypatch.setattr(fetch, "which", lambda _: "gh")
 
@@ -204,7 +206,7 @@ def test_gh_only_uses_fixed_tag_repo_and_asset(assets, monkeypatch):
     monkeypatch.setattr(fetch.subprocess, "run", run)
     log = []
     assert (
-        fetch_demos(SUITE, 0, root=root, workers=1, progress=lambda *v: log.append(v))[
+        _fetch_registered(SUITE, 0, root=root, workers=1, progress=lambda *v: log.append(v))[
             "bytes"
         ]
         > 0
@@ -216,7 +218,7 @@ def test_gh_only_uses_fixed_tag_repo_and_asset(assets, monkeypatch):
     monkeypatch.setattr(
         fetch, "_release", lambda: pytest.fail("Unexpected network call")
     )
-    assert fetch_demos(SUITE, 0, root=root)["bytes"] == 0
+    assert _fetch_registered(SUITE, 0, root=root)["bytes"] == 0
 
 
 def test_reject_foreign_asset_and_never_install_partial_download(assets, monkeypatch):
@@ -229,7 +231,7 @@ def test_reject_foreign_asset_and_never_install_partial_download(assets, monkeyp
     )
     monkeypatch.setattr(fetch, "_release", lambda: ("gh", {filename: asset}))
     with pytest.raises(ValueError, match="release asset"):
-        fetch_demos(SUITE, 0, root=root)
+        _fetch_registered(SUITE, 0, root=root)
     asset["apiUrl"] = "https://api.github.com" + fetch.API + "8"
 
     def truncated(argv, **kw):
@@ -238,7 +240,7 @@ def test_reject_foreign_asset_and_never_install_partial_download(assets, monkeyp
 
     monkeypatch.setattr(fetch.subprocess, "run", truncated)
     with pytest.raises(ValueError, match="interrupted"):
-        fetch_demos(SUITE, 0, root=root)
+        _fetch_registered(SUITE, 0, root=root)
     assert not list(root.iterdir())
 
 
@@ -290,27 +292,27 @@ def test_restart_skips_only_pinned_blocks(assets, monkeypatch):
 
     monkeypatch.setattr(fetch.subprocess, "run", run)
     with pytest.raises(ValueError, match="Range SHA-256"):
-        fetch_demos(SUITE, 0, root=root)
+        _fetch_registered(SUITE, 0, root=root)
     assert not (root / filename).exists() and not (root / "index.json").exists()
     cache = sorted(root.glob(".colors-*.part"))
     assert cache and cache[0].read_bytes() == payload[:8]
     assert all(p.read_bytes() in (payload[:8], payload[16:]) for p in cache)
     before = sum(p.stat().st_size for p in cache)
-    plan = fetch_demos(SUITE, 0, root=root, dry_run=True)
+    plan = _fetch_registered(SUITE, 0, root=root, dry_run=True)
     assert plan["bytes"] == len(payload) - before
     assert plan["files"][0]["cached_bytes"] == before
-    assert fetch_demos(SUITE, 0, root=root, source=mirror, dry_run=True)[
+    assert _fetch_registered(SUITE, 0, root=root, source=mirror, dry_run=True)[
         "bytes"
     ] == len(payload)
 
     cache[0].write_bytes(bytes(8))
     requests.clear()
     with pytest.raises(ValueError, match="Invalid download cache"):
-        fetch_demos(SUITE, 0, root=root)
+        _fetch_registered(SUITE, 0, root=root)
     assert not requests and cache[0].read_bytes() == bytes(8)
     cache[0].write_bytes(payload[:8])
     cut = False
-    fetch_demos(SUITE, 0, root=root)
+    _fetch_registered(SUITE, 0, root=root)
     assert sorted(requests) == ([8] if len(cache) == 2 else [8, 16])
     assert (root / filename).read_bytes() == payload
     assert not list(root.glob(".colors-*.part"))
@@ -331,18 +333,18 @@ def test_complete_cache_works_offline_and_does_not_bypass_file_digest(
     pins = json.loads((fetch.RESOURCES / "ranges.json").read_text(encoding="utf8"))
     (block,) = fetch._blocks(root, row, pins)
     block.path.write_bytes(payload)
-    assert fetch_demos(SUITE, 0, root=root, dry_run=True)["bytes"] == 0
+    assert _fetch_registered(SUITE, 0, root=root, dry_run=True)["bytes"] == 0
     for n in [True, 0, 1.0, 3]:
         with pytest.raises(ValueError, match="workers"):
-            fetch_demos(SUITE, 0, root=root, workers=n)
+            _fetch_registered(SUITE, 0, root=root, workers=n)
     with monkeypatch.context() as ctx:
         ctx.setattr(
             fetch, "_download", lambda path, *_: path.write_bytes(b"x" * len(payload))
         )
         with pytest.raises(ValueError, match="Wrong size or SHA-256"):
-            fetch_demos(SUITE, 0, root=root)
+            _fetch_registered(SUITE, 0, root=root)
     assert block.path.exists() and not (root / row["file"]).exists()
-    fetch_demos(SUITE, 0, root=root)
+    _fetch_registered(SUITE, 0, root=root)
     assert not block.path.exists() and (root / row["file"]).read_bytes() == payload
 
 
@@ -378,10 +380,10 @@ def test_https_windows_are_anonymous_pinned_and_resumable(assets, monkeypatch):
         return response
 
     monkeypatch.setattr(fetch, "build_opener", lambda *_: SimpleNamespace(open=request))
-    fetch_demos(SUITE, 0, root=root, workers=1)
+    _fetch_registered(SUITE, 0, root=root, workers=1)
     assert (root / filename).read_bytes() == content and not list(root.glob("*.part"))
     assert seen == [0, size, *range(size, len(content), size)]
-    assert fetch_demos(SUITE, 0, root=root)["bytes"] == 0
+    assert _fetch_registered(SUITE, 0, root=root)["bytes"] == 0
 
 
 def test_download_redirect_hosts_and_exact_range(monkeypatch):

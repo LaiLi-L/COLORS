@@ -42,8 +42,17 @@ def test_release_catalog_reproduces_frozen_records(capsys):
     assert report["colors_length"]["checks"]["training_layouts"] == 10
     main(["list", "--json"])
     data = json.loads(capsys.readouterr().out)
-    assert tuple(d["name"] for d in data) == colors.list_suites()
-    assert sum(d["demonstrations"] for d in data) == 1640
+    assert tuple(d["name"] for d in data) == colors.list_suites(series="all")
+    assert sum(d["demonstrations"] for d in data) == 20520
+    for d in data:
+        if d["category"] == "benchmark":
+            files = colors.training_files(d["name"])
+            assert d["demonstrations"] == sum(f["episodes"] for f in files)
+            assert d["demonstrations"] == d["splits"]["train"] * d["demos_per_task"]
+    main(["list", "--series", "classic", "--json"])
+    classic = json.loads(capsys.readouterr().out)
+    assert tuple(d["name"] for d in classic) == colors.list_suites(series="classic")
+    assert sum(d["demonstrations"] for d in classic) == 14520
     assert colors.describe("cubes-colors").name == "CUBES-COLORS"
     with pytest.raises(ValueError):
         colors.describe("colors_tiny")

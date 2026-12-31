@@ -11,18 +11,18 @@
 
 每次 Joint 训练对应一个评测目标。换目标时重新生成清单，按新清单训练。直接拼接六套训练数据得到的权重不能标为 Joint。
 
-## 选择数据版本
+## 训练数据 1.2
 
-原版 7,640 条示教使用 `edition="1.0"`。扩充版读取器默认使用 `edition="1.2"`，共 20,520 条示教，包含修订的托盘轨迹。生成清单使用安装包内的任务登记表和采集时实际采用的布局，无需仿真、图像或联网。
+六套共 20,520 条示教。选择评测目标后，用安装包内的任务登记表和实际采集初态离线生成训练清单。
 
-| 评测目标 | Independent 1.0 | Joint 1.0 | Independent 1.2 | Joint 1.2 | Joint 1.2 初态数 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Cubes-Colors | 1,000 | 7,640 | 3,000 | 20,520 | 5,440 |
-| Primitives-Color&Shape | 180 | 764 | 2,880 | 4,414 | 2,002 |
-| Primitives-Color&Shape&Space | 180 | 2,192 | 2,880 | 13,320 | 3,544 |
-| Primitives-Order | 120 | 7,640 | 2,880 | 20,520 | 5,440 |
-| Primitives-Length | 160 | 7,520 | 2,880 | 17,640 | 5,200 |
-| Primitives-Contrasts | 6,000 | 7,496 | 6,000 | 16,952 | 3,656 |
+| 评测目标 | Independent | Joint | Joint 初态数 |
+| --- | ---: | ---: | ---: |
+| Cubes-Colors | 3,000 | 20,520 | 5,440 |
+| Primitives-Color&Shape | 2,880 | 4,414 | 2,002 |
+| Primitives-Color&Shape&Space | 2,880 | 13,320 | 3,544 |
+| Primitives-Order | 2,880 | 20,520 | 5,440 |
+| Primitives-Length | 2,880 | 17,640 | 5,200 |
+| Primitives-Contrasts | 6,000 | 16,952 | 3,656 |
 
 每行单独选取，不同行可重复使用同一条示教。以 Contrasts 1.2 为例，20,520 条候选中有 2,304 条直接命中留出条件，另有 1,264 条与它们共享初态。保留的 16,952 条中，120 个测试组合的暴露数为 0。
 
@@ -42,10 +42,10 @@ for batch in data.iter_chunks(scene, steps=20, stride=20):
     print(batch["obs"]["language"], batch["actions"].shape)
 ```
 
-全部文件在 `DATA` 下时可省略 `original_root`。1.0 的 `root` 指向经典套件目录，若 Contrasts 单独存放，就通过 `original_root` 指定。1.2 的各套文件放入相应子目录，12 个托盘修订文件放入 `DATA/Primitives-Contrasts`。其他 108 个 Contrasts 文件可以继续从 `ORIGINAL` 读取。
+把六套数据放在 `DATA` 下的同名套件目录。下载器自动创建目录，手动下载后可用 `--source` 导入。
 
 ```sh
-colors-bench train-plan --suite colors_pairs --edition 1.0
+colors-bench train-plan --suite colors_pairs --edition 1.2
 colors-bench train-plan --suite colors_matched --protocol joint --edition 1.2 --out plan.json
 python -m examples.protocol_training --plan plan.json --root DATA --single
 ```

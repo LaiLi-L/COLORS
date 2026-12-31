@@ -239,7 +239,9 @@ def audit(root, *, records=None):
         require(suite.split == "train", "Unavailable training split")
         # Validate against the release digests shipped with the package before
         # reading any arrays. Local receipts alone cannot establish provenance.
-        plan = colors.fetch_demos(name, None, root=root, dry_run=True)
+        from colors.fetch import _fetch_registered
+
+        plan = _fetch_registered(name, None, root=root, dry_run=True)
         require(
             all(f["status"] == "verified" for f in plan["files"]),
             "Incomplete local files",
@@ -260,8 +262,8 @@ def audit(root, *, records=None):
         report["suites"][name] = dict(files=plan["files"], **_coverage(name, rows))
     report["mixtures"] = {
         name: {
-            "own": colors.check_mixture(name, [name]),
-            "joint": colors.check_mixture(name, SUITES),
+            "own": colors.check_mixture(name, [name], edition="1.0"),
+            "joint": colors.check_mixture(name, SUITES, edition="1.0"),
         }
         for name in TARGETS
         if name in SUITES

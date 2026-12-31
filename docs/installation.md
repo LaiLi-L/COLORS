@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [中文指南](getting-started.md) · [Datasets](dataset.md) · [Paired experiments](matched.md)
 
-Open [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library) to edit any of the nine suites. For offline use, choose [Download HTML](https://laili-l.github.io/COLORS/#studio). To run the same editor with the simulator, [install from source](#install-from-the-source-tree-with-uv). The v1.2.0 wheel includes Studio Beta. The v1.0.0 quickstart kit preserves its original editor.
+Open [Studio Web](https://laili-l.github.io/COLORS/downloads/COLORS-Studio-Web.html#library) to edit any of the nine suites. For offline use, choose [Download HTML](https://laili-l.github.io/COLORS/#studio). To run the same editor with the simulator, [install from source](#install-from-the-source-tree-with-uv). The v1.2.0 wheel includes Studio Beta. The [quickstart kit](https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/COLORS-Quickstart-1.2.0.zip) opens offline.
 
 | What you need | Python package | Check |
 |---|---|---|
@@ -31,7 +31,7 @@ for row in data.iter_chunks(scene, steps=20, wrist=True):
 
 [Training plans](training-protocols.md) · [Full suites and tray updates](classic-training.md) · [Submitting a result](leaderboard.md)
 
-The task-based download examples below use data edition 1.0.
+Fetching by task selects the shard containing demonstration 0. Add `--demo-id` to select another demonstration.
 
 ## Install from the release
 
@@ -160,4 +160,4 @@ python -m colors compare --split id --task-id 0 --axis color
 - The source build also reports the peak and capacity of the [MuJoCo arena](https://mujoco.readthedocs.io/en/3.2.3/modeling.html#memory-allocation) for that scene. Each world reserves 32 MiB for contacts, constraints and temporary calculations. The JSON fields `physical.peak_arena_bytes` and `physical.arena_bytes` measure that workspace alone. Allow additional memory for Python, models, rendering and data.
 - Add `--json` for automation. Exit status zero means the requested checks passed. Optional package warnings are reported separately.
 
-If the shell cannot find `colors-bench`, use `python -m colors` with your chosen interpreter. If a resource is missing, run the check outside the checkout to verify the installed wheel. For recorded demonstrations, point `COLORS_DATA` to your data directory. Use `COLORS_MATCHED_DATA` for a separate Primitives-Contrasts collection. FFmpeg is optional when using `--no-video`.
+If the shell cannot find `colors-bench`, use `python -m colors` with your chosen interpreter. If a resource is missing, run the check outside the checkout to verify the installed wheel. Set `COLORS_TRAINING_DATA` to the folder containing the six suite directories. FFmpeg is optional with `--no-video`.

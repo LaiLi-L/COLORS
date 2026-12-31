@@ -11,18 +11,18 @@ Choose the evaluation suite before training. Each standard result is identified 
 
 A Joint run answers one target's generalization question. For another target, construct its plan and train under that plan. A checkpoint trained on an unrestricted concatenation cannot be relabeled as Joint.
 
-## Choose the data edition
+## Training data 1.2
 
-Use `edition="1.0"` with the original 7,640 demonstrations. The expanded reader defaults to `edition="1.2"` for the 20,520 demonstrations with revised tray trajectories. Planning uses the installed registry and accepted layout attempts. It needs no simulation, camera files or network access.
+The six suites contain 20,520 demonstrations. Choose the evaluation target and generate its training plan offline using the packaged registry and accepted scene layouts.
 
-| Evaluation target | Independent 1.0 | Joint 1.0 | Independent 1.2 | Joint 1.2 | Joint 1.2 resets |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Cubes-Colors | 1,000 | 7,640 | 3,000 | 20,520 | 5,440 |
-| Primitives-Color&Shape | 180 | 764 | 2,880 | 4,414 | 2,002 |
-| Primitives-Color&Shape&Space | 180 | 2,192 | 2,880 | 13,320 | 3,544 |
-| Primitives-Order | 120 | 7,640 | 2,880 | 20,520 | 5,440 |
-| Primitives-Length | 160 | 7,520 | 2,880 | 17,640 | 5,200 |
-| Primitives-Contrasts | 6,000 | 7,496 | 6,000 | 16,952 | 3,656 |
+| Evaluation target | Independent | Joint | Joint resets |
+| --- | ---: | ---: | ---: |
+| Cubes-Colors | 3,000 | 20,520 | 5,440 |
+| Primitives-Color&Shape | 2,880 | 4,414 | 2,002 |
+| Primitives-Color&Shape&Space | 2,880 | 13,320 | 3,544 |
+| Primitives-Order | 2,880 | 20,520 | 5,440 |
+| Primitives-Length | 2,880 | 17,640 | 5,200 |
+| Primitives-Contrasts | 6,000 | 16,952 | 3,656 |
 
 Each row is a separate selection. Joint selections can reuse demonstrations. For example, the Contrasts 1.2 selection starts from 20,520 demonstrations. Direct matches remove 2,304. Another 1,264 share those resets. The remaining 16,952 contain none of the 120 test combinations.
 
@@ -42,10 +42,10 @@ for batch in data.iter_chunks(scene, steps=20, stride=20):
     print(batch["obs"]["language"], batch["actions"].shape)
 ```
 
-Omit `original_root` when all files are under `DATA`. For 1.0 use the original classic data folder and, if separate, the Contrasts folder as `original_root`. For 1.2 put the expanded files in their suite folders, including the 12 revised tray shards in `DATA/Primitives-Contrasts`. The other 108 Contrasts shards may remain in `ORIGINAL`.
+Keep each suite in its own folder under `DATA`. The downloader creates these folders. Use `--source` to import manually downloaded files.
 
 ```sh
-colors-bench train-plan --suite colors_pairs --edition 1.0
+colors-bench train-plan --suite colors_pairs --edition 1.2
 colors-bench train-plan --suite colors_matched --protocol joint --edition 1.2 --out plan.json
 python -m examples.protocol_training --plan plan.json --root DATA --single
 ```

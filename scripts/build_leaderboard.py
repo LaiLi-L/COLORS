@@ -7,9 +7,9 @@ from pathlib import Path
 from colors.assessment import evaluation_plan
 from colors.catalog import describe
 from colors.station import digest
-from colors.leaderboard import SCHEMA, denominators, load_card, validate_submission
+from colors.leaderboard import PUBLISHED_EDITIONS, SCHEMA, denominators, load_card, validate_submission
 from colors.protocol import require
-from colors.training_protocol import EDITIONS, PROTOCOLS, SOURCES, training_plan
+from colors.training_protocol import PROTOCOLS, SOURCES, training_plan
 
 ROOT = Path(__file__).resolve().parents[1]
 VERIFIED = ROOT / "leaderboard" / "verified"
@@ -59,7 +59,7 @@ def board_data(folder=VERIFIED):
         folder.is_dir() and folder.resolve() == folder.absolute(),
         "Missing verified result directory",
     )
-    editions = EDITIONS
+    editions = PUBLISHED_EDITIONS
     entries = []
     for file in sorted(folder.glob("*.json")):
         row = load_card(file, reviewed=True)
@@ -99,7 +99,7 @@ def board_data(folder=VERIFIED):
     return dict(
         schema=SCHEMA,
         editions=editions,
-        published=EDITIONS,
+        published=editions,
         suites=suites,
         results=ranked(entries),
     )
