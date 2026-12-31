@@ -191,7 +191,7 @@
       <div id="cube-details">
         <details class="task-list expand">
           <summary data-zh="全部 20 组方块任务">All 20 cube tasks</summary>
-          <p data-zh="每组从六种颜色中选三种，方块边长 40 mm，位置在桌面两个方向各随机偏移最多 10 mm。每组提供 50 条示教，默认目标 16 条，另两个目标各 17 条。">Each task uses three of six colors. The 40 mm cubes move up to 10 mm along each horizontal axis at reset. Each task has 50 demonstrations, with 16 for the default target and 17 for each other color.</p>
+          <p data-zh="每组从六种颜色中选三种，方块边长 40 mm，位置在桌面两个方向各随机偏移最多 10 mm。每组提供 150 条示教，三种目标颜色各 50 条。">Each task uses three of six colors. The 40 mm cubes move up to 10 mm along each horizontal axis at reset. Each task has 150 demonstrations, 50 for each target color.</p>
           <div class="filter">
             <label for="hue" data-zh="按颜色筛选">Filter by color</label>
             <select id="hue" aria-label="Filter by color" data-label-zh="按颜色筛选"></select><span id="matches" role="status"></span>
@@ -313,8 +313,8 @@
             <a class="download" id="studio-download" href="downloads/COLORS-Studio-Web.html" download><svg class="icon"><use href="#save"/></svg><span data-zh="下载离线版">Download HTML</span></a>
           </div>
           <p class="annotation"><span id="studio-meta"></span> · <a id="studio-guide" href="https://github.com/LaiLi-L/COLORS/blob/main/docs/studio.md" data-zh="编辑指南 ↗">Editor guide ↗</a></p>
-          <a id="quickstart" href="https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Quickstart-1.0.0.zip">
-            <span class="kit-copy"><strong data-zh="快速上手包 · v1.0.0">Quickstart kit · v1.0.0</strong>
+          <a id="quickstart" href="https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/COLORS-Quickstart-1.2.0.zip">
+            <span class="kit-copy"><strong data-zh="快速上手包 · v1.2.0">Quickstart kit · v1.2.0</strong>
               <span data-zh="离线 Studio、四组任务和一条附 Python 读取示例的完整示教">Offline Studio, four task sets and a complete demonstration with a Python reader.</span>
             </span>
             <span class="kit-size">9 MB <svg class="icon" aria-hidden="true"><use href="#save"/></svg></span>
@@ -343,10 +343,10 @@
         <p data-zh="Studio Web 将六套基准、三套诊断、对照视图和跨套件编辑器收在一个 HTML 文件里。下载后用浏览器打开即可离线使用。">Studio Web includes six benchmark suites, three diagnostic sets, side-by-side comparisons and a cross-suite editor. Open the downloaded HTML file in your browser to work offline.</p>
         <code id="studio-sha"></code>
         <div class="resources">
-          <a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/COLORS-Props-1.0.0.zip" data-zh="全部套件的 STL 和 STEP 道具 ↓">All STL and STEP props ↓</a>
+          <a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/COLORS-Props-1.2.0.zip" data-zh="全部套件的 STL 和 STEP 道具 ↓">All STL and STEP props ↓</a>
           <a id="studio-archive" href="downloads/COLORS-Studio-0.3.0.html" download data-zh="历史版本 0.3.0 ↓">Archive 0.3.0 ↓</a>
           <a href="https://github.com/LaiLi-L/COLORS/releases/tag/v1.2.0">Release v1.2.0 ↗</a>
-          <a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.0.0/SHA256SUMS.txt" data-zh="v1.0.0 校验清单 ↓">v1.0.0 checksums ↓</a>
+          <a href="https://github.com/LaiLi-L/COLORS/releases/download/v1.2.0/SHA256SUMS.txt" data-zh="v1.2.0 校验清单 ↓">v1.2.0 checksums ↓</a>
         </div>
       </details>
     </div>
@@ -459,12 +459,7 @@
     <button data-dismiss aria-label="Close" data-label-zh="关闭"><svg class="icon"><use href="#close"/></svg></button>
   </div>
   <div class="dataset-meta">
-    <label><span data-zh="数据版本">Data edition</span>
-      <select id="data-edition">
-        <option value="1.2">v1.2</option>
-        <option value="1.0">v1.0</option>
-      </select>
-    </label>
+    <span id="data-edition" data-zh="数据 v1.2">Data v1.2</span>
     <p class="annotation">HDF5 · <span data-zh="20 Hz 控制">20 Hz control</span> · <a href="https://github.com/LaiLi-L/COLORS/blob/main/DATA-LICENSE.md">CC BY 4.0 ↗</a></p>
   </div>
   <div class="modes" id="data-scopes" role="group" aria-label="Download scope" data-label-zh="下载范围">
@@ -485,11 +480,6 @@
     <span data-zh="训练前请选择 Independent 或 Joint。直接合并六套会覆盖 Contrasts 的 101 种测试组合。Joint 为当前目标自动过滤冲突初态。">Choose Independent or Joint before training. Pooling all six suites directly exposes 101 of the 120 held-out Contrasts combinations. Joint removes conflicting scenes for your target.</span>
     <a id="mix-guide" href="https://github.com/LaiLi-L/COLORS/blob/v1.2.0/docs/training-protocols.md" data-board-doc="training-protocols" data-zh="训练协议 ↗">Training protocols ↗</a>
   </p>
-  <details id="tray-upgrade" class="expand" hidden>
-    <summary data-zh="已有 v1.0 配对数据？仅更新托盘 · 495 MB">Already have Contrasts v1.0? Update trays only · 495 MB</summary>
-    <p data-zh="运行下面的命令下载 12 份托盘示教。读取时用 original_root 指向原来存放 108 个复用文件的文件夹。">Download 12 updated files. Pass the folder with the 108 reusable files as original_root when opening the plan.</p>
-    <div class="code"><pre><code id="update-command">colors-bench fetch --suite Primitives-Contrasts --edition 1.2 --updates --root DATA</code></pre><button id="copy-update" data-zh="复制">Copy</button></div>
-  </details>
   <div id="direct-download">
     <a class="pill primary" id="file-link" download><svg class="icon"><use href="#save"/></svg><span data-zh="下载 HDF5">Download HDF5</span></a>
     <button id="copy-url" data-zh="复制链接">Copy link</button>

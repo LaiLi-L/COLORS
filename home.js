@@ -1,16 +1,15 @@
 "use strict";
 // The shared replay controller in cubes/viewer.js also powers the standalone gallery.
 (() => {
-  const {suites: original, rows, studio, release, tag} = PORTAL;
-  const suites = original.map(s => TRAINING[s.id] ? {...s, ...TRAINING[s.id]} : s);
+  const {suites: registry, rows, studio, release, tag, dataset} = PORTAL;
+  const suites = registry.map(s => ({files: [], ...s, ...TRAINING[s.id]}));
   const all = selector => [...document.querySelectorAll(selector)];
   const text = (id, value) => { $(id).textContent = value; };
   const pad = n => String(n).padStart(2, "0");
-  const version = "1.2.0";
+  const version = tag.slice(1);
   const assets = release + "/releases/download/v" + version + "/";
   const assetUrl = file => release + "/releases/download/" + file.tag + "/" + file.file;
   const datasets = suites.filter(s => s.files.length);
-  const archives = original.filter(s => s.files.length);
   const bytes = files => files.reduce((total, f) => total + f.bytes, 0);
   const size = n => n >= 1e9 ? (n / 1e9).toFixed(2) + " GB" : (n / 1e6).toFixed(1) + " MB";
   const labels = all("[data-zh]").map(el => [el, el.textContent, el.dataset.zh]);
@@ -216,7 +215,7 @@
     $("recording-link").hidden = !suite.demonstrations;
     $("recording-link").href = "recordings.html#suite=" + suite.id + "&task=" + id;
     open.href = studioLink("task", ref);
-    open.textContent = training ? tr("Open demo 0 in Studio Web ↗", "在 Studio Web 中查看示教 0 ↗")
+    open.textContent = training ? tr("Open example in Studio Web ↗", "在 Studio Web 中查看示例 ↗")
       : tr("Open task in Studio Web ↗", "在 Studio Web 中打开任务 ↗");
     const demo = " --suite " + suite.id + " --task-id " + id;
     const commands = {
@@ -237,14 +236,14 @@
     if (image.getAttribute("src") !== src) image.src = src;
     const split = training ? tr("Train", "训练") : suite.demonstrations ? tr("Test", "测试") : tr("Diagnostic", "诊断");
     const view = wide ? tr("Hold", "保持阶段") : tr("First frame", "首帧");
-    const caption = [split + " " + pad(id), ...(training ? [tr("Demo 0 · v1.0", "示教 0 · v1.0")] : []), view].join(" · ");
+    const caption = [split + " " + pad(id), ...(training ? [tr("Example", "示例")] : []), view].join(" · ");
     text("scene-caption", caption);
     image.alt = suite.name + " · " + caption + ". " + lang;
     const hint = {
       shell: tr("Run the scripted expert with the simulation package.", "安装仿真依赖后运行脚本专家。"),
       python: tr("Read the registered instruction with the base package.", "安装基础包即可读取任务指令。"),
-      train: tr("Download and verify this training shard, then replay its first demonstration in the simulator.",
-        "下载并校验本任务的训练数据分片，再用仿真环境重放第一条示教。")
+      train: tr("Preview a sample layout. Run these commands to fetch, verify and replay demo 0 of this task.",
+        "上图为布局示例。运行命令下载、校验并重放该任务的第 0 条示教。")
     };
     text("availability", hint[tab]);
   }
@@ -379,15 +378,15 @@
         chip.style.setProperty("--accent", "var(--" + palette[name] + ")");
         cell.append(chip, colorName(name));
       }
-      const demos = button(tr("50 demos ↓", "50 条 ↓"), () => {
+      const demos = button(tr("150 demos ↓", "150 条 ↓"), () => {
         task = row.id;
         tab = "train";
         snippet();
-        openData("file", "1.0");
+        openData("file");
       });
       demos.setAttribute("aria-haspopup", "dialog");
       const prefix = tr("Task ", "任务 ") + pad(row.id) + " · ";
-      demos.setAttribute("aria-label", prefix + tr("Download 50 demos", "下载 50 条示教"));
+      demos.setAttribute("aria-label", prefix + tr("Download 150 demos", "下载 150 条示教"));
       line.insertCell().append(demos);
       const scene = scenes.findIndex(s => s.id === row.id);
       const view = button(scene >= 0 ? tr("Replay", "回放") : tr("First frame", "首帧"), () => {
@@ -470,24 +469,14 @@
   const resetImport = bindCopy("copy-import", "import-command", "复制");
   const resetLink = bindCopy("copy-url", "file-url", "复制链接", "Copy link");
   for (const suite of datasets) dataSuite.add(new Option(suite.name, suite.id));
-  const edition = $("data-edition");
-  const currentData = () => edition.value === "1.2";
-  const collections = () => currentData() ? datasets : archives;
-  if (query.get("edition") === "1.0") edition.value = "1.0";
-  bindCopy("copy-update", "update-command", "复制");
   let scope = "file", fetchCommands = [];
 
-  const taskRange = f => f.first === f.last ? pad(f.first) : pad(f.first) + "–" + pad(f.last);
   function listFiles(id) {
-    const suite = collections()[dataSuite.selectedIndex];
+    const suite = datasets[dataSuite.selectedIndex];
     dataFile.replaceChildren();
     for (const f of suite.files) {
-      if (currentData()) {
-        dataFile.add(new Option(String(f.shard).padStart(3, "0"), f.shard, false,
-          f.shard === (suite.firstShard[id] ?? 0)));
-      } else {
-        dataFile.add(new Option(taskRange(f), f.first, false, id >= f.first && id <= f.last));
-      }
+      dataFile.add(new Option(String(f.shard).padStart(3, "0"), f.shard, false,
+        f.shard === (suite.firstShard[id] ?? 0)));
     }
   }
   function browseFiles(chosen) {
@@ -503,9 +492,8 @@
         const link = document.createElement("a"), volume = document.createElement("span");
         link.href = assetUrl(file);
         link.title = link.download = file.file;
-        link.textContent = currentData()
-          ? tr("Shard ", "分片 ") + String(file.shard).padStart(3, "0") + " · " + file.episodes + tr(" demos", " 条示教")
-          : tr(file.first === file.last ? "Task " : "Tasks ", "任务 ") + taskRange(file);
+        link.textContent = tr("Shard ", "分片 ") + String(file.shard).padStart(3, "0") +
+          " · " + file.episodes + tr(" demos", " 条示教");
         volume.textContent = size(file.bytes) + " ↓";
         link.setAttribute("aria-label", [suite.name, link.textContent, file.file, volume.textContent].join(" · "));
         link.append(volume);
@@ -532,8 +520,8 @@
     resetImport();
     resetLink();
     const single = next === "file", full = next === "all";
-    const suite = collections()[dataSuite.selectedIndex];
-    const chosen = full ? collections() : [suite];
+    const suite = datasets[dataSuite.selectedIndex];
+    const chosen = full ? datasets : [suite];
     const files = single ? [suite.files[dataFile.selectedIndex]] : chosen.flatMap(s => s.files);
     const episodes = files.reduce((sum, f) => sum + f.episodes, 0).toLocaleString("en-US");
     scope = next;
@@ -543,29 +531,25 @@
     $("split-advice").hidden = !full;
     $("file-field").hidden = !single;
     const matched = chosen.some(s => s.id === "colors_matched");
-    const latest = currentData();
-    text("file-label", latest ? tr("Shard", "分片编号") : tr("Training task IDs", "训练任务编号"));
-    const guide = latest ? tr("classic-training.md", "classic-training.zh-CN.md") : "dataset.md";
+    text("file-label", tr("Shard", "分片编号"));
+    const guide = tr("classic-training.md", "classic-training.zh-CN.md");
     $("edition-guide").href = location.protocol === "file:" ? guide : release + "/blob/v" + version + "/docs/" + guide;
-    $("tray-upgrade").hidden = !latest || !matched || single;
-    text("import-info", latest ? tr(
+    text("import-info", tr(
       "Run this in your download folder. The CLI verifies and copies the selected files into suite folders under DATA.",
-      "在下载目录中执行命令，校验文件并将其复制到 DATA 下对应的套件文件夹。")
-      : tr("Run this in the download folder to verify the files and install the index in place.",
-        "在下载目录中执行命令，原地核验文件并安装索引。"));
+      "在下载目录中执行命令，校验文件并将其复制到 DATA 下对应的套件文件夹。"));
     const rates = tr(
       "Controls run at 20 Hz. Each instruction has a full-rate example. Other camera streams run at 4 Hz in the five classic suites and 1 Hz in Contrasts.",
       "控制频率 20 Hz。每条指令有全帧示教。其余示教的双相机在五套经典数据中为 4 Hz，在 Contrasts 中为 1 Hz。");
-    text("camera-rate", latest && (full || !matched) ? rates : matched ? tr(
+    text("camera-rate", full ? rates : matched ? tr(
       "Primitives-Contrasts stores both cameras at 20 Hz for demo 0 of every task and at 1 Hz for demos 1–49. Replay the saved states for full-rate RGB.",
       "Primitives-Contrasts 每题的第 0 条示教保留 20 Hz 双相机图像，第 1–49 条保存 1 Hz 图像。可从仿真状态重建 20 Hz 图像。")
-      : tr("Both cameras record at 20 Hz, before each action.", "双相机以 20 Hz 记录每个动作前的画面。"));
+      : tr("Controls run at 20 Hz. Each task includes a full-rate example. Other recordings store both cameras at 4 Hz.", "控制频率为 20 Hz。每题含全帧示教，其余示教以 4 Hz 保存双相机画面。"));
     const sample = SAMPLES[suite.id];
     $("sample-row").hidden = full || !sample;
     if (sample) {
       const base = document.querySelector('meta[name="samples-base"]')?.content || "https://laili-l.github.io/COLORS/";
       $("sample-link").href = base + "downloads/samples/" + sample.file;
-      text("sample-link", tr("v1.0 example · 1 demo + reader · ", "v1.0 示例 · 1 条示教和读取示例 · ") + size(sample.bytes) + " ↓");
+      text("sample-link", tr("Example · 1 demo + reader · ", "示例 · 1 条示教和读取示例 · ") + size(sample.bytes) + " ↓");
       $("sample-preview").href = "recordings.html#suite=" + suite.id;
     }
     $("direct-download").hidden = !single;
@@ -573,14 +557,13 @@
     $("file-url").hidden = true;
     const volume = bytes(files);
     const name = single ? files[0].file : full ? tr("All training data", "全部训练数据")
-      : latest ? suite.name + " · v1.2" : tr("Training tasks ", "训练任务 ") + pad(files[0].first) + "–" + pad(files.at(-1).last);
+      : suite.name + " · v" + dataset;
     text("data-selection", name);
     text("data-size", [episodes + tr(" demos", " 条示教"), files.length +
       tr(single ? " file" : " files", " 个文件"), size(volume)].join(" · "));
     $("data-size").title = volume.toLocaleString("en-US") + tr(" bytes", " 字节");
-    fetchCommands = chosen.map(s => "colors-bench fetch --suite " + (latest ? s.stem : s.id) +
-      (latest ? " --edition 1.2" + (single ? " --shard " + files[0].shard : " --all") + " --root DATA"
-        : (single ? " --task-id " + files[0].first : " --all")));
+    fetchCommands = chosen.map(s => "colors-bench fetch --suite " + s.stem + " --edition " + dataset +
+      (single ? " --shard " + files[0].shard : " --all") + " --root DATA");
     if (single) {
       const link = $("file-link");
       link.href = assetUrl(files[0]);
@@ -590,9 +573,9 @@
       $("file-link").removeAttribute("href");
       browseFiles(chosen);
     }
-    text("import-command", fetchCommands.map(line => line + (latest ? " --source ." : " --source . --root .")).join("\n"));
+    text("import-command", fetchCommands.map(line => line + " --source .").join("\n"));
     renderCommand();
-    const prefix = (full ? "COLORS" : single ? files[0].file : latest ? suite.stem : suite.id) + "-v" + edition.value;
+    const prefix = (full ? "COLORS" : single ? files[0].file : suite.stem) + "-v" + dataset;
     saveTextLink("url-list", prefix + "-urls.txt", files.map(assetUrl));
     saveTextLink("checksum-list", prefix + ".sha256", files.map(f => f.sha256 + "  " + f.file));
     if (dialog.open) reveal($("data-totals"), 3);
@@ -601,13 +584,11 @@
         {id:"resize", duration:210, easing:"cubic-bezier(.2,.75,.2,1)"});
     }
   }
-  function openData(mode, requested = null) {
+  function openData(mode) {
     pause();
-    if (requested) edition.value = requested;
     const suite = suites[active];
     dataSuite.value = suite.files.length ? suite.id : datasets[0].id;
     listFiles(active ? 0 : task);
-    $("tray-upgrade").open = false;
     $("data-browser").open = $("data-import").open = false;
     showSelection(suite.files.length ? mode : "all");
     $("data-dialog").showModal();
@@ -616,11 +597,6 @@
   scopes.forEach(b => { b.onclick = () => {
     if (b.dataset.scope !== scope) showSelection(b.dataset.scope);
   }; });
-  edition.onchange = () => {
-    listFiles(dataSuite.value === "CUBES-COLORS" ? task : 0);
-    $("tray-upgrade").open = false;
-    showSelection(scope);
-  };
   dataSuite.onchange = () => { listFiles(0); showSelection(scope); };
   dataFile.onchange = () => showSelection(scope);
   $("with-install").onchange = renderCommand;
@@ -743,7 +719,7 @@
     $("studio-install").href = guides + tr("installation.md#install-from-the-source-tree-with-uv",
       "getting-started.md#从源码安装");
     preview.alt = tr(previewAlt, preview.dataset.altZh);
-    text("studio-meta", tr("Task registry ", "任务版本 ") + tag + " · " + (studio.bytes / 1048576).toFixed(1) +
+    text("studio-meta", tr("Studio Web ", "网页版 Studio ") + tag + " · " + (studio.bytes / 1048576).toFixed(1) +
       tr(" MiB · Works offline", " MiB · 支持离线使用"));
     const selected = $("hue").value;
     $("hue").replaceChildren(new Option(tr("All colors", "全部颜色"), ""));
